@@ -39,6 +39,9 @@ Environment only; see [.env.example](../../.env.example).
 | `TICKETMASTER_API_KEY` | empty | Discovery API key; with none, `ticketmaster` is recorded as skipped |
 | `INGEST_TM_HORIZON_DAYS` | `180` | Days ahead (from today in the metro's timezone) |
 | `INGEST_TM_CALL_BUDGET` | `1000` | Most Discovery calls per run, retries included |
+| `INGEST_MATCH_RADIUS_M` | `75` | Place matching: max distance to an existing place |
+| `INGEST_MATCH_MIN_SIMILARITY` | `0.6` | Place matching: min `pg_trgm` name similarity |
+| `INGEST_OSM_OVERPASS_URL` | `https://overpass-api.de/api/interpreter` | Overpass endpoint |
 
 ## Sources
 
@@ -51,6 +54,29 @@ Music events (`classificationName=Music`) from the Discovery API v2, upserted in
 - **Paging:** Discovery returns at most 1,000 results per query (`size * page < 1000`). The window is fetched in 7-day slices; a slice reporting more than 1,000 events is halved until it fits.
 - **Mapping:** `starts_at` is UTC; `local_date` and `timezone` are as Ticketmaster reports them. When the time is TBA, `starts_at` is local midnight and `time_tba` is true. Status `cancelled`/`canceled`, `postponed` and `rescheduled` map directly; anything else (`onsale`, `offsale`) is `scheduled`. One image is kept (the widest 16:9) plus the ticket URL.
 - **Never deletes:** shows that vanish upstream stay as they are; `last_synced_at` shows staleness. Events whose venue has no coordinates, no date, or a location outside the metro are skipped and counted.
+
+### Place matching
+
+`source.UpsertPlace` is shared by every place source (`osm`, `overture`). Each source record becomes one `place_sources` row:
+
+1. A record already in `place_sources` keeps its place, so re-runs re-link to the same place.
+2. A new record links to the existing place in the same metro and category, within `INGEST_MATCH_RADIUS_M`, with `similarity(name)` ≥ `INGEST_MATCH_MIN_SIMILARITY`. The highest similarity wins, then the nearest.
+3. Otherwise it creates a place.
+
+When a record is its place's only source, the place follows it (name, address, location). Otherwise a record only fills place columns that are still empty.
+
+### `osm`
+
+One Overpass query per run, bounded by `metros.bounds`, with `out center tags` so ways and relations use their center point. The tag table is `source.OSMTags`:
+
+| OSM tags | Category |
+| --- | --- |
+| `shop=music` | `record_store` |
+| `shop=musical_instrument` | `instrument_store` |
+| `amenity=studio` + `studio=audio` / `music` / `recording` | `recording_studio` |
+| `amenity=rehearsal_studio`, or `amenity=studio` + `studio=musical_instrument_practice` / `rehearsal` | `rehearsal_space` |
+
+Elements without a name are skipped. Records carry `license = 'ODbL-1.0'` and `attribution = '© OpenStreetMap contributors'`. The client sends a descriptive User-Agent and backs off on 429/5xx (including 504), with at most 4 attempts.
 
 ## Adding a source
 
