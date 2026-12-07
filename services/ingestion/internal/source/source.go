@@ -5,6 +5,7 @@ package source
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"maps"
@@ -13,6 +14,10 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
+
+// ErrSkipped, wrapped with a reason, means the source chose not to run (for example, no
+// API key is configured). The run is recorded as "skipped" and is not a failure.
+var ErrSkipped = errors.New("skipped")
 
 // Counts summarises what a sync run did to the rows it touched.
 type Counts struct {

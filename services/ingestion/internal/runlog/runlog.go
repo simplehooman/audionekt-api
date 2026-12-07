@@ -11,7 +11,8 @@ import (
 )
 
 // Run executes one sync of s, recording a row in ingestion_runs: inserted as
-// "running" before the sync starts, finished as "succeeded" or "failed" after.
+// "running" before the sync starts, finished as "succeeded", "failed" or "skipped"
+// (source.ErrSkipped, which Run does not return as an error) after.
 func Run(ctx context.Context, deps source.Deps, s source.Source) (source.Counts, error) {
 	log := deps.Log.With("source", s.Name())
 
@@ -30,6 +31,9 @@ func Run(ctx context.Context, deps source.Deps, s source.Source) (source.Counts,
 	status, errText := "succeeded", (*string)(nil)
 	if syncErr != nil {
 		status = "failed"
+		if errors.Is(syncErr, source.ErrSkipped) {
+			status = "skipped"
+		}
 		msg := syncErr.Error()
 		errText = &msg
 	}
@@ -50,9 +54,13 @@ func Run(ctx context.Context, deps source.Deps, s source.Source) (source.Counts,
 		"inserted", counts.Inserted, "updated", counts.Updated,
 		"unchanged", counts.Unchanged, "skipped", counts.Skipped,
 	}
-	if syncErr != nil {
+	switch {
+	case status == "skipped":
+		log.Warn("sync skipped", append(attrs, "reason", syncErr.Error())...)
+		syncErr = nil
+	case syncErr != nil:
 		log.Error("sync failed", append(attrs, "error", syncErr)...)
-	} else {
+	default:
 		log.Info("sync finished", attrs...)
 	}
 	return counts, errors.Join(syncErr, finishErr)
