@@ -8,6 +8,7 @@ Postgres + PostGIS is the single source of truth ([ADR-0003](../adr/0003-data-st
 - File names: `V<n>__<snake_case_description>.sql`. Never edit a migration once it has merged; add a new one.
 - Every PR that adds or changes a migration gets the `human-review` label.
 - `V1__enable_extensions.sql` is the baseline: it enables `postgis` and `pgcrypto` and creates no tables.
+- Enum-like text columns use `CHECK` constraints (e.g. `status IN (...)`), not Postgres enum types, so a value can be added in a later migration without `ALTER TYPE`.
 
 ## Flyway version pin
 
@@ -30,15 +31,27 @@ Flyway is pinned to 13.x in `services/core-api/build.gradle.kts`, above the 12.1
   id uuid PRIMARY KEY DEFAULT gen_random_uuid()
   ```
 
-## Geo columns
+## Point columns
 
-- Every geo column is `geography(Point, 4326)` (WGS 84 longitude/latitude) with a GiST index:
+- Every point column is `geography(Point, 4326)` (WGS 84 longitude/latitude) with a GiST index:
 
   ```sql
   location geography(Point, 4326) NOT NULL,
   ...
   CREATE INDEX venues_location_idx ON venues USING gist (location);
   ```
+
+## Area columns
+
+- Areas (metro bounds, neighborhood boundaries) are `geometry(Polygon, 4326)` or `geometry(MultiPolygon, 4326)` with a GiST index. Points stay `geography`.
+
+  ```sql
+  boundary geometry(MultiPolygon, 4326) NOT NULL,
+  ...
+  CREATE INDEX neighborhoods_boundary_idx ON neighborhoods USING gist (boundary);
+  ```
+
+- Containment tests cast the point: `ST_Contains(n.boundary, v.location::geometry)`.
 
 ## Fuzzed (private) locations
 
