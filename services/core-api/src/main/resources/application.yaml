@@ -1,0 +1,29 @@
+# All runtime config comes from environment variables (see the repo's .env.example).
+# Credentials have no defaults on purpose: the app fails to start without them.
+spring:
+  application:
+    name: core-api
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:audionekt}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-components: always
+      probes:
+        enabled: true
+
+logging:
+  structured:
+    format:
+      console: ${LOG_FORMAT:ecs}

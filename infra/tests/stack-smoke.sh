@@ -5,7 +5,7 @@ cd "$(dirname "$0")/../.."
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
-for svc in postgres rabbitmq redis; do
+for svc in postgres rabbitmq redis core-api; do
   id=$(docker compose ps -q "$svc")
   [[ -n "$id" ]] || fail "$svc is not running"
   health=$(docker inspect -f '{{.State.Health.Status}}' "$id")
@@ -25,3 +25,8 @@ echo "ok: RabbitMQ with management UI"
 
 [[ "$(docker compose exec -T redis redis-cli ping)" == "PONG" ]] || fail "redis ping"
 echo "ok: Redis"
+
+health=$(docker compose exec -T core-api curl -fsS http://127.0.0.1:8080/actuator/health)
+grep -q '"db":{"status":"UP"}' <<<"$health" || fail "core-api db health: $health"
+grep -q '"status":"UP"}$' <<<"$health" || fail "core-api health: $health"
+echo "ok: core-api /actuator/health UP with db UP"

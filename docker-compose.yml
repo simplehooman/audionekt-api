@@ -55,6 +55,29 @@ services:
       timeout: 5s
       retries: 20
 
+  core-api:
+    build:
+      context: services/core-api
+    image: audionekt/core-api:dev
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB:?set in .env}
+      DB_USER: ${POSTGRES_USER:?set in .env}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      LOG_FORMAT: ${CORE_API_LOG_FORMAT:-ecs}
+    ports:
+      - "127.0.0.1:${CORE_API_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
 volumes:
   postgres-data:
   rabbitmq-data:
