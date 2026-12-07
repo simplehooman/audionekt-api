@@ -147,8 +147,12 @@ func (o *OSM) Sync(ctx context.Context, deps Deps) (Counts, error) {
 
 	var counts Counts
 	newPlaces := 0
-	for _, el := range resp.Elements {
-		rec, reason := mapOSMElement(el)
+	for _, raw := range resp.Elements {
+		var el osmElement
+		if err := json.Unmarshal(raw, &el); err != nil {
+			return counts, fmt.Errorf("overpass: decode element: %w", err)
+		}
+		rec, reason := mapOSMElement(el, raw)
 		if reason == "" && !metro.Contains(rec.Lat, rec.Lon) {
 			reason = "outside the metro"
 		}
@@ -174,17 +178,20 @@ func (o *OSM) Sync(ctx context.Context, deps Deps) (Counts, error) {
 }
 
 type overpassResponse struct {
-	Remark   string       `json:"remark"`
-	Elements []osmElement `json:"elements"`
+	Remark   string            `json:"remark"`
+	Elements []json.RawMessage `json:"elements"`
 }
 
 type osmElement struct {
-	Type   string                      `json:"type"`
-	ID     int64                       `json:"id"`
-	Lat    *float64                    `json:"lat"`
-	Lon    *float64                    `json:"lon"`
-	Center *struct{ Lat, Lon float64 } `json:"center"`
-	Tags   map[string]string           `json:"tags"`
+	Type   string   `json:"type"`
+	ID     int64    `json:"id"`
+	Lat    *float64 `json:"lat"`
+	Lon    *float64 `json:"lon"`
+	Center *struct {
+		Lat float64 `json:"lat"`
+		Lon float64 `json:"lon"`
+	} `json:"center"`
+	Tags map[string]string `json:"tags"`
 }
 
 // osmCategory returns the category for an element's tags, or "".
@@ -206,7 +213,7 @@ func osmCategory(tags map[string]string) string {
 }
 
 // mapOSMElement maps a node, or a way/relation by its center, to a record.
-func mapOSMElement(el osmElement) (PlaceRecord, string) {
+func mapOSMElement(el osmElement, raw json.RawMessage) (PlaceRecord, string) {
 	category := osmCategory(el.Tags)
 	if category == "" {
 		return PlaceRecord{}, "no mapped tag"
@@ -223,10 +230,6 @@ func mapOSMElement(el osmElement) (PlaceRecord, string) {
 		lat, lon = el.Center.Lat, el.Center.Lon
 	default:
 		return PlaceRecord{}, "no coordinates"
-	}
-	raw, err := json.Marshal(el)
-	if err != nil {
-		return PlaceRecord{}, "unencodable"
 	}
 	tag := func(keys ...string) *string {
 		for _, k := range keys {

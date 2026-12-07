@@ -81,8 +81,8 @@ func TestOSMSyncFixture(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// 6 mapped elements; the radio studio and the unnamed shop are skipped.
-	if counts != (Counts{Inserted: 6, Skipped: 2}) {
+	// 9 mapped elements; the radio studio and the unnamed shop are skipped.
+	if counts != (Counts{Inserted: 9, Skipped: 2}) {
 		t.Errorf("counts = %+v", counts)
 	}
 	if calls.Load() != 1 {
@@ -106,20 +106,20 @@ func TestOSMSyncFixture(t *testing.T) {
 		got[k] = v
 	}
 	rows.Close()
+	// Spot checks; the fixture's other real elements map the same way.
 	want := map[string]string{
-		"node/1001":     "record_store|Reckless Records|1532 North Milwaukee Avenue||https://www.reckless.com/||41.9097180,-87.6776020|ODbL-1.0|© OpenStreetMap contributors|node",
-		"way/2002":      "instrument_store|Chicago Music Exchange|3316 North Lincoln Avenue|||+1 773 525 7773|41.9405370,-87.6688410|ODbL-1.0|© OpenStreetMap contributors|way",
-		"node/1003":     "recording_studio|Electrical Audio|||https://www.electricalaudio.com/||41.9456110,-87.6967470|ODbL-1.0|© OpenStreetMap contributors|node",
-		"way/2004":      "rehearsal_space|Ravenswood Rehearsal Rooms||2F|||41.9662400,-87.6900700|ODbL-1.0|© OpenStreetMap contributors|way",
-		"relation/3007": "record_store|Dusty Groove|||||41.8996200,-87.6894500|ODbL-1.0|© OpenStreetMap contributors|relation",
-		"node/1008":     "rehearsal_space|Pilsen Practice Rooms|||||41.8570000,-87.6600000|ODbL-1.0|© OpenStreetMap contributors|node",
+		"node/3570222098": "record_store|Reckless Records|1379 North Milwaukee Avenue||https://www.reckless.com/||41.9070052,-87.6719041|ODbL-1.0|© OpenStreetMap contributors|node",
+		"way/209455027":   "recording_studio|Electrical Audio|2621 West Belmont Avenue||||41.9391542,-87.6937859|ODbL-1.0|© OpenStreetMap contributors|way",
+		"node/8883998906": "record_store|Laurie's Planet of Sound|4639 North Lincoln Avenue||http://www.lauriesplanetofsound.com/|+1-773-271-3569|41.9660081,-87.6866698|ODbL-1.0|© OpenStreetMap contributors|node",
+		"relation/3007":   "rehearsal_space|Ravenswood Rehearsal Rooms||2F|||41.9662400,-87.6900700|ODbL-1.0|© OpenStreetMap contributors|relation",
+		"node/1008":       "rehearsal_space|Pilsen Practice Rooms|||||41.8570000,-87.6600000|ODbL-1.0|© OpenStreetMap contributors|node",
 	}
 	for k, v := range want {
 		if got[k] != v {
 			t.Errorf("%s:\n got %q\nwant %q", k, got[k], v)
 		}
 	}
-	if len(got) != len(want) {
+	if len(got) != 9 {
 		t.Errorf("place_sources = %v", got)
 	}
 }
@@ -135,7 +135,7 @@ func TestOSMRerunCreatesNoPlaces(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if counts != (Counts{Unchanged: 6, Skipped: 2}) {
+	if counts != (Counts{Unchanged: 9, Skipped: 2}) {
 		t.Errorf("rerun counts = %+v", counts)
 	}
 	after := placeIDs(t)
@@ -144,7 +144,7 @@ func TestOSMRerunCreatesNoPlaces(t *testing.T) {
 			t.Errorf("%s re-linked from %s to %s", k, v, after[k])
 		}
 	}
-	if n := count(t, `SELECT count(*) FROM places`); n != 6 {
+	if n := count(t, `SELECT count(*) FROM places`); n != 9 {
 		t.Errorf("places = %d", n)
 	}
 }

@@ -1,49 +1,200 @@
 {
-  "version": 0.6,
-  "generator": "Overpass API 0.7.62.7 375dc00a",
-  "osm3s": {
-    "timestamp_osm_base": "2026-12-06T23:59:58Z",
-    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+ "version": 0.6,
+ "generator": "Overpass API 0.7.62.7 375dc00a",
+ "osm3s": {
+  "timestamp_osm_base": "2026-12-06T23:59:58Z",
+  "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+ },
+ "elements": [
+  {
+   "type": "node",
+   "id": 2819285778,
+   "lat": 41.8813499,
+   "lon": -87.6259341,
+   "tags": {
+    "name": "Reckless Records",
+    "shop": "music",
+    "phone": "+1 312-795-0878",
+    "website": "https://www.reckless.com/",
+    "addr:city": "Chicago",
+    "addr:state": "IL",
+    "addr:street": "South Wabash Avenue",
+    "addr:postcode": "60603",
+    "opening_hours": "Mo-Su 10:00-19:00",
+    "addr:housenumber": "36"
+   }
   },
-  "elements": [
-    {
-      "type": "node", "id": 1001, "lat": 41.9097180, "lon": -87.6776020,
-      "tags": {
-        "addr:city": "Chicago", "addr:housenumber": "1532", "addr:postcode": "60622", "addr:state": "IL",
-        "addr:street": "North Milwaukee Avenue", "name": "Reckless Records", "opening_hours": "Mo-Sa 10:00-22:00; Su 10:00-20:00",
-        "shop": "music", "website": "https://www.reckless.com/"
-      }
-    },
-    {
-      "type": "way", "id": 2002, "center": {"lat": 41.9405370, "lon": -87.6688410},
-      "tags": {
-        "addr:city": "Chicago", "addr:housenumber": "3316", "addr:postcode": "60657", "addr:street": "North Lincoln Avenue",
-        "building": "commercial", "name": "Chicago Music Exchange", "phone": "+1 773 525 7773", "shop": "musical_instrument"
-      }
-    },
-    {
-      "type": "node", "id": 1003, "lat": 41.9456110, "lon": -87.6967470,
-      "tags": {"amenity": "studio", "name": "Electrical Audio", "studio": "audio", "contact:website": "https://www.electricalaudio.com/"}
-    },
-    {
-      "type": "way", "id": 2004, "center": {"lat": 41.9662400, "lon": -87.6900700},
-      "tags": {"amenity": "rehearsal_studio", "name": "Ravenswood Rehearsal Rooms", "addr:unit": "2F"}
-    },
-    {
-      "type": "node", "id": 1005, "lat": 41.8885000, "lon": -87.6354000,
-      "tags": {"amenity": "studio", "name": "WXYZ Radio", "studio": "radio"}
-    },
-    {
-      "type": "node", "id": 1006, "lat": 41.9210000, "lon": -87.7080000,
-      "tags": {"shop": "music"}
-    },
-    {
-      "type": "relation", "id": 3007, "center": {"lat": 41.8996200, "lon": -87.6894500},
-      "tags": {"name": "Dusty Groove", "shop": "music", "type": "multipolygon"}
-    },
-    {
-      "type": "node", "id": 1008, "lat": 41.8570000, "lon": -87.6600000,
-      "tags": {"amenity": "studio", "name": "Pilsen Practice Rooms", "studio": "musical_instrument_practice"}
-    }
-  ]
+  {
+   "type": "node",
+   "id": 3570222098,
+   "lat": 41.9070052,
+   "lon": -87.6719041,
+   "tags": {
+    "name": "Reckless Records",
+    "shop": "music",
+    "branch": "Wicker Park",
+    "website": "https://www.reckless.com/",
+    "addr:city": "Chicago",
+    "addr:state": "IL",
+    "check_date": "2026-06-14",
+    "wheelchair": "yes",
+    "addr:street": "North Milwaukee Avenue",
+    "payment:cash": "yes",
+    "addr:postcode": "60622",
+    "opening_hours": "10:00-19:00",
+    "addr:housenumber": "1379",
+    "payment:debit_cards": "yes",
+    "payment:credit_cards": "yes"
+   }
+  },
+  {
+   "type": "node",
+   "id": 3570222693,
+   "lat": 41.9048597,
+   "lon": -87.6690725,
+   "tags": {
+    "name": "Shuga Records",
+    "shop": "music",
+    "opening_hours": "Mo-Su 10:00-19:00"
+   }
+  },
+  {
+   "type": "node",
+   "id": 8883998906,
+   "lat": 41.9660081,
+   "lon": -87.6866698,
+   "tags": {
+    "name": "Laurie's Planet of Sound",
+    "shop": "music",
+    "lgbtq": "welcome",
+    "phone": "+1-773-271-3569",
+    "website": "http://www.lauriesplanetofsound.com/",
+    "addr:city": "Chicago",
+    "addr:state": "IL",
+    "addr:street": "North Lincoln Avenue",
+    "addr:postcode": "60625",
+    "opening_hours": "Su 11:00-18:00; Mo-Sa 11:00-19:00",
+    "addr:housenumber": "4639",
+    "contact:facebook": "https://www.facebook.com/lauriesplanetofsound"
+   }
+  },
+  {
+   "type": "way",
+   "id": 209455027,
+   "center": {
+    "lat": 41.9391542,
+    "lon": -87.6937859
+   },
+   "tags": {
+    "name": "Electrical Audio",
+    "studio": "audio",
+    "amenity": "studio",
+    "building": "yes",
+    "wikidata": "Q3050563",
+    "check_date": "2025-06-07",
+    "addr:street": "West Belmont Avenue",
+    "addr:housenumber": "2621",
+    "addr:street:name": "Belmont",
+    "addr:street:type": "Avenue",
+    "addr:street:prefix": "West",
+    "chicago:building_id": "848517"
+   }
+  },
+  {
+   "type": "way",
+   "id": 209846868,
+   "center": {
+    "lat": 41.9021712,
+    "lon": -87.6678526
+   },
+   "tags": {
+    "name": "Dusty Groove",
+    "shop": "music",
+    "building": "retail",
+    "wikidata": "Q16836230",
+    "addr:city": "Chicago",
+    "wikipedia": "en:Dusty Groove",
+    "addr:state": "IL",
+    "addr:street": "North Ashland Avenue",
+    "addr:postcode": "60622",
+    "building:levels": "3",
+    "addr:housenumber": "1120",
+    "addr:street:name": "Ashland",
+    "addr:street:type": "Avenue",
+    "addr:street:prefix": "North",
+    "chicago:building_id": "324468"
+   }
+  },
+  {
+   "type": "way",
+   "id": 210321868,
+   "center": {
+    "lat": 41.9302169,
+    "lon": -87.6485361
+   },
+   "tags": {
+    "name": "Guitar Center",
+    "shop": "musical_instrument",
+    "brand": "Guitar Center",
+    "building": "retail",
+    "addr:city": "Chicago",
+    "addr:state": "IL",
+    "check_date": "2025-01-28",
+    "addr:street": "North Halsted Street",
+    "addr:postcode": "60614",
+    "brand:wikidata": "Q3622794",
+    "building:levels": "2",
+    "addr:housenumber": "2633",
+    "addr:street:name": "Halsted",
+    "addr:street:type": "Street",
+    "addr:street:prefix": "North",
+    "chicago:building_id": "246386"
+   }
+  },
+  {
+   "type": "node",
+   "id": 1005,
+   "lat": 41.8885,
+   "lon": -87.6354,
+   "tags": {
+    "amenity": "studio",
+    "name": "WXYZ Radio",
+    "studio": "radio"
+   }
+  },
+  {
+   "type": "node",
+   "id": 1006,
+   "lat": 41.921,
+   "lon": -87.708,
+   "tags": {
+    "shop": "music"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 3007,
+   "center": {
+    "lat": 41.96624,
+    "lon": -87.69007
+   },
+   "tags": {
+    "amenity": "rehearsal_studio",
+    "name": "Ravenswood Rehearsal Rooms",
+    "addr:unit": "2F",
+    "type": "multipolygon"
+   }
+  },
+  {
+   "type": "node",
+   "id": 1008,
+   "lat": 41.857,
+   "lon": -87.66,
+   "tags": {
+    "amenity": "studio",
+    "name": "Pilsen Practice Rooms",
+    "studio": "musical_instrument_practice"
+   }
+  }
+ ]
 }
