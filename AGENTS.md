@@ -36,7 +36,7 @@ Core API only, from `services/core-api`: `./gradlew ktlintCheck` (lint), `./grad
 
 Tests are required for every change:
 - Unit tests sit next to the code under `src/test`.
-- Anything that touches the database extends `IntegrationTest`, which runs the app against a Testcontainers Postgres built from `infra/postgres`. H2 has no PostGIS, so don't use it for queries.
+- Any test that boots the Spring context extends `IntegrationTest`, which runs the app against a Testcontainers Postgres built from `infra/postgres`. There is no in-memory database; don't add one.
 - New modules must keep `ModularityTest` green.
 
 CI (`.github/workflows/core-api.yml`) runs `core-api / lint`, `core-api / build and test` (including the coverage gate) and `core-api / image build (amd64|arm64)` whenever a PR touches the core API. Otherwise those jobs are skipped.

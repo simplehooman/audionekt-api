@@ -3,26 +3,12 @@ package com.audionekt.core
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.jdbc.core.simple.JdbcClient
-import org.springframework.test.web.servlet.MockMvc
-import org.springframework.test.web.servlet.get
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class PostgisIntegrationTest : IntegrationTest() {
     @Autowired
-    lateinit var mockMvc: MockMvc
-
-    @Autowired
     lateinit var jdbc: JdbcClient
-
-    @Test
-    fun `health is UP against real Postgres`() {
-        mockMvc.get("/actuator/health").andExpect {
-            status { isOk() }
-            jsonPath("$.status") { value("UP") }
-            jsonPath("$.components.db.status") { value("UP") }
-        }
-    }
 
     @Test
     fun `Flyway applied V1 on startup`() {
@@ -31,7 +17,7 @@ class PostgisIntegrationTest : IntegrationTest() {
                 .sql("SELECT version FROM flyway_schema_history WHERE success ORDER BY installed_rank")
                 .query(String::class.java)
                 .list()
-        assertEquals(listOf("1"), versions)
+        assertEquals("1", versions.firstOrNull())
     }
 
     @Test

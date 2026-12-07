@@ -1,8 +1,0 @@
-spring:
-  datasource:
-    url: jdbc:h2:mem:core;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
-    username: sa
-    password: ""
-  # H2 has no PostGIS; migrations run against real Postgres in IntegrationTest subclasses.
-  flyway:
-    enabled: false
