@@ -1,7 +1,30 @@
 package com.audionekt.core.places.api
 
+import java.util.UUID
+
 /**
- * Entry point other modules use to talk to the places module.
- * Implementations live in `com.audionekt.core.places.internal` and stay private to the module.
+ * Entry point other modules use to talk to the places module, which owns metros,
+ * neighborhoods and places. Implementations live in `com.audionekt.core.places.internal`.
  */
-interface PlacesApi
+interface PlacesApi {
+    /** A neighborhood by slug, or null. Without [metroSlug], the slug must be unambiguous. */
+    fun findNeighborhood(
+        slug: String,
+        metroSlug: String? = null,
+    ): Neighborhood?
+
+    /**
+     * Turns the shared area query parameters into an [Area], resolving `neighborhood`
+     * through [findNeighborhood]. Throws [InvalidParameterException] for bad input.
+     */
+    fun resolveArea(params: AreaParams): Area?
+}
+
+class Neighborhood(
+    val id: UUID,
+    val metroSlug: String,
+    val slug: String,
+    val name: String,
+    /** Boundary as WKB (MultiPolygon, SRID 4326), for use in another module's SQL. */
+    val boundaryWkb: ByteArray,
+)
