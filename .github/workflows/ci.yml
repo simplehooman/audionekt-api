@@ -1,0 +1,15 @@
+# Placeholder so PRs have a check from day one. Ticket P0-6 replaces this
+# with real per-service jobs (lint, build, test, coverage, image build).
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  placeholder:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "Scaffold only. Real CI arrives with P0-6."

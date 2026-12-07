@@ -1,0 +1,34 @@
+# Env
+.env
+.env.*
+!.env.example
+
+# Kotlin / Gradle / JVM
+.gradle/
+build/
+out/
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+.kotlin/
+
+# Go
+bin/
+*.exe
+*.test
+coverage.out
+
+# Node / pnpm
+node_modules/
+dist/
+.pnpm-store/
+*.tsbuildinfo
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# Logs
+*.log

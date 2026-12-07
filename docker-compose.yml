@@ -1,0 +1,3 @@
+# Local stack. Services are added by ticket P0-1 (Postgres + PostGIS, RabbitMQ, Redis)
+# and later phases. Every image must have a native arm64 build.
+services: {}
