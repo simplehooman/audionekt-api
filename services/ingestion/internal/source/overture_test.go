@@ -150,6 +150,7 @@ func TestOvertureQueryFiltersByBBoxAndCategory(t *testing.T) {
 }
 
 func TestOvertureFromEnv(t *testing.T) {
+	t.Setenv("INGEST_MODE", "live")
 	o, err := OvertureFromEnv()
 	if err != nil {
 		t.Fatal(err)

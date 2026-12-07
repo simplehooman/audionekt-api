@@ -38,3 +38,14 @@ grep -qx '1:true' <<<"$migrations" || fail "flyway_schema_history has no success
 extensions=$(sql "SELECT string_agg(extname, ',' ORDER BY extname) FROM pg_extension WHERE extname IN ('pgcrypto', 'postgis');")
 [[ "$extensions" == "pgcrypto,postgis" ]] || fail "extensions: $extensions"
 echo "ok: Flyway V1 applied; extensions $extensions"
+
+# Seed data (INGEST_MODE=fixtures, the default): ingestion is healthy only after the seed.
+venues=$(sql "SELECT count(DISTINCT venue_id) FROM shows WHERE starts_at >= now();")
+(( venues >= 20 )) || fail "only $venues venues with upcoming shows"
+places=$(sql "SELECT count(*) || ':' || count(DISTINCT category) FROM places;")
+(( ${places%%:*} >= 30 )) && [[ "${places##*:}" == 4 ]] || fail "places (count:categories) $places"
+both=$(sql "SELECT count(*) FROM (SELECT place_id FROM place_sources GROUP BY place_id HAVING count(DISTINCT source) = 2) x;")
+(( both >= 1 )) || fail "no place has both OSM and Overture sources"
+neighborhoods=$(sql "SELECT count(*) FROM neighborhoods WHERE ST_IsValid(boundary);")
+[[ "$neighborhoods" == 77 ]] || fail "$neighborhoods valid neighborhoods, want 77"
+echo "ok: seed has $venues venues with upcoming shows, ${places%%:*} places ($both in both sources), $neighborhoods neighborhoods"

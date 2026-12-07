@@ -26,7 +26,8 @@ Prerequisites: Docker (or OrbStack), Task, JDK 25, Go 1.27.
 ```sh
 task up          # build and start the local stack, wait until healthy
 task test        # core API and ingestion tests (Testcontainers); core API coverage summary
-task ingest -- <source>  # run one ingestion sync against the running stack
+task ingest -- <source>  # run one ingestion sync against the running stack (fixtures by default)
+task ingest:live         # run every live source once (network; TICKETMASTER_API_KEY in .env)
 task test:stack  # smoke-test the running stack
 task down        # stop the stack
 task reset       # stop and wipe local data
@@ -34,6 +35,8 @@ task gen         # generate code from contracts (Phase 2+)
 ```
 
 Core API only, from `services/core-api`: `./gradlew ktlintCheck` (lint), `./gradlew ktlintFormat` (fix formatting), `./gradlew test`.
+
+Ingestion runs in `INGEST_MODE=fixtures` by default: every source reads `services/ingestion/fixtures`, and a fresh `task up` seeds the database from them with no keys or network. `INGEST_MODE=live` uses the real sources on a schedule; the Ticketmaster key goes in `.env` as `TICKETMASTER_API_KEY`. Tests and CI never call live sources. See `services/ingestion/README.md`.
 
 Ingestion only, from `services/ingestion`: `go vet ./...`, `golangci-lint run`, `go test -race ./...`. Ingestion tests that need Postgres use `internal/testdb`, which builds `infra/postgres` and applies the core API's migrations with the `flyway/flyway` image at core-api's pinned version; never copy the schema into Go.
 

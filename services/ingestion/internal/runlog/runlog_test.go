@@ -104,3 +104,38 @@ func TestRunRecordsSkipAsNotAnError(t *testing.T) {
 		t.Errorf("run = %+v", r)
 	}
 }
+
+type blocking struct{ started, release chan struct{} }
+
+func (blocking) Name() string { return "fake" }
+func (b blocking) Sync(context.Context, source.Deps) (source.Counts, error) {
+	close(b.started)
+	<-b.release
+	return source.Counts{Inserted: 1}, nil
+}
+
+func TestRunSkipsWhileAnotherRunHoldsTheLock(t *testing.T) {
+	db.Truncate(t, "ingestion_runs")
+	b := blocking{started: make(chan struct{}), release: make(chan struct{})}
+	done := make(chan error, 1)
+	go func() { _, err := Run(context.Background(), deps(), b); done <- err }()
+	<-b.started
+
+	if _, err := Run(context.Background(), deps(), fake{counts: source.Counts{Inserted: 9}}); err != nil {
+		t.Fatal(err)
+	}
+	if r := lastRun(t); r.status != "skipped" || r.errText == nil || r.inserted != 0 {
+		t.Errorf("overlapping run = %+v", r)
+	}
+	close(b.release)
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+	// The lock is released: the next run goes through.
+	if _, err := Run(context.Background(), deps(), fake{counts: source.Counts{Inserted: 2}}); err != nil {
+		t.Fatal(err)
+	}
+	if r := lastRun(t); r.status != "succeeded" || r.inserted != 2 {
+		t.Errorf("run after release = %+v", r)
+	}
+}

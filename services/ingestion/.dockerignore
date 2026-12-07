@@ -3,4 +3,5 @@
 !go.sum
 !cmd/
 !internal/
+!fixtures/
 **/*_test.go

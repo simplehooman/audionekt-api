@@ -14,7 +14,7 @@ One binary, `ingestion`:
 
 | Command | What it does |
 | --- | --- |
-| `serve` | Serves `/healthz` (checks Postgres) on `INGEST_HTTP_PORT` and runs each of `INGEST_SOURCES` at start-up and then every `INGEST_INTERVAL` |
+| `serve` | Serves `/healthz` (checks Postgres) on `INGEST_HTTP_PORT`. If the database has no venues, first seeds it by running neighborhoods, ticketmaster, osm and overture once, in that order (`/healthz` is 503 `SEEDING` meanwhile). Then runs each of `INGEST_SOURCES` one interval after its last successful run |
 | `sync <source>` | Runs one sync, then exits (non-zero on failure) |
 | `sources` | Lists registered sources |
 | `healthcheck` | Exits 0 if the local `/healthz` is UP; used by the container healthcheck |
@@ -32,8 +32,10 @@ Environment only; see [.env.example](../../.env.example).
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | `localhost`, `5432`, `audionekt`, `audionekt`, empty | Postgres connection |
 | `DB_SSLMODE` | libpq default | e.g. `disable` for the local stack |
 | `INGEST_HTTP_PORT` | `8090` | `/healthz` port |
-| `INGEST_SOURCES` | empty | Comma-separated sources `serve` schedules |
-| `INGEST_INTERVAL` | `24h` | Go duration between scheduled runs |
+| `INGEST_MODE` | `fixtures` | `fixtures` or `live` (see below) |
+| `INGEST_FIXTURES_DIR` | `/fixtures` (in the image) | Fixture files; `services/ingestion/fixtures` in the repo |
+| `INGEST_SOURCES` | empty in fixtures mode; `neighborhoods,ticketmaster,osm,overture` in live mode | Comma-separated sources `serve` schedules |
+| `INGEST_INTERVAL_<SOURCE>` | ticketmaster `6h`, osm and overture `168h`, neighborhoods `720h`, others `24h` | Go duration between scheduled runs of a source |
 | `INGEST_LOG_LEVEL` | `info` | `debug`, `info`, `warn`, `error`; logs are JSON (`log/slog`) |
 | `INGEST_METRO` | `chicago` | `metros.slug` the sources sync |
 | `TICKETMASTER_API_KEY` | empty | Discovery API key; with none, `ticketmaster` is recorded as skipped |
@@ -47,6 +49,29 @@ Environment only; see [.env.example](../../.env.example).
 | `INGEST_OVERTURE_MIN_CONFIDENCE` | `0.5` | Skip places below this confidence |
 | `INGEST_NEIGHBORHOODS_URL` | Chicago community areas | GeoJSON FeatureCollection of neighborhood boundaries |
 | `INGEST_NEIGHBORHOODS_EXPECTED` | `77` for the Chicago default | Required feature count (0 = no check) |
+
+## Fixtures vs live
+
+`INGEST_MODE=fixtures`, the default in `.env.example`, needs no API keys and no network:
+- every source reads the committed files in [`fixtures/`](fixtures), which are baked into the image at `/fixtures`;
+- HTTP sources go through an in-process transport that never leaves the process;
+- Overture reads a local Parquet file.
+
+A fresh `task up` seeds the database from them before ingestion reports healthy.
+
+| Fixture | Contents |
+| --- | --- |
+| `ticketmaster/events.json` | 78 illustrative Discovery API events at 26 real Chicago venues, with invented artists. Dates are relative to `_fixture.anchorDate` and are moved forward to today when served, so shows never go stale. Includes cancelled, postponed, rescheduled and time-TBA shows. |
+| `osm/overpass.json` | 23 real Overpass elements (© OpenStreetMap contributors, ODbL) |
+| `overture/places.parquet` | 25 real rows from Overture release 2026-11-18.0 (CDLA-Permissive-2.0 / Apache-2.0 per row) |
+| `neighborhoods/community_areas.geojson` | All 77 City of Chicago community areas, unmodified |
+
+The seed makes 32 places across all four categories; 14 of them come from both OSM and Overture.
+
+`INGEST_MODE=live` calls the real sources on the schedules above:
+- Ticketmaster needs `TICKETMASTER_API_KEY` in `.env` (free key from https://developer.ticketmaster.com). Without one, its runs are recorded as `skipped`.
+- `task ingest:live` runs every live source once against the running stack, whatever the stack's mode.
+- A run of a source never overlaps another run of the same source, even across processes; this is enforced with a Postgres advisory lock, and the losing run is recorded as `skipped`.
 
 ## Sources
 

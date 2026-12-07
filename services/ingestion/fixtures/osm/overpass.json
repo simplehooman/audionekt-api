@@ -1,0 +1,450 @@
+{
+ "version": 0.6,
+ "generator": "Overpass API (recorded for audionekt fixtures)",
+ "osm3s": {
+  "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+ },
+ "elements": [
+  {
+   "id": 12108400447,
+   "lat": 41.8803921,
+   "lon": -87.7358351,
+   "tags": {
+    "name": "Out of the Past Records",
+    "shop": "music",
+    "website": "https://outofthepastrecords.myshopify.com/",
+    "addr:city": "Chicago",
+    "addr:state": "IL",
+    "addr:street": "West Madison Street",
+    "addr:postcode": "60624",
+    "addr:housenumber": "4407"
+   },
+   "type": "node",
+   "center": null
+  },
+  {
+   "id": 14017743166,
+   "lat": 41.9891547,
+   "lon": -87.6744767,
+   "tags": {
+    "name": "Experimental Sound Studio",
+    "phone": "+1-773-998-1069",
+    "studio": "audio",
+    "amenity": "studio",
+    "website": "https://ess.org/",
+    "addr:city": "Chicago",
+    "addr:state": "IL",
+    "addr:street": "North Ravenswood Avenue",
+    "addr:postcode": "60660",
+    "addr:housenumber": "5925"
+   },
+   "type": "node",
+   "center": null
+  },
+  {
+   "id": 14148527452,
+   "lat": 41.8963222,
+   "lon": -87.6670395,
+   "tags": {
+    "name": "Coda Room Audio",
+    "studio": "audio",
+    "amenity": "studio",
+    "website": "https://www.codaroomaudio.com/",
+    "addr:city": "Chicago",
+    "addr:state": "IL",
+    "addr:street": "West Chicago Avenue",
+    "addr:postcode": "60642",
+    "addr:housenumber": "1552"
+   },
+   "type": "node",
+   "center": null
+  },
+  {
+   "id": 2295226412,
+   "lat": 42.0481422,
+   "lon": -87.6810847,
+   "tags": {
+    "name": "Chicago Strings",
+    "shop": "musical_instrument",
+    "addr:city": "Evanston",
+    "check_date": "2025-04-14",
+    "addr:street": "Orrington Avenue",
+    "addr:postcode": "60201",
+    "addr:housenumber": "1642",
+    "addr:street:name": "Orrington",
+    "addr:street:type": "Avenue"
+   },
+   "type": "node",
+   "center": null
+  },
+  {
+   "id": 2295226684,
+   "lat": 42.0451579,
+   "lon": -87.6812808,
+   "tags": {
+    "name": "Animal Records",
+    "shop": "music",
+    "phone": "+1-847-868-4846",
+    "website": "https://animalrecordsevanston.com/",
+    "addr:city": "Evanston",
+    "addr:state": "IL",
+    "addr:street": "Grove Street",
+    "addr:postcode": "60201",
+    "opening_hours": "Mo-Su 12:00-18:00",
+    "addr:housenumber": "620"
+   },
+   "type": "node",
+   "center": null
+  },
+  {
+   "id": 2295252453,
+   "lat": 42.0642093,
+   "lon": -87.699857,
+   "tags": {
+    "name": "Hogeye Music",
+    "shop": "musical_instrument",
+    "phone": "+1-847-475-0260",
+    "addr:city": "Evanston",
+    "addr:state": "IL",
+    "addr:street": "Central Street",
+    "addr:postcode": "60201",
+    "opening_hours": "Mo-Sa 10:00-15:00",
+    "addr:housenumber": "1920"
+   },
+   "type": "node",
+   "center": null
+  },
+  {
+   "id": 2819285778,
+   "lat": 41.8813499,
+   "lon": -87.6259341,
+   "tags": {
+    "name": "Reckless Records",
+    "shop": "music",
+    "phone": "+1 312-795-0878",
+    "website": "https://www.reckless.com/",
+    "addr:city": "Chicago",
+    "addr:state": "IL",
+    "addr:street": "South Wabash Avenue",
+    "addr:postcode": "60603",
+    "opening_hours": "Mo-Su 10:00-19:00",
+    "addr:housenumber": "36"
+   },
+   "type": "node",
+   "center": null
+  },
+  {
+   "id": 3570222098,
+   "lat": 41.9070052,
+   "lon": -87.6719041,
+   "tags": {
+    "name": "Reckless Records",
+    "shop": "music",
+    "branch": "Wicker Park",
+    "website": "https://www.reckless.com/",
+    "addr:city": "Chicago",
+    "addr:state": "IL",
+    "check_date": "2026-06-14",
+    "wheelchair": "yes",
+    "addr:street": "North Milwaukee Avenue",
+    "payment:cash": "yes",
+    "addr:postcode": "60622",
+    "opening_hours": "10:00-19:00",
+    "addr:housenumber": "1379",
+    "payment:debit_cards": "yes",
+    "payment:credit_cards": "yes"
+   },
+   "type": "node",
+   "center": null
+  },
+  {
+   "id": 3570222693,
+   "lat": 41.9048597,
+   "lon": -87.6690725,
+   "tags": {
+    "name": "Shuga Records",
+    "shop": "music",
+    "opening_hours": "Mo-Su 10:00-19:00"
+   },
+   "type": "node",
+   "center": null
+  },
+  {
+   "id": 3572604421,
+   "lat": 41.9245316,
+   "lon": -87.7094082,
+   "tags": {
+    "name": "Shake Shop",
+    "shop": "musical_instrument"
+   },
+   "type": "node",
+   "center": null
+  },
+  {
+   "id": 3919513823,
+   "lat": 41.8578865,
+   "lon": -87.6696213,
+   "tags": {
+    "name": "Pinwheel Records",
+    "shop": "music"
+   },
+   "type": "node",
+   "center": null
+  },
+  {
+   "id": 5435635523,
+   "lat": 41.9341097,
+   "lon": -87.6457218,
+   "tags": {
+    "name": "Gramaphone Records",
+    "shop": "music",
+    "addr:city": "Chicago",
+    "addr:state": "IL",
+    "addr:street": "North Clark Street",
+    "addr:postcode": "60657",
+    "opening_hours": "Th-Su 12:00-18:00",
+    "addr:housenumber": "2843"
+   },
+   "type": "node",
+   "center": null
+  },
+  {
+   "id": 5882979033,
+   "lat": 42.3436368,
+   "lon": -88.2739359,
+   "tags": {
+    "name": "Siren Records",
+    "shop": "music",
+    "phone": "+1-815-347-8363",
+    "addr:postcode": "60050",
+    "opening_hours": "Su-Mo 11:00-16:00; We-Sa 11:00-18:00",
+    "addr:housenumber": "3902"
+   },
+   "type": "node",
+   "center": null
+  },
+  {
+   "id": 6842444179,
+   "lat": 41.9151037,
+   "lon": -87.6845334,
+   "tags": {
+    "name": "Torn Light Records",
+    "shop": "music",
+    "phone": "+1 312-955-0614",
+    "website": "https://www.tornlightrecords.com/about-us/",
+    "addr:city": "Chicago",
+    "addr:state": "IL",
+    "check_date": "2026-09-04",
+    "addr:street": "North Milwaukee Avenue",
+    "addr:postcode": "60647",
+    "opening_hours": "Mo-Su 10:00-19:00",
+    "addr:housenumber": "1855",
+    "check_date:opening_hours": "2026-09-04"
+   },
+   "type": "node",
+   "center": null
+  },
+  {
+   "id": 8883998906,
+   "lat": 41.9660081,
+   "lon": -87.6866698,
+   "tags": {
+    "name": "Laurie's Planet of Sound",
+    "shop": "music",
+    "lgbtq": "welcome",
+    "phone": "+1-773-271-3569",
+    "website": "http://www.lauriesplanetofsound.com/",
+    "addr:city": "Chicago",
+    "addr:state": "IL",
+    "addr:street": "North Lincoln Avenue",
+    "addr:postcode": "60625",
+    "opening_hours": "Su 11:00-18:00; Mo-Sa 11:00-19:00",
+    "addr:housenumber": "4639",
+    "contact:facebook": "https://www.facebook.com/lauriesplanetofsound"
+   },
+   "type": "node",
+   "center": null
+  },
+  {
+   "id": 9511674232,
+   "lat": 41.8056281,
+   "lon": -87.8532789,
+   "tags": {
+    "name": "Jam Lab",
+    "studio": "audio",
+    "amenity": "studio"
+   },
+   "type": "node",
+   "center": null
+  },
+  {
+   "id": 9574006394,
+   "lat": 41.9801036,
+   "lon": -87.6681485,
+   "tags": {
+    "name": "Rattleback Records",
+    "shop": "music",
+    "phone": "+1 773 944 0188",
+    "website": "https://rattlebackrecords.com/",
+    "addr:city": "Chicago",
+    "addr:state": "IL",
+    "addr:street": "North Clark Street",
+    "payment:cash": "yes",
+    "addr:postcode": "60640",
+    "opening_hours": "Mo-Sa 11:00-19:00; Su 11:00-17:00",
+    "addr:housenumber": "5405",
+    "payment:debit_cards": "yes",
+    "payment:credit_cards": "yes",
+    "check_date:opening_hours": "2025-11-21"
+   },
+   "type": "node",
+   "center": null
+  },
+  {
+   "id": 9793701294,
+   "lat": 41.8271262,
+   "lon": -87.8524107,
+   "tags": {
+    "name": "Atwood Guitars",
+    "shop": "musical_instrument",
+    "phone": "+1-708-447-1939",
+    "website": "http://www.atwoodguitars.com/",
+    "addr:city": "Brookfield",
+    "addr:state": "IL",
+    "addr:street": "Broadway Avenue",
+    "addr:postcode": "60513",
+    "addr:housenumber": "9214"
+   },
+   "type": "node",
+   "center": null
+  },
+  {
+   "id": 209455027,
+   "lat": null,
+   "lon": null,
+   "tags": {
+    "name": "Electrical Audio",
+    "studio": "audio",
+    "amenity": "studio",
+    "building": "yes",
+    "wikidata": "Q3050563",
+    "check_date": "2025-06-07",
+    "addr:street": "West Belmont Avenue",
+    "addr:housenumber": "2621",
+    "addr:street:name": "Belmont",
+    "addr:street:type": "Avenue",
+    "addr:street:prefix": "West",
+    "chicago:building_id": "848517"
+   },
+   "type": "way",
+   "center": {
+    "Lat": 41.9391542,
+    "Lon": -87.6937859
+   }
+  },
+  {
+   "id": 209467148,
+   "lat": null,
+   "lon": null,
+   "tags": {
+    "name": "Delmark Records",
+    "studio": "audio",
+    "amenity": "studio",
+    "website": "https://delmark.com/",
+    "building": "yes",
+    "addr:street": "North Rockwell Street",
+    "building:levels": "1",
+    "addr:housenumber": "4121",
+    "addr:street:name": "Rockwell",
+    "addr:street:type": "Street",
+    "addr:street:prefix": "North",
+    "chicago:building_id": "845249"
+   },
+   "type": "way",
+   "center": {
+    "Lat": 41.9565275,
+    "Lon": -87.6929632
+   }
+  },
+  {
+   "id": 209846868,
+   "lat": null,
+   "lon": null,
+   "tags": {
+    "name": "Dusty Groove",
+    "shop": "music",
+    "building": "retail",
+    "wikidata": "Q16836230",
+    "addr:city": "Chicago",
+    "wikipedia": "en:Dusty Groove",
+    "addr:state": "IL",
+    "addr:street": "North Ashland Avenue",
+    "addr:postcode": "60622",
+    "building:levels": "3",
+    "addr:housenumber": "1120",
+    "addr:street:name": "Ashland",
+    "addr:street:type": "Avenue",
+    "addr:street:prefix": "North",
+    "chicago:building_id": "324468"
+   },
+   "type": "way",
+   "center": {
+    "Lat": 41.9021712,
+    "Lon": -87.6678526
+   }
+  },
+  {
+   "id": 210321868,
+   "lat": null,
+   "lon": null,
+   "tags": {
+    "name": "Guitar Center",
+    "shop": "musical_instrument",
+    "brand": "Guitar Center",
+    "building": "retail",
+    "addr:city": "Chicago",
+    "addr:state": "IL",
+    "check_date": "2025-01-28",
+    "addr:street": "North Halsted Street",
+    "addr:postcode": "60614",
+    "brand:wikidata": "Q3622794",
+    "building:levels": "2",
+    "addr:housenumber": "2633",
+    "addr:street:name": "Halsted",
+    "addr:street:type": "Street",
+    "addr:street:prefix": "North",
+    "chicago:building_id": "246386"
+   },
+   "type": "way",
+   "center": {
+    "Lat": 41.9302169,
+    "Lon": -87.6485361
+   }
+  },
+  {
+   "id": 211223147,
+   "lat": null,
+   "lon": null,
+   "tags": {
+    "name": "Hyde Park Records",
+    "shop": "music",
+    "website": "https://www.hydeparkrecords.com/",
+    "building": "retail",
+    "addr:city": "Chicago",
+    "addr:state": "IL",
+    "addr:street": "East 53rd Street",
+    "addr:postcode": "60615",
+    "addr:housenumber": "1377",
+    "addr:street:name": "53rd",
+    "addr:street:type": "Street",
+    "addr:street:prefix": "East",
+    "chicago:building_id": "867791"
+   },
+   "type": "way",
+   "center": {
+    "Lat": 41.7992706,
+    "Lon": -87.5920827
+   }
+  }
+ ]
+}

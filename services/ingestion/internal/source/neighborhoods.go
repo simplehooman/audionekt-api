@@ -47,7 +47,7 @@ func (neighborhoodsFromEnv) Sync(ctx context.Context, deps Deps) (Counts, error)
 func NeighborhoodsFromEnv() (*Neighborhoods, error) {
 	url := strings.TrimSpace(os.Getenv("INGEST_NEIGHBORHOODS_URL"))
 	expected := 0
-	if url == "" {
+	if url == "" && !FixtureMode() {
 		if MetroSlug() != "chicago" {
 			return nil, fmt.Errorf("no neighborhoods dataset for metro %q; set INGEST_NEIGHBORHOODS_URL", MetroSlug())
 		}
@@ -59,14 +59,15 @@ func NeighborhoodsFromEnv() (*Neighborhoods, error) {
 			return nil, fmt.Errorf("INGEST_NEIGHBORHOODS_EXPECTED: want a count, got %q", v)
 		}
 	}
-	return &Neighborhoods{
-		URL:      url,
-		Expected: expected,
-		Client: &HTTPClient{
-			HTTP: &http.Client{Timeout: 2 * time.Minute}, Budget: 4, MaxAttempts: 4,
-			BaseBackoff: 5 * time.Second, UserAgent: UserAgent,
-		},
-	}, nil
+	client := &HTTPClient{
+		HTTP: &http.Client{Timeout: 2 * time.Minute}, Budget: 4, MaxAttempts: 4,
+		BaseBackoff: 5 * time.Second, UserAgent: UserAgent,
+	}
+	if FixtureMode() {
+		url, expected = fixturesURL+"/neighborhoods", 77
+		client = &HTTPClient{HTTP: fixtureClient(FixturesDir()), MaxAttempts: 1}
+	}
+	return &Neighborhoods{URL: url, Expected: expected, Client: client}, nil
 }
 
 // Name implements Source.

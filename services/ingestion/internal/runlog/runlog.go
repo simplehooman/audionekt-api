@@ -13,8 +13,35 @@ import (
 // Run executes one sync of s, recording a row in ingestion_runs: inserted as
 // "running" before the sync starts, finished as "succeeded", "failed" or "skipped"
 // (source.ErrSkipped, which Run does not return as an error) after.
+//
+// Runs of one source never overlap, across processes too (a `sync` next to `serve`):
+// a session advisory lock is held for the run, and a run that cannot take it is
+// recorded as skipped.
 func Run(ctx context.Context, deps source.Deps, s source.Source) (source.Counts, error) {
 	log := deps.Log.With("source", s.Name())
+
+	conn, err := deps.DB.Acquire(ctx)
+	if err != nil {
+		return source.Counts{}, fmt.Errorf("run lock: %w", err)
+	}
+	defer conn.Release()
+	var locked bool
+	if err := conn.QueryRow(ctx, `SELECT pg_try_advisory_lock(hashtext('ingestion:' || $1))`, s.Name()).Scan(&locked); err != nil {
+		return source.Counts{}, fmt.Errorf("run lock: %w", err)
+	}
+	if !locked {
+		const reason = "another run of this source is in progress"
+		log.Warn("sync skipped", "reason", reason)
+		_, err := deps.DB.Exec(ctx, `
+			INSERT INTO ingestion_runs (source, status, finished_at, error) VALUES ($1, 'skipped', now(), $2)`,
+			s.Name(), reason)
+		return source.Counts{}, err
+	}
+	defer func() {
+		unlockCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+		defer cancel()
+		_, _ = conn.Exec(unlockCtx, `SELECT pg_advisory_unlock(hashtext('ingestion:' || $1))`, s.Name())
+	}()
 
 	var id string
 	if err := deps.DB.QueryRow(ctx,

@@ -133,6 +133,7 @@ func TestNeighborhoodNames(t *testing.T) {
 }
 
 func TestNeighborhoodsFromEnv(t *testing.T) {
+	t.Setenv("INGEST_MODE", "live")
 	n, err := NeighborhoodsFromEnv()
 	if err != nil || n.URL != ChicagoCommunityAreasURL || n.Expected != 77 {
 		t.Errorf("defaults = %+v, %v", n, err)

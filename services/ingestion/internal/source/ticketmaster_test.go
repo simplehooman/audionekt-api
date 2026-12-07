@@ -292,6 +292,7 @@ func TestTicketmasterSkipsWithoutAPIKey(t *testing.T) {
 }
 
 func TestTicketmasterFromEnv(t *testing.T) {
+	t.Setenv("INGEST_MODE", "live")
 	t.Setenv("TICKETMASTER_API_KEY", " k ")
 	t.Setenv("INGEST_TM_HORIZON_DAYS", "30")
 	t.Setenv("INGEST_TM_CALL_BUDGET", "")

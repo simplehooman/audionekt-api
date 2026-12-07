@@ -25,7 +25,7 @@ import (
 const usage = `usage: ingestion <command>
 
 commands:
-  serve            serve /healthz and run INGEST_SOURCES every INGEST_INTERVAL
+  serve            serve /healthz, seed an empty database, run INGEST_SOURCES on schedule
   sync <source>    run one sync of <source>, then exit
   sources          list the registered sources
   healthcheck      exit 0 if the local /healthz is UP (for container healthchecks)
@@ -86,8 +86,17 @@ func run(ctx context.Context, args []string, stdout io.Writer) error {
 			}
 			srcs = append(srcs, src)
 		}
+		seed := make([]source.Source, 0, len(config.LiveSources))
+		for _, name := range config.LiveSources {
+			src, err := source.Lookup(name)
+			if err != nil {
+				return err
+			}
+			seed = append(seed, src)
+		}
+		log.Info("ingestion mode", "mode", cfg.Mode)
 		return withDB(ctx, cfg, log, func(deps source.Deps) error {
-			s := &server.Server{Addr: cfg.HTTPAddr, Deps: deps, Sources: srcs, Interval: cfg.Interval}
+			s := &server.Server{Addr: cfg.HTTPAddr, Deps: deps, Sources: srcs, Interval: cfg.Interval, Seed: seed}
 			if err := s.Run(ctx); err != nil {
 				log.Error("serve failed", "error", err)
 				return err
