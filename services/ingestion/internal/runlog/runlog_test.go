@@ -3,6 +3,7 @@ package runlog
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"testing"
 
@@ -90,4 +91,16 @@ func (cancelSource) Name() string { return "fake" }
 func (c cancelSource) Sync(ctx context.Context, _ source.Deps) (source.Counts, error) {
 	c.cancel()
 	return source.Counts{}, ctx.Err()
+}
+
+func TestRunRecordsSkipAsNotAnError(t *testing.T) {
+	db.Truncate(t, "ingestion_runs")
+	_, err := Run(context.Background(), deps(), fake{err: fmt.Errorf("no API key: %w", source.ErrSkipped)})
+	if err != nil {
+		t.Fatalf("err = %v", err)
+	}
+	r := lastRun(t)
+	if r.status != "skipped" || !r.finished || r.errText == nil || *r.errText != "no API key: skipped" {
+		t.Errorf("run = %+v", r)
+	}
 }
