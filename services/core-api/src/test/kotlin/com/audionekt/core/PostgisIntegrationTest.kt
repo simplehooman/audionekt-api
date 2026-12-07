@@ -26,22 +26,27 @@ class PostgisIntegrationTest : IntegrationTest() {
 
     @Test
     fun `Flyway applied V1 on startup`() {
-        val versions = jdbc.sql("SELECT version FROM flyway_schema_history WHERE success ORDER BY installed_rank")
-            .query(String::class.java)
-            .list()
+        val versions =
+            jdbc
+                .sql("SELECT version FROM flyway_schema_history WHERE success ORDER BY installed_rank")
+                .query(String::class.java)
+                .list()
         assertEquals(listOf("1"), versions)
     }
 
     @Test
     fun `PostGIS computes geography distances`() {
         // Chicago Theatre to Millennium Park's Cloud Gate: roughly 600 m.
-        val meters = jdbc.sql(
-            """
+        val meters =
+            jdbc
+                .sql(
+                    """
             SELECT ST_Distance(
                 ST_GeogFromText('SRID=4326;POINT(-87.6271 41.8855)'),
                 ST_GeogFromText('SRID=4326;POINT(-87.6233 41.8827)'))
             """,
-        ).query(Double::class.java).single()
+                ).query(Double::class.java)
+                .single()
         assertTrue(meters in 400.0..800.0, "distance was $meters m")
     }
 }
