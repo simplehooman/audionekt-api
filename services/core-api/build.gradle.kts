@@ -22,8 +22,12 @@ repositories {
     mavenCentral()
 }
 
+val springModulithVersion = "2.2.0"
+
 dependencies {
     implementation(platform(SpringBootPlugin.BOM_COORDINATES))
+    implementation(platform("org.springframework.modulith:spring-modulith-bom:$springModulithVersion"))
+    implementation("org.springframework.modulith:spring-modulith-api")
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("org.springframework.boot:spring-boot-starter-jdbc")
@@ -39,6 +43,8 @@ dependencies {
     runtimeOnly("org.postgresql:postgresql")
 
     testImplementation(platform(SpringBootPlugin.BOM_COORDINATES))
+    testImplementation(platform("org.springframework.modulith:spring-modulith-bom:$springModulithVersion"))
+    testImplementation("org.springframework.modulith:spring-modulith-starter-test")
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
     testRuntimeOnly("com.h2database:h2")
