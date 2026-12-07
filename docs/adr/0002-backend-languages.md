@@ -6,8 +6,12 @@
 
 Split by job rather than pick one.
 
-- **Core API: Kotlin + Spring Boot.** CRUD-heavy domain (users, friends, venues, shows, listings) with mature tooling for JPA, validation, security and migrations. Mirrors the Spring Boot services used at work, so skills transfer both ways.
+- **Core API: Kotlin + Spring Boot.** CRUD-heavy domain (users, friends, venues, shows, listings) with mature tooling for data access, validation, security and migrations. Mirrors the Spring Boot services used at work, so skills transfer both ways.
 - **Ingestion and realtime binaries: Go.** Long-running workers and many concurrent WebSocket connections are where goroutines and small static binaries pay off. A contained place to learn Go without betting the core domain on it.
+
+## Data access (recorded 2026-12-07, Phase 0 in practice)
+
+The core API uses plain SQL through Spring's `JdbcClient`, not JPA/Hibernate. Most queries are PostGIS-heavy (radius, containment, distance sort), and hand-written SQL is clearer and easier to tune than mapping spatial types through an ORM. Rules in [database conventions](../conventions/database.md#data-access).
 
 ## Consequences
 

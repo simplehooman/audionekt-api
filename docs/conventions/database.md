@@ -9,6 +9,15 @@ Postgres + PostGIS is the single source of truth ([ADR-0003](../adr/0003-data-st
 - Every PR that adds or changes a migration gets the `human-review` label.
 - `V1__enable_extensions.sql` is the baseline: it enables `postgis` and `pgcrypto` and creates no tables.
 
+## Flyway version pin
+
+Flyway is pinned to 13.x in `services/core-api/build.gradle.kts`, above the 12.11 that Spring Boot 4.2 manages, because 12.11 does not verify PostgreSQL 19 (it logs that the server is newer than the latest version it supports). Drop the pin and follow Boot's managed version once that version supports PostgreSQL 19.
+
+## Data access
+
+- The core API uses plain SQL through Spring's `JdbcClient` ([ADR-0002](../adr/0002-backend-languages.md#data-access-recorded-2026-12-07-phase-0-in-practice)). No JPA/Hibernate, no entities.
+- Queries live in each module's `internal` package, next to the code that uses them. Other modules reach that data only through the module's `api`.
+
 ## Naming
 
 - snake_case for every identifier: tables, columns, indexes, constraints.

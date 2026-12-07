@@ -26,6 +26,7 @@ PostgreSQL with PostGIS is the single source of truth; geo queries (nearby, with
 ## Conventions
 
 - Schema migrations are owned by the core API (Flyway).
+- The core API reads and writes with plain SQL through Spring's `JdbcClient`; no JPA/Hibernate entities (recorded 2026-12-07). Spatial queries stay in SQL where PostGIS functions are visible and tunable. See [database conventions](../conventions/database.md#data-access).
 - UUID primary keys.
 - Every geo column is `geography(Point, 4326)` with a GiST index.
 - Fuzzed locations store both the exact point (private) and a public jittered point.
