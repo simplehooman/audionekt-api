@@ -21,11 +21,12 @@ Inside the core API (`com.audionekt.core`), the top-level modules are `users`, `
 
 ## Running and testing
 
-Prerequisites: Docker (or OrbStack), Task, JDK 25.
+Prerequisites: Docker (or OrbStack), Task, JDK 25, Go 1.27.
 
 ```sh
 task up          # build and start the local stack, wait until healthy
-task test        # core API unit + integration tests (Testcontainers) and coverage summary
+task test        # core API and ingestion tests (Testcontainers); core API coverage summary
+task ingest -- <source>  # run one ingestion sync against the running stack
 task test:stack  # smoke-test the running stack
 task down        # stop the stack
 task reset       # stop and wipe local data
@@ -33,6 +34,8 @@ task gen         # generate code from contracts (Phase 2+)
 ```
 
 Core API only, from `services/core-api`: `./gradlew ktlintCheck` (lint), `./gradlew ktlintFormat` (fix formatting), `./gradlew test`.
+
+Ingestion only, from `services/ingestion`: `go vet ./...`, `golangci-lint run`, `go test -race ./...`. Ingestion tests that need Postgres use `internal/testdb`, which builds `infra/postgres` and applies the core API's migrations with the `flyway/flyway` image at core-api's pinned version; never copy the schema into Go.
 
 Tests are required for every change:
 - Unit tests sit next to the code under `src/test`.

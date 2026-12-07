@@ -28,10 +28,27 @@ tasks:
       - docker compose down --volumes --remove-orphans
 
   test:
+    desc: Run core API and ingestion tests (needs Docker)
+    cmds:
+      - task: test:core-api
+      - task: test:ingestion
+
+  test:core-api:
     desc: Run core API unit and integration tests (needs Docker) and print coverage
     dir: services/core-api
     cmds:
       - ./gradlew check koverXmlReport koverLog
+
+  test:ingestion:
+    desc: Run ingestion tests (needs Docker for the Testcontainers harness)
+    dir: services/ingestion
+    cmds:
+      - go test -race ./...
+
+  ingest:
+    desc: "Run one ingestion sync against the running stack, e.g. `task ingest -- noop`"
+    cmds:
+      - docker compose exec ingestion /ingestion sync {{.CLI_ARGS}}
 
   test:stack:
     desc: Smoke-test the running local stack (run after `task up`)
