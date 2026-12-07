@@ -5,6 +5,7 @@ plugins {
     id("org.springframework.boot") version "4.2.0"
     kotlin("jvm") version "2.5.0"
     kotlin("plugin.spring") version "2.5.0"
+    id("org.jetbrains.kotlinx.kover") version "0.9.11"
 }
 
 group = "com.audionekt"
@@ -40,6 +41,9 @@ dependencies {
 
     testImplementation(platform(SpringBootPlugin.BOM_COORDINATES))
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+    testImplementation("org.springframework.boot:spring-boot-testcontainers")
+    testImplementation("org.testcontainers:testcontainers-junit-jupiter")
+    testImplementation("org.testcontainers:testcontainers-postgresql")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
     testRuntimeOnly("com.h2database:h2")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
@@ -47,6 +51,8 @@ dependencies {
 
 tasks.withType<Test> {
     useJUnitPlatform()
+    // Integration tests build the same PostGIS image the local stack uses.
+    systemProperty("audionekt.postgis.dockerfile-dir", rootDir.resolve("../../infra/postgres").canonicalPath)
 }
 
 tasks.bootJar {
