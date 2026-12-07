@@ -11,27 +11,41 @@ This file is the source of truth for coding agents (Devin, Claude Code) working 
 | `apps/bff` | GraphQL schema the UI consumes; aggregates core API calls | TypeScript + Apollo Server | 2 |
 | `packages/contracts` | GraphQL schema and versioned event schemas | GraphQL / JSON Schema | 2 |
 | `services/realtime` | WebSocket connections, notifications, later chat | Go | 4 |
+| `infra` | Local infrastructure images (`infra/postgres`: Postgres + PostGIS) and stack smoke tests | Dockerfile / shell | 0 |
 | `docs/adr` | Architecture decisions | Markdown | — |
+| `docs/conventions` | Database and core API module conventions | Markdown | — |
 
-Local infrastructure (Postgres + PostGIS, RabbitMQ, Redis, later Martin) runs via `docker-compose.yml`.
+Local infrastructure (Postgres + PostGIS, RabbitMQ, Redis, later Martin) and the core API run via `docker-compose.yml`, configured by `.env` (copied from `.env.example`).
+
+Inside the core API (`com.audionekt.core`), the top-level modules are `users`, `social`, `places`, `events` and `listings`. Each one exposes only its `api` package; `ModularityTest` fails the build on any other cross-module access. See `docs/conventions/modules.md`. Migrations live in `services/core-api/src/main/resources/db/migration` (Flyway); see `docs/conventions/database.md`.
 
 ## Running and testing
 
+Prerequisites: Docker (or OrbStack), Task, JDK 25.
+
 ```sh
-task up      # start the local stack
-task test    # run all tests
-task down    # stop the stack
-task reset   # stop and wipe local data
-task gen     # generate code from contracts (Phase 2+)
+task up          # build and start the local stack, wait until healthy
+task test        # core API unit + integration tests (Testcontainers) and coverage summary
+task test:stack  # smoke-test the running stack
+task down        # stop the stack
+task reset       # stop and wipe local data
+task gen         # generate code from contracts (Phase 2+)
 ```
 
-All tasks are stubs until Phase 0 implements them.
+Core API only, from `services/core-api`: `./gradlew ktlintCheck` (lint), `./gradlew ktlintFormat` (fix formatting), `./gradlew test`.
+
+Tests are required for every change:
+- Unit tests sit next to the code under `src/test`.
+- Anything that touches the database extends `IntegrationTest`, which runs the app against a Testcontainers Postgres built from `infra/postgres`. H2 has no PostGIS, so don't use it for queries.
+- New modules must keep `ModularityTest` green.
+
+CI (`.github/workflows/core-api.yml`) runs `core-api / lint`, `core-api / build and test` (including the coverage gate) and `core-api / image build (amd64|arm64)` whenever a PR touches the core API. Otherwise those jobs are skipped.
 
 ## Ticket rules
 
 - One ticket = one PR. Reference the issue with `Closes #<n>`.
 - A ticket touches one service. Never span two services in one PR.
-- Every PR adds or updates tests. CI must be green before merge.
+- Every PR adds or updates tests (see "Running and testing"). CI must be green before merge.
 - PRs that touch any of the following get the `human-review` label and are never auto-merged:
   - database migrations
   - authentication or sessions
