@@ -6,25 +6,51 @@ This repo holds the API layer: a Kotlin/Spring Boot core API, Go services for in
 
 ## Status
 
-Scaffold only. Nothing runs yet; Phase 0 makes the stack runnable. See [docs/roadmap.md](docs/roadmap.md).
+Phase 0 (foundation) is in place: the local stack runs in Docker Compose, and the core API boots against it with Flyway migrations, module boundaries, integration tests and CI. Domain features start in Phase 1. See [docs/roadmap.md](docs/roadmap.md).
 
-## Prerequisites (from Phase 0 on)
+## Prerequisites
 
-- Docker Desktop or OrbStack (Apple Silicon: arm64 images only)
-- [Task](https://taskfile.dev)
-- A current LTS JDK
-- Go and Node with pnpm (from Phases 1 and 2)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) or [OrbStack](https://orbstack.dev). Every image builds natively for arm64 (Apple Silicon) and amd64.
+- [Task](https://taskfile.dev) 3.x (`brew install go-task`)
+- JDK 25 (current LTS), e.g. `brew install --cask temurin@25`. Gradle downloads itself through the wrapper.
+- Go and Node with pnpm (only from Phases 1 and 2)
 
-## Getting started
+## Quick start
 
 ```sh
-task up      # start the local stack
-task test    # run all tests
-task down    # stop the stack
-task reset   # stop and wipe local data
+git clone https://github.com/simplehooman/audionekt-api.git
+cd audionekt-api
+task up                                    # build and start the stack; waits until everything is healthy
+curl -s localhost:8080/actuator/health     # {"status":"UP", ...}
+task test                                  # core API unit + integration tests, prints coverage
 ```
 
-These are stubs until the Phase 0 tickets land.
+`task up` creates `.env` from [.env.example](.env.example) on first run. The defaults are for local development only; change ports there if they clash with something already running.
+
+| Service | Local address |
+| --- | --- |
+| Core API | http://localhost:8080 (`/actuator/health`) |
+| Postgres + PostGIS | `localhost:5432`, database/user/password `audionekt` |
+| RabbitMQ | `localhost:5672`; management UI http://localhost:15672 |
+| Redis | `localhost:6379`, password `audionekt` |
+
+## Taskfile commands
+
+| Command | What it does |
+| --- | --- |
+| `task up` | Build images and start Postgres/PostGIS, RabbitMQ, Redis and the core API; waits for healthchecks |
+| `task down` | Stop the stack, keeping data |
+| `task reset` | Stop the stack and delete its volumes (fresh database on the next `task up`) |
+| `task test` | Core API unit and integration tests (Testcontainers; needs Docker running, not the stack) plus a Kover coverage summary |
+| `task test:stack` | Smoke-test a running stack (health, arm64/amd64 images, PostGIS, Flyway V1) |
+| `task gen` | Generate code from contracts (stub until Phase 2) |
+
+Run `task --list` to see them all.
+
+## Conventions
+
+- [Database](docs/conventions/database.md): migrations, keys, naming, geo columns, location fuzzing
+- [Core API modules](docs/conventions/modules.md): module boundaries and public APIs
 
 ## Docs
 
