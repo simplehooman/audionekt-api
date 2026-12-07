@@ -1,0 +1,115 @@
+# Ingestion CI. Runs on every PR; jobs only do work when the ingestion service (or
+# something its tests build from) changed. Skipped jobs report success, so these job
+# names are safe to mark as required checks:
+#   ingestion / lint
+#   ingestion / test
+#   ingestion / image build (amd64, arm64)
+name: ingestion
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: ingestion-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: ingestion / changes
+    runs-on: ubuntu-latest
+    outputs:
+      ingestion: ${{ steps.filter.outputs.ingestion }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          # The test harness builds infra/postgres and runs Flyway (at core-api's pin)
+          # against core-api's migrations, so those re-run the tests too.
+          filters: |
+            ingestion:
+              - 'services/ingestion/**'
+              - 'go.work'
+              - 'go.work.sum'
+              - 'services/core-api/src/main/resources/db/migration/**'
+              - 'services/core-api/build.gradle.kts'
+              - 'infra/postgres/**'
+              - '.github/workflows/ingestion.yml'
+
+  lint:
+    name: ingestion / lint
+    needs: changes
+    if: needs.changes.outputs.ingestion == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: services/ingestion/go.mod
+          cache-dependency-path: services/ingestion/go.sum
+      - name: go vet
+        working-directory: services/ingestion
+        run: go vet ./...
+      - uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.15.0
+          working-directory: services/ingestion
+
+  test:
+    name: ingestion / test
+    needs: changes
+    if: needs.changes.outputs.ingestion == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: services/ingestion/go.mod
+          cache-dependency-path: services/ingestion/go.sum
+      - name: go test -race (Testcontainers harness)
+        working-directory: services/ingestion
+        run: go test -race ./...
+
+  # One job per architecture rather than a matrix: a skipped matrix job reports an
+  # unexpanded name, which would never satisfy a required check.
+  image-amd64:
+    name: ingestion / image build (amd64)
+    needs: changes
+    if: needs.changes.outputs.ingestion == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: services/ingestion
+          platforms: linux/amd64
+          push: false
+          cache-from: type=gha,scope=ingestion-amd64
+          cache-to: type=gha,mode=max,scope=ingestion-amd64
+
+  image-arm64:
+    name: ingestion / image build (arm64)
+    needs: changes
+    if: needs.changes.outputs.ingestion == 'true'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: services/ingestion
+          platforms: linux/arm64
+          push: false
+          cache-from: type=gha,scope=ingestion-arm64
+          cache-to: type=gha,mode=max,scope=ingestion-arm64

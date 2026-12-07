@@ -43,7 +43,7 @@ func (s *Server) Handler() http.Handler {
 // Run serves HTTP and schedules syncs until ctx is cancelled, then shuts down
 // gracefully: stops accepting requests and waits for in-flight syncs.
 func (s *Server) Run(ctx context.Context) error {
-	ln, err := net.Listen("tcp", s.Addr)
+	ln, err := (&net.ListenConfig{}).Listen(ctx, "tcp", s.Addr)
 	if err != nil {
 		return err
 	}
