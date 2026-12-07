@@ -1,27 +1,41 @@
-# Root task runner. Each task is a stub until its Phase 0 ticket lands.
-# Docs: https://taskfile.dev
+# Root task runner. Docs: https://taskfile.dev
 version: "3"
 
 tasks:
-  up:
-    desc: Start the local stack
+  env:
+    internal: true
+    desc: Create .env from .env.example if it is missing
     cmds:
-      - echo "not implemented yet (see Phase 0, P0-1)"
+      - cp .env.example .env
+    status:
+      - test -f .env
+
+  up:
+    desc: Start the local stack and wait until every service is healthy
+    deps: [env]
+    cmds:
+      - docker compose up -d --build --wait
 
   down:
-    desc: Stop the local stack
+    desc: Stop the local stack (keeps data)
     cmds:
-      - echo "not implemented yet (see Phase 0, P0-1)"
+      - docker compose down
 
   reset:
-    desc: Stop the stack and wipe local data
+    desc: Stop the stack and wipe local data (volumes)
+    deps: [env]
     cmds:
-      - echo "not implemented yet (see Phase 0, P0-1)"
+      - docker compose down --volumes --remove-orphans
 
   test:
     desc: Run all tests
     cmds:
       - echo "not implemented yet (see Phase 0, P0-5)"
+
+  test:stack:
+    desc: Smoke-test the running local stack (run after `task up`)
+    cmds:
+      - ./infra/tests/stack-smoke.sh
 
   gen:
     desc: Generate code from contracts
