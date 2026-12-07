@@ -45,6 +45,8 @@ Environment only; see [.env.example](../../.env.example).
 | `INGEST_OVERTURE_RELEASE` | `2026-11-18.0` | Pinned Overture Maps release |
 | `INGEST_OVERTURE_BASE_URL` | `s3://overturemaps-us-west-2/release` | Where releases live (`s3://` or a local directory) |
 | `INGEST_OVERTURE_MIN_CONFIDENCE` | `0.5` | Skip places below this confidence |
+| `INGEST_NEIGHBORHOODS_URL` | Chicago community areas | GeoJSON FeatureCollection of neighborhood boundaries |
+| `INGEST_NEIGHBORHOODS_EXPECTED` | `77` for the Chicago default | Required feature count (0 = no check) |
 
 ## Sources
 
@@ -98,6 +100,15 @@ Reads the places theme of the pinned release (`2026-11-18.0`, the latest when P1
 - **Location:** the bbox center, which for a point is the point to well under a meter. This avoids DuckDB's spatial extension.
 - **Licensing:** per record from the record-level `sources` entries: `license` (CDLA-Permissive-2.0 for most datasets, Apache-2.0 for Foursquare), and `attribution` = `© Overture Maps Foundation (<datasets>)`.
 - **Runtime:** DuckDB needs cgo, so the image uses `distroless/cc`. For `s3://` paths, DuckDB downloads its `httpfs` extension at run time into a temp dir.
+
+### `neighborhoods`
+
+Loads the City of Chicago [Boundaries - Community Areas](https://data.cityofchicago.org/d/igwz-8jzy) dataset (GeoJSON) into `neighborhoods`.
+
+- **Count check:** a run that does not get exactly 77 features fails before writing anything.
+- **Names and slugs:** names come from `community` in title case, with `O'Hare` and `McKinley Park` special-cased. Slugs follow, e.g. `logan-square`, `ohare`. These are official community areas, so informal neighborhoods such as Pilsen fall inside one (Lower West Side).
+- **Geometry:** must be a Polygon or MultiPolygon. Invalid geometry is repaired with `ST_MakeValid` (logged), and everything is stored as a MultiPolygon in SRID 4326.
+- **Upsert:** by `(metro_id, slug)` in one transaction. A row is updated only when its name or boundary changed (`ST_Equals`), so reruns are no-ops.
 
 ## Adding a source
 
