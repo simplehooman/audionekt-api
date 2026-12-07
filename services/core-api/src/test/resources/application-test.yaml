@@ -3,3 +3,6 @@ spring:
     url: jdbc:h2:mem:core;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
     username: sa
     password: ""
+  # H2 has no PostGIS; migrations are exercised against real Postgres by the stack smoke test.
+  flyway:
+    enabled: false

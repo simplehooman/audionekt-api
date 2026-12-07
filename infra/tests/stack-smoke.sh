@@ -30,3 +30,11 @@ health=$(docker compose exec -T core-api curl -fsS http://127.0.0.1:8080/actuato
 grep -q '"db":{"status":"UP"}' <<<"$health" || fail "core-api db health: $health"
 grep -q '"status":"UP"}$' <<<"$health" || fail "core-api health: $health"
 echo "ok: core-api /actuator/health UP with db UP"
+
+sql() { docker compose exec -T postgres sh -c 'psql -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tA -v ON_ERROR_STOP=1' <<<"$1"; }
+
+migrations=$(sql "SELECT version || ':' || success FROM flyway_schema_history WHERE version IS NOT NULL ORDER BY installed_rank;")
+grep -qx '1:true' <<<"$migrations" || fail "flyway_schema_history has no successful V1: $migrations"
+extensions=$(sql "SELECT string_agg(extname, ',' ORDER BY extname) FROM pg_extension WHERE extname IN ('pgcrypto', 'postgis');")
+[[ "$extensions" == "pgcrypto,postgis" ]] || fail "extensions: $extensions"
+echo "ok: Flyway V1 applied; extensions $extensions"
