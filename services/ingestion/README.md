@@ -42,6 +42,9 @@ Environment only; see [.env.example](../../.env.example).
 | `INGEST_MATCH_RADIUS_M` | `75` | Place matching: max distance to an existing place |
 | `INGEST_MATCH_MIN_SIMILARITY` | `0.6` | Place matching: min `pg_trgm` name similarity |
 | `INGEST_OSM_OVERPASS_URL` | `https://overpass-api.de/api/interpreter` | Overpass endpoint |
+| `INGEST_OVERTURE_RELEASE` | `2026-11-18.0` | Pinned Overture Maps release |
+| `INGEST_OVERTURE_BASE_URL` | `s3://overturemaps-us-west-2/release` | Where releases live (`s3://` or a local directory) |
+| `INGEST_OVERTURE_MIN_CONFIDENCE` | `0.5` | Skip places below this confidence |
 
 ## Sources
 
@@ -77,6 +80,24 @@ One Overpass query per run, bounded by `metros.bounds`, with `out center tags` s
 | `amenity=rehearsal_studio`, or `amenity=studio` + `studio=musical_instrument_practice` / `rehearsal` | `rehearsal_space` |
 
 Elements without a name are skipped. Records carry `license = 'ODbL-1.0'` and `attribution = '© OpenStreetMap contributors'`. The client sends a descriptive User-Agent and backs off on 429/5xx (including 504), with at most 4 attempts.
+
+### `overture`
+
+Reads the places theme of the pinned release (`2026-11-18.0`, the latest when P1-6 landed) straight from Overture's public GeoParquet with DuckDB (`github.com/duckdb/duckdb-go/v2`).
+
+- **Filtering:** the query filters on the `bbox` column, so DuckDB skips row groups outside the metro using their statistics and nothing is downloaded in full. A Chicago run reads about 0.5 M rows' worth of row groups.
+- **Categories:** mapped from `taxonomy.hierarchy` (the old `categories` field is gone) through `source.OvertureTaxonomy`; the most specific mapped entry wins.
+
+| Overture category | Category |
+| --- | --- |
+| `vinyl_record_store`, `music_and_dvd_store` | `record_store` |
+| `musical_instrument_and_pro_audio_store`, `musical_instrument_store`, `guitar_store`, `piano_store`, `dj_equipment_store` | `instrument_store` |
+| `recording_and_rehearsal_studio`, `music_production`, `music_production_service` | `recording_studio`, or `rehearsal_space` when the name says "rehearsal" |
+
+- **Skips:** places with `confidence` below `INGEST_OVERTURE_MIN_CONFIDENCE` and `operating_status = 'permanently_closed'` are skipped.
+- **Location:** the bbox center, which for a point is the point to well under a meter. This avoids DuckDB's spatial extension.
+- **Licensing:** per record from the record-level `sources` entries: `license` (CDLA-Permissive-2.0 for most datasets, Apache-2.0 for Foursquare), and `attribution` = `© Overture Maps Foundation (<datasets>)`.
+- **Runtime:** DuckDB needs cgo, so the image uses `distroless/cc`. For `s3://` paths, DuckDB downloads its `httpfs` extension at run time into a temp dir.
 
 ## Adding a source
 
