@@ -16,6 +16,17 @@ Read-only, JSON with snake_case fields. Errors are `application/problem+json`; a
 | `GET /places/{id}` | Includes `sources`, each with `license` and `attribution` |
 | `GET /metros/nearest?lat=&lng=` | Closest metro by center within 150 km, else 404 |
 | `GET /metros/{slug}/neighborhoods` | Names and slugs; `?geometry=true` adds simplified GeoJSON (about 11 m tolerance) |
+| `GET /venues` | Area filters plus `has_upcoming_shows` (`true`: has a not-cancelled show from now on; `false`: has none). Sorted like `/places`. |
+| `GET /venues/{id}` | A venue |
+| `GET /venues/{id}/shows` | `from`/`to` and `status`, as for `/shows` |
+| `GET /shows` | Area filters (on the venue's location), `from`/`to`, `genre` (repeatable, case-insensitive), `status` (repeatable). Sorted by `starts_at`, or by venue distance with `near`. Each show embeds `venue {id, name, location}`. |
+| `GET /shows/{id}` | A show, whatever its status |
+
+Show windows:
+- `from` and `to` are inclusive. Each is an ISO-8601 date-time with offset (`2027-01-15T02:00:00Z`) or a date (`2027-01-15`).
+- A date matches the show's local date, so `to=2027-01-14` includes a 23:30 show in Chicago that starts on the 15th in UTC.
+- Defaults are now through now + 90 days.
+- `status` defaults to everything except `cancelled`.
 
 Shared list conventions (the events endpoints use the same ones):
 - Points are `{ "lat", "lng" }`.
@@ -28,4 +39,5 @@ Shared list conventions (the events endpoints use the same ones):
 
 ```sh
 curl 'localhost:8080/places?category=record_store&neighborhood=logan-square'
+curl 'localhost:8080/shows?near=41.8781,-87.6298&radius_m=5000'
 ```
