@@ -41,6 +41,12 @@ Flyway is pinned to 13.x in `services/core-api/build.gradle.kts`, above the 12.1
   CREATE INDEX venues_location_idx ON venues USING gist (location);
   ```
 
+- A point column filtered against planar areas (bboxes, neighborhood boundaries) as `location::geometry` also gets a geometry expression index, since the geography index can't serve that cast:
+
+  ```sql
+  CREATE INDEX venues_location_geometry_idx ON venues USING gist ((location::geometry));
+  ```
+
 ## Area columns
 
 - Areas (metro bounds, neighborhood boundaries) are `geometry(Polygon, 4326)` or `geometry(MultiPolygon, 4326)` with a GiST index. Points stay `geography`.
