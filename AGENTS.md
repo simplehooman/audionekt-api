@@ -40,6 +40,16 @@ All tasks are stubs until Phase 0 implements them.
 - Use current stable versions. Every container image must have a native arm64 build.
 - If a ticket conflicts with an ADR, stop and ask instead of guessing.
 
+## Phases and follow-ups
+
+- Work through the open tickets of the current phase, respecting their "Depends on" order. Do not create tickets for later phases; the owner writes those after reviewing each phase.
+- When the last ticket of a phase merges, post a **phase summary** as a comment on that phase's "definition of done" issue:
+  - what was built, with links to the PRs
+  - any deviation from the ADRs, and why
+  - anything you were unsure about or had to assume
+  - known gaps or risks for the next phase
+- Bugs, tech debt or missing pieces you discover along the way go in a new issue labeled `follow-up`. Do not fix them off-ticket inside an unrelated PR.
+
 ## Hard rules
 
 - **No API, tile or event ever exposes an exact private location.** DIY show and gear listing locations are stored as a private exact point plus a public jittered point. Only the public point leaves the core API, except to the owner or an approved counterparty. Enforce this in the core API, never only in a client.
