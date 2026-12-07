@@ -1,0 +1,29 @@
+# Root task runner. Each task is a stub until its Phase 0 ticket lands.
+# Docs: https://taskfile.dev
+version: "3"
+
+tasks:
+  up:
+    desc: Start the local stack
+    cmds:
+      - echo "not implemented yet (see Phase 0, P0-1)"
+
+  down:
+    desc: Stop the local stack
+    cmds:
+      - echo "not implemented yet (see Phase 0, P0-1)"
+
+  reset:
+    desc: Stop the stack and wipe local data
+    cmds:
+      - echo "not implemented yet (see Phase 0, P0-1)"
+
+  test:
+    desc: Run all tests
+    cmds:
+      - echo "not implemented yet (see Phase 0, P0-5)"
+
+  gen:
+    desc: Generate code from contracts
+    cmds:
+      - echo "not implemented yet (see Phase 2)"
