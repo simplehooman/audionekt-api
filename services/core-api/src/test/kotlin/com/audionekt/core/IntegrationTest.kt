@@ -1,0 +1,43 @@
+package com.audionekt.core
+
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.boot.test.context.TestConfiguration
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Import
+import org.testcontainers.images.builder.ImageFromDockerfile
+import org.testcontainers.postgresql.PostgreSQLContainer
+import org.testcontainers.utility.DockerImageName
+import java.nio.file.Path
+
+/**
+ * Base class for tests that boot the full app against a real Postgres + PostGIS (Testcontainers).
+ * The container is built from `infra/postgres`, the same multi-arch image `task up` runs, and is
+ * shared by every test class that reuses the same Spring context.
+ */
+@SpringBootTest
+@AutoConfigureMockMvc
+@Import(IntegrationTest.Containers::class)
+abstract class IntegrationTest {
+    @TestConfiguration(proxyBeanMethods = false)
+    class Containers {
+        @Bean
+        @ServiceConnection
+        fun postgres(): PostgreSQLContainer = PostgreSQLContainer(postgisImage)
+    }
+
+    companion object {
+        val postgisImage: DockerImageName by lazy {
+            val dir = requireNotNull(System.getProperty("audionekt.postgis.dockerfile-dir")) {
+                "audionekt.postgis.dockerfile-dir is not set (configured in build.gradle.kts)"
+            }
+            val tag = ImageFromDockerfile("audionekt/postgis-test", false)
+                .withFileFromPath(".", Path.of(dir))
+                // Reuse a cached base image instead of re-resolving it against Docker Hub on every run.
+                .withBuildImageCmdModifier { it.withPull(false) }
+                .get()
+            DockerImageName.parse(tag).asCompatibleSubstituteFor("postgres")
+        }
+    }
+}

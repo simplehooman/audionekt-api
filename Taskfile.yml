@@ -28,9 +28,10 @@ tasks:
       - docker compose down --volumes --remove-orphans
 
   test:
-    desc: Run all tests
+    desc: Run core API unit and integration tests (needs Docker) and print coverage
+    dir: services/core-api
     cmds:
-      - echo "not implemented yet (see Phase 0, P0-5)"
+      - ./gradlew check koverXmlReport koverLog
 
   test:stack:
     desc: Smoke-test the running local stack (run after `task up`)
