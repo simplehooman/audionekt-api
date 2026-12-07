@@ -6,6 +6,7 @@ plugins {
     kotlin("jvm") version "2.5.0"
     kotlin("plugin.spring") version "2.5.0"
     id("org.jetbrains.kotlinx.kover") version "0.9.11"
+    id("org.jlleitschuh.gradle.ktlint") version "14.2.0"
 }
 
 group = "com.audionekt"
@@ -67,4 +68,22 @@ tasks.bootJar {
 
 tasks.jar {
     enabled = false
+}
+
+ktlint {
+    version = "1.8.0"
+}
+
+// Coverage gate. CI sets the threshold (see .github/workflows/core-api.yml); local runs only report.
+val minLineCoverage = providers.gradleProperty("coverage.minLine").map(String::toInt)
+
+kover {
+    reports {
+        verify {
+            rule("line coverage") {
+                disabled = !minLineCoverage.isPresent
+                minBound(minLineCoverage.orElse(0))
+            }
+        }
+    }
 }

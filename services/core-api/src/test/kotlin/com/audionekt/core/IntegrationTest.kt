@@ -29,14 +29,16 @@ abstract class IntegrationTest {
 
     companion object {
         val postgisImage: DockerImageName by lazy {
-            val dir = requireNotNull(System.getProperty("audionekt.postgis.dockerfile-dir")) {
-                "audionekt.postgis.dockerfile-dir is not set (configured in build.gradle.kts)"
-            }
-            val tag = ImageFromDockerfile("audionekt/postgis-test", false)
-                .withFileFromPath(".", Path.of(dir))
-                // Reuse a cached base image instead of re-resolving it against Docker Hub on every run.
-                .withBuildImageCmdModifier { it.withPull(false) }
-                .get()
+            val dir =
+                requireNotNull(System.getProperty("audionekt.postgis.dockerfile-dir")) {
+                    "audionekt.postgis.dockerfile-dir is not set (configured in build.gradle.kts)"
+                }
+            val tag =
+                ImageFromDockerfile("audionekt/postgis-test", false)
+                    .withFileFromPath(".", Path.of(dir))
+                    // Reuse a cached base image instead of re-resolving it against Docker Hub on every run.
+                    .withBuildImageCmdModifier { it.withPull(false) }
+                    .get()
             DockerImageName.parse(tag).asCompatibleSubstituteFor("postgres")
         }
     }
