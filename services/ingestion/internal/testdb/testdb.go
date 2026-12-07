@@ -80,10 +80,11 @@ func Start(ctx context.Context) (_ *DB, err error) {
 
 	pg, err := testcontainers.Run(ctx, "",
 		testcontainers.WithDockerfile(testcontainers.FromDockerfile{
-			Context:   filepath.Join(root, "infra", "postgres"),
-			Repo:      "audionekt-test/postgres-postgis",
-			Tag:       "test",
-			KeepImage: true,
+			Context: filepath.Join(root, "infra", "postgres"),
+			Repo:    "audionekt-test/postgres-postgis",
+			// go test runs packages in parallel; one tag per process so concurrent
+			// builds don't replace each other's image. The layer cache keeps it fast.
+			Tag: fmt.Sprintf("test-%d", os.Getpid()),
 		}),
 		testcontainers.WithEnv(map[string]string{
 			"POSTGRES_USER": user, "POSTGRES_PASSWORD": password, "POSTGRES_DB": dbName,
