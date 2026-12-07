@@ -20,7 +20,7 @@ func TestMain(m *testing.M) { testdb.Main(m, &db) }
 func TestHealthzUp(t *testing.T) {
 	s := &Server{Deps: source.Deps{DB: db.Pool, Log: Discard}}
 	rec := httptest.NewRecorder()
-	s.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/healthz", nil))
+	s.Handler().ServeHTTP(rec, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/healthz", nil))
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"UP"`) {
 		t.Errorf("got %d %s", rec.Code, rec.Body)
 	}
@@ -34,7 +34,7 @@ func TestHealthzDownWhenDatabaseUnreachable(t *testing.T) {
 	defer pool.Close()
 	s := &Server{Deps: source.Deps{DB: pool, Log: Discard}}
 	rec := httptest.NewRecorder()
-	s.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/healthz", nil))
+	s.Handler().ServeHTTP(rec, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/healthz", nil))
 	if rec.Code != http.StatusServiceUnavailable {
 		t.Errorf("got %d", rec.Code)
 	}

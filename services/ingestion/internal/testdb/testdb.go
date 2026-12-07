@@ -182,7 +182,7 @@ var flywayPin = regexp.MustCompile(`org\.flywaydb:flyway-core:([0-9][0-9.]*)`)
 // FlywayVersion reads the Flyway version core-api pins in its build file, so the
 // harness migrates with the same Flyway the app runs.
 func FlywayVersion(root string) (string, error) {
-	b, err := os.ReadFile(filepath.Join(root, "services", "core-api", "build.gradle.kts"))
+	b, err := os.ReadFile(filepath.Join(root, "services", "core-api", "build.gradle.kts")) //nolint:gosec // fixed path under the repo root
 	if err != nil {
 		return "", err
 	}
