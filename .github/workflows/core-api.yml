@@ -93,27 +93,38 @@ jobs:
             services/core-api/build/reports/kover/
           if-no-files-found: ignore
 
-  image:
-    name: core-api / image build (${{ matrix.arch }})
+  # One job per architecture rather than a matrix: a skipped matrix job reports an
+  # unexpanded name, which would never satisfy a required check.
+  image-amd64:
+    name: core-api / image build (amd64)
     needs: changes
     if: needs.changes.outputs.core-api == 'true'
-    runs-on: ${{ matrix.runner }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - arch: amd64
-            runner: ubuntu-24.04
-          - arch: arm64
-            runner: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v4
       - uses: docker/build-push-action@v7
         with:
           context: services/core-api
-          platforms: linux/${{ matrix.arch }}
+          platforms: linux/amd64
           push: false
-          cache-from: type=gha,scope=core-api-${{ matrix.arch }}
-          cache-to: type=gha,mode=max,scope=core-api-${{ matrix.arch }}
+          cache-from: type=gha,scope=core-api-amd64
+          cache-to: type=gha,mode=max,scope=core-api-amd64
+
+  image-arm64:
+    name: core-api / image build (arm64)
+    needs: changes
+    if: needs.changes.outputs.core-api == 'true'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: services/core-api
+          platforms: linux/arm64
+          push: false
+          cache-from: type=gha,scope=core-api-arm64
+          cache-to: type=gha,mode=max,scope=core-api-arm64
