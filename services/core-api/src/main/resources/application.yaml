@@ -3,6 +3,11 @@
 spring:
   application:
     name: core-api
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+  mvc:
+    problemdetails:
+      enabled: true
   datasource:
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:audionekt}
     username: ${DB_USER}
