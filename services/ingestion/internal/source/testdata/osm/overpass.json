@@ -1,0 +1,49 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.7 375dc00a",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-06T23:59:58Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "node", "id": 1001, "lat": 41.9097180, "lon": -87.6776020,
+      "tags": {
+        "addr:city": "Chicago", "addr:housenumber": "1532", "addr:postcode": "60622", "addr:state": "IL",
+        "addr:street": "North Milwaukee Avenue", "name": "Reckless Records", "opening_hours": "Mo-Sa 10:00-22:00; Su 10:00-20:00",
+        "shop": "music", "website": "https://www.reckless.com/"
+      }
+    },
+    {
+      "type": "way", "id": 2002, "center": {"lat": 41.9405370, "lon": -87.6688410},
+      "tags": {
+        "addr:city": "Chicago", "addr:housenumber": "3316", "addr:postcode": "60657", "addr:street": "North Lincoln Avenue",
+        "building": "commercial", "name": "Chicago Music Exchange", "phone": "+1 773 525 7773", "shop": "musical_instrument"
+      }
+    },
+    {
+      "type": "node", "id": 1003, "lat": 41.9456110, "lon": -87.6967470,
+      "tags": {"amenity": "studio", "name": "Electrical Audio", "studio": "audio", "contact:website": "https://www.electricalaudio.com/"}
+    },
+    {
+      "type": "way", "id": 2004, "center": {"lat": 41.9662400, "lon": -87.6900700},
+      "tags": {"amenity": "rehearsal_studio", "name": "Ravenswood Rehearsal Rooms", "addr:unit": "2F"}
+    },
+    {
+      "type": "node", "id": 1005, "lat": 41.8885000, "lon": -87.6354000,
+      "tags": {"amenity": "studio", "name": "WXYZ Radio", "studio": "radio"}
+    },
+    {
+      "type": "node", "id": 1006, "lat": 41.9210000, "lon": -87.7080000,
+      "tags": {"shop": "music"}
+    },
+    {
+      "type": "relation", "id": 3007, "center": {"lat": 41.8996200, "lon": -87.6894500},
+      "tags": {"name": "Dusty Groove", "shop": "music", "type": "multipolygon"}
+    },
+    {
+      "type": "node", "id": 1008, "lat": 41.8570000, "lon": -87.6600000,
+      "tags": {"amenity": "studio", "name": "Pilsen Practice Rooms", "studio": "musical_instrument_practice"}
+    }
+  ]
+}
