@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -47,7 +48,7 @@ func TestRunSchedulesSourcesAndShutsDown(t *testing.T) {
 		Addr:     "127.0.0.1:0",
 		Deps:     source.Deps{DB: db.Pool, Log: Discard},
 		Sources:  []source.Source{source.Noop{}},
-		Interval: 50 * time.Millisecond,
+		Interval: func(string) time.Duration { return 50 * time.Millisecond },
 	}
 	done := make(chan error, 1)
 	go func() { done <- s.Run(ctx) }()
@@ -84,5 +85,108 @@ func TestRunSchedulesSourcesAndShutsDown(t *testing.T) {
 	}
 	if running != 0 {
 		t.Errorf("%d runs left running after shutdown", running)
+	}
+}
+
+type recorder struct {
+	name    string
+	order   *[]string
+	mu      *sync.Mutex
+	release chan struct{}
+}
+
+func (r recorder) Name() string { return r.name }
+func (r recorder) Sync(context.Context, source.Deps) (source.Counts, error) {
+	if r.release != nil {
+		<-r.release
+	}
+	r.mu.Lock()
+	*r.order = append(*r.order, r.name)
+	r.mu.Unlock()
+	return source.Counts{}, nil
+}
+
+func healthz(t *testing.T, s *Server) (int, string) {
+	t.Helper()
+	rec := httptest.NewRecorder()
+	s.Handler().ServeHTTP(rec, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/healthz", nil))
+	return rec.Code, rec.Body.String()
+}
+
+func TestSeedRunsInOrderOnEmptyDatabaseAndHoldsHealth(t *testing.T) {
+	db.Truncate(t, "shows", "venues", "ingestion_runs")
+	var order []string
+	var mu sync.Mutex
+	release := make(chan struct{})
+	s := &Server{
+		Addr: "127.0.0.1:0", Deps: source.Deps{DB: db.Pool, Log: Discard},
+		Seed: []source.Source{
+			recorder{"seed-a", &order, &mu, release}, recorder{"seed-b", &order, &mu, nil}, recorder{"seed-c", &order, &mu, nil},
+		},
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan error, 1)
+	go func() { done <- s.Run(ctx) }()
+
+	deadline := time.Now().Add(5 * time.Second)
+	for code, body := healthz(t, s); code != http.StatusServiceUnavailable || !strings.Contains(body, "SEEDING"); code, body = healthz(t, s) {
+		if time.Now().After(deadline) {
+			t.Fatalf("healthz while seeding = %d %s", code, body)
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	close(release)
+	for code, _ := healthz(t, s); code != http.StatusOK; code, _ = healthz(t, s) {
+		if time.Now().After(deadline) {
+			t.Fatal("healthz never came up after the seed")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	mu.Lock()
+	got := strings.Join(order, ",")
+	mu.Unlock()
+	if got != "seed-a,seed-b,seed-c" {
+		t.Errorf("seed order = %s", got)
+	}
+	cancel()
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestSeedSkippedWhenVenuesExist(t *testing.T) {
+	db.Truncate(t, "shows", "venues", "ingestion_runs")
+	if _, err := db.Pool.Exec(context.Background(), `
+		INSERT INTO venues (name, location, metro_id, source, source_id)
+		SELECT 'Metro', ST_MakePoint(-87.6582, 41.9497)::geography, id, 'ticketmaster', 'x' FROM metros WHERE slug = 'chicago'`); err != nil {
+		t.Fatal(err)
+	}
+	var order []string
+	var mu sync.Mutex
+	s := &Server{Deps: source.Deps{DB: db.Pool, Log: Discard}, Seed: []source.Source{recorder{"seed-a", &order, &mu, nil}}}
+	s.seed(context.Background())
+	if len(order) != 0 {
+		t.Errorf("seed ran with venues present: %v", order)
+	}
+}
+
+func TestUntilDueUsesLastSuccessfulRun(t *testing.T) {
+	db.Truncate(t, "ingestion_runs")
+	s := &Server{Deps: source.Deps{DB: db.Pool, Log: Discard}}
+	ctx := context.Background()
+	if d := s.untilDue(ctx, "osm", time.Hour); d != 0 {
+		t.Errorf("never run: due in %s", d)
+	}
+	if _, err := db.Pool.Exec(ctx, `
+		INSERT INTO ingestion_runs (source, status, started_at, finished_at) VALUES
+		    ('osm', 'succeeded', now() - interval '20 minutes', now() - interval '20 minutes'),
+		    ('osm', 'failed', now() - interval '1 minute', now() - interval '1 minute')`); err != nil {
+		t.Fatal(err)
+	}
+	if d := s.untilDue(ctx, "osm", time.Hour); d < 39*time.Minute || d > 40*time.Minute {
+		t.Errorf("due in %s, want ~40m", d)
+	}
+	if d := s.untilDue(ctx, "osm", 10*time.Minute); d != 0 {
+		t.Errorf("overdue: due in %s", d)
 	}
 }

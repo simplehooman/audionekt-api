@@ -83,6 +83,12 @@ func TicketmasterFromEnv() (*Ticketmaster, error) {
 	if base == "" {
 		base = "https://app.ticketmaster.com/discovery/v2"
 	}
+	if FixtureMode() {
+		return &Ticketmaster{
+			APIKey: "fixtures", BaseURL: fixturesURL + "/ticketmaster", HorizonDays: horizon,
+			Client: &HTTPClient{HTTP: fixtureClient(FixturesDir()), Budget: budget, MaxAttempts: 1},
+		}, nil
+	}
 	return &Ticketmaster{
 		APIKey:      strings.TrimSpace(os.Getenv("TICKETMASTER_API_KEY")),
 		BaseURL:     base,

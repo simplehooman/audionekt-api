@@ -1,0 +1,7490 @@
+{
+ "_fixture": {
+  "anchorDate": "2026-12-07",
+  "note": "Illustrative Discovery API events: real Chicago venues, invented artists. Dates are shifted by (today - anchorDate) when served."
+ },
+ "_embedded": {
+  "events": [
+   {
+    "name": "Wild Parade with Prairie Sparrows",
+    "type": "event",
+    "id": "FXE0022",
+    "url": "https://www.ticketmaster.com/event/FXE0022",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0022_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0022_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2026-12-08",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "19:00:00",
+      "dateTime": "2026-12-09T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Pop"
+      },
+      "subGenre": {
+       "name": "Indie Pop"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "House of Blues Chicago",
+       "type": "venue",
+       "id": "FXV007",
+       "url": "https://www.ticketmaster.com/venue/FXV007",
+       "postalCode": "60654",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "329 N Dearborn St"
+       },
+       "location": {
+        "longitude": "-87.62910",
+        "latitude": "41.88830"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Wild Parade",
+       "type": "attraction",
+       "id": "FXE0022A1"
+      },
+      {
+       "name": "Prairie Sparrows",
+       "type": "attraction",
+       "id": "FXE0022A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Lakefront Parade with Static Rivers",
+    "type": "event",
+    "id": "FXE0026",
+    "url": "https://www.ticketmaster.com/event/FXE0026",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0026_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0026_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2026-12-08",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "21:00:00",
+      "dateTime": "2026-12-09T03:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Pop"
+      },
+      "subGenre": {
+       "name": "Indie Pop"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Riviera Theatre",
+       "type": "venue",
+       "id": "FXV008",
+       "url": "https://www.ticketmaster.com/venue/FXV008",
+       "postalCode": "60640",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "4746 N Racine Ave"
+       },
+       "location": {
+        "longitude": "-87.65970",
+        "latitude": "41.96830"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Lakefront Parade",
+       "type": "attraction",
+       "id": "FXE0026A1"
+      },
+      {
+       "name": "Static Rivers",
+       "type": "attraction",
+       "id": "FXE0026A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Copper Hearts with Golden Satellites",
+    "type": "event",
+    "id": "FXE0070",
+    "url": "https://www.ticketmaster.com/event/FXE0070",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0070_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0070_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2026-12-09",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "19:00:00",
+      "dateTime": "2026-12-10T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Rock"
+      },
+      "subGenre": {
+       "name": "Alternative Rock"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Green Mill Cocktail Lounge",
+       "type": "venue",
+       "id": "FXV023",
+       "url": "https://www.ticketmaster.com/venue/FXV023",
+       "postalCode": "60640",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "4802 N Broadway"
+       },
+       "location": {
+        "longitude": "-87.65970",
+        "latitude": "41.96890"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Copper Hearts",
+       "type": "attraction",
+       "id": "FXE0070A1"
+      },
+      {
+       "name": "Golden Satellites",
+       "type": "attraction",
+       "id": "FXE0070A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Broken Rivers with Velvet Daydreams",
+    "type": "event",
+    "id": "FXE0031",
+    "url": "https://www.ticketmaster.com/event/FXE0031",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0031_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0031_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2026-12-10",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "19:00:00",
+      "dateTime": "2026-12-11T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Hip-Hop/Rap"
+      },
+      "subGenre": {
+       "name": "Alternative Rap"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "The Vic Theatre",
+       "type": "venue",
+       "id": "FXV010",
+       "url": "https://www.ticketmaster.com/venue/FXV010",
+       "postalCode": "60657",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "3145 N Sheffield Ave"
+       },
+       "location": {
+        "longitude": "-87.65380",
+        "latitude": "41.93960"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Broken Rivers",
+       "type": "attraction",
+       "id": "FXE0031A1"
+      },
+      {
+       "name": "Velvet Daydreams",
+       "type": "attraction",
+       "id": "FXE0031A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Midnight Sparrows with Neon Tapes",
+    "type": "event",
+    "id": "FXE0027",
+    "url": "https://www.ticketmaster.com/event/FXE0027",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0027_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0027_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2026-12-11",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "19:00:00",
+      "dateTime": "2026-12-12T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "R&B"
+      },
+      "subGenre": {
+       "name": "Neo-Soul"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Riviera Theatre",
+       "type": "venue",
+       "id": "FXV008",
+       "url": "https://www.ticketmaster.com/venue/FXV008",
+       "postalCode": "60640",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "4746 N Racine Ave"
+       },
+       "location": {
+        "longitude": "-87.65970",
+        "latitude": "41.96830"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Midnight Sparrows",
+       "type": "attraction",
+       "id": "FXE0027A1"
+      },
+      {
+       "name": "Neon Tapes",
+       "type": "attraction",
+       "id": "FXE0027A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Midnight Radios with Broken Ghosts",
+    "type": "event",
+    "id": "FXE0044",
+    "url": "https://www.ticketmaster.com/event/FXE0044",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0044_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0044_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2026-12-11",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "20:00:00",
+      "dateTime": "2026-12-12T02:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Pop"
+      },
+      "subGenre": {
+       "name": "Indie Pop"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "The Hideout",
+       "type": "venue",
+       "id": "FXV014",
+       "url": "https://www.ticketmaster.com/venue/FXV014",
+       "postalCode": "60642",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "1354 W Wabansia Ave"
+       },
+       "location": {
+        "longitude": "-87.66230",
+        "latitude": "41.91340"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Midnight Radios",
+       "type": "attraction",
+       "id": "FXE0044A1"
+      },
+      {
+       "name": "Broken Ghosts",
+       "type": "attraction",
+       "id": "FXE0044A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Golden Owls with Quiet Choir",
+    "type": "event",
+    "id": "FXE0073",
+    "url": "https://www.ticketmaster.com/event/FXE0073",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0073_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0073_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2026-12-12",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "20:00:00",
+      "dateTime": "2026-12-13T02:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Rock"
+      },
+      "subGenre": {
+       "name": "Alternative Rock"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Old Town School of Folk Music",
+       "type": "venue",
+       "id": "FXV024",
+       "url": "https://www.ticketmaster.com/venue/FXV024",
+       "postalCode": "60625",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "4544 N Lincoln Ave"
+       },
+       "location": {
+        "longitude": "-87.68570",
+        "latitude": "41.96560"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Golden Owls",
+       "type": "attraction",
+       "id": "FXE0073A1"
+      },
+      {
+       "name": "Quiet Choir",
+       "type": "attraction",
+       "id": "FXE0073A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Paper Parade with Lakefront Radios",
+    "type": "event",
+    "id": "FXE0005",
+    "url": "https://www.ticketmaster.com/event/FXE0005",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0005_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0005_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2026-12-14",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "19:00:00",
+      "dateTime": "2026-12-15T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Folk"
+      },
+      "subGenre": {
+       "name": "Indie Folk"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Empty Bottle",
+       "type": "venue",
+       "id": "FXV001",
+       "url": "https://www.ticketmaster.com/venue/FXV001",
+       "postalCode": "60622",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "1035 N Western Ave"
+       },
+       "location": {
+        "longitude": "-87.68680",
+        "latitude": "41.90030"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Paper Parade",
+       "type": "attraction",
+       "id": "FXE0005A1"
+      },
+      {
+       "name": "Lakefront Radios",
+       "type": "attraction",
+       "id": "FXE0005A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Paper Sparrows with Midnight Wolves",
+    "type": "event",
+    "id": "FXE0008",
+    "url": "https://www.ticketmaster.com/event/FXE0008",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0008_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0008_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2026-12-16",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "21:00:00",
+      "dateTime": "2026-12-17T03:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "R&B"
+      },
+      "subGenre": {
+       "name": "Neo-Soul"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Thalia Hall",
+       "type": "venue",
+       "id": "FXV002",
+       "url": "https://www.ticketmaster.com/venue/FXV002",
+       "postalCode": "60608",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "1807 S Allport St"
+       },
+       "location": {
+        "longitude": "-87.65730",
+        "latitude": "41.85750"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Paper Sparrows",
+       "type": "attraction",
+       "id": "FXE0008A1"
+      },
+      {
+       "name": "Midnight Wolves",
+       "type": "attraction",
+       "id": "FXE0008A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Silver Choir with Gentle Lanterns",
+    "type": "event",
+    "id": "FXE0019",
+    "url": "https://www.ticketmaster.com/event/FXE0019",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0019_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0019_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2026-12-18",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "19:00:00",
+      "dateTime": "2026-12-19T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "rescheduled"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Jazz"
+      },
+      "subGenre": {
+       "name": "Bebop"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Concord Music Hall",
+       "type": "venue",
+       "id": "FXV006",
+       "url": "https://www.ticketmaster.com/venue/FXV006",
+       "postalCode": "60647",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "2047 N Milwaukee Ave"
+       },
+       "location": {
+        "longitude": "-87.69500",
+        "latitude": "41.91840"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Silver Choir",
+       "type": "attraction",
+       "id": "FXE0019A1"
+      },
+      {
+       "name": "Gentle Lanterns",
+       "type": "attraction",
+       "id": "FXE0019A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Hollow Owls with Golden Lanterns",
+    "type": "event",
+    "id": "FXE0021",
+    "url": "https://www.ticketmaster.com/event/FXE0021",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0021_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0021_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2026-12-18",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "19:00:00",
+      "dateTime": "2026-12-19T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Hip-Hop/Rap"
+      },
+      "subGenre": {
+       "name": "Alternative Rap"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Concord Music Hall",
+       "type": "venue",
+       "id": "FXV006",
+       "url": "https://www.ticketmaster.com/venue/FXV006",
+       "postalCode": "60647",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "2047 N Milwaukee Ave"
+       },
+       "location": {
+        "longitude": "-87.69500",
+        "latitude": "41.91840"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Hollow Owls",
+       "type": "attraction",
+       "id": "FXE0021A1"
+      },
+      {
+       "name": "Golden Lanterns",
+       "type": "attraction",
+       "id": "FXE0021A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Neon Pines with Wild Machines",
+    "type": "event",
+    "id": "FXE0039",
+    "url": "https://www.ticketmaster.com/event/FXE0039",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0039_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0039_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2026-12-18",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "19:00:00",
+      "dateTime": "2026-12-19T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Rock"
+      },
+      "subGenre": {
+       "name": "Alternative Rock"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Subterranean",
+       "type": "venue",
+       "id": "FXV012",
+       "url": "https://www.ticketmaster.com/venue/FXV012",
+       "postalCode": "60647",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "2011 W North Ave"
+       },
+       "location": {
+        "longitude": "-87.67770",
+        "latitude": "41.91040"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Neon Pines",
+       "type": "attraction",
+       "id": "FXE0039A1"
+      },
+      {
+       "name": "Wild Machines",
+       "type": "attraction",
+       "id": "FXE0039A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Northside Tapes with Neon Echoes",
+    "type": "event",
+    "id": "FXE0075",
+    "url": "https://www.ticketmaster.com/event/FXE0075",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0075_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0075_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2026-12-19",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "20:00:00",
+      "dateTime": "2026-12-20T02:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Rock"
+      },
+      "subGenre": {
+       "name": "Indie Rock"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Old Town School of Folk Music",
+       "type": "venue",
+       "id": "FXV024",
+       "url": "https://www.ticketmaster.com/venue/FXV024",
+       "postalCode": "60625",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "4544 N Lincoln Ave"
+       },
+       "location": {
+        "longitude": "-87.68570",
+        "latitude": "41.96560"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Northside Tapes",
+       "type": "attraction",
+       "id": "FXE0075A1"
+      },
+      {
+       "name": "Neon Echoes",
+       "type": "attraction",
+       "id": "FXE0075A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Rust Belt Satellites with Rust Belt Echoes",
+    "type": "event",
+    "id": "FXE0004",
+    "url": "https://www.ticketmaster.com/event/FXE0004",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0004_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0004_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2026-12-23",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "19:00:00",
+      "dateTime": "2026-12-24T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Folk"
+      },
+      "subGenre": {
+       "name": "Indie Folk"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Empty Bottle",
+       "type": "venue",
+       "id": "FXV001",
+       "url": "https://www.ticketmaster.com/venue/FXV001",
+       "postalCode": "60622",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "1035 N Western Ave"
+       },
+       "location": {
+        "longitude": "-87.68680",
+        "latitude": "41.90030"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Rust Belt Satellites",
+       "type": "attraction",
+       "id": "FXE0004A1"
+      },
+      {
+       "name": "Rust Belt Echoes",
+       "type": "attraction",
+       "id": "FXE0004A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Static Choir with Silver Machines",
+    "type": "event",
+    "id": "FXE0054",
+    "url": "https://www.ticketmaster.com/event/FXE0054",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0054_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0054_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2026-12-25",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "20:00:00",
+      "dateTime": "2026-12-26T02:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Rock"
+      },
+      "subGenre": {
+       "name": "Alternative Rock"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Auditorium Theatre",
+       "type": "venue",
+       "id": "FXV017",
+       "url": "https://www.ticketmaster.com/venue/FXV017",
+       "postalCode": "60605",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "50 E Ida B. Wells Dr"
+       },
+       "location": {
+        "longitude": "-87.62530",
+        "latitude": "41.87580"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Static Choir",
+       "type": "attraction",
+       "id": "FXE0054A1"
+      },
+      {
+       "name": "Silver Machines",
+       "type": "attraction",
+       "id": "FXE0054A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Quiet Lanterns with Lucky Signals",
+    "type": "event",
+    "id": "FXE0030",
+    "url": "https://www.ticketmaster.com/event/FXE0030",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0030_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0030_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2026-12-26",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "19:00:00",
+      "dateTime": "2026-12-27T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Metal"
+      },
+      "subGenre": {
+       "name": "Doom Metal"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Aragon Ballroom",
+       "type": "venue",
+       "id": "FXV009",
+       "url": "https://www.ticketmaster.com/venue/FXV009",
+       "postalCode": "60640",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "1106 W Lawrence Ave"
+       },
+       "location": {
+        "longitude": "-87.65770",
+        "latitude": "41.96900"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Quiet Lanterns",
+       "type": "attraction",
+       "id": "FXE0030A1"
+      },
+      {
+       "name": "Lucky Signals",
+       "type": "attraction",
+       "id": "FXE0030A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Static Echoes with Electric Parade",
+    "type": "event",
+    "id": "FXE0006",
+    "url": "https://www.ticketmaster.com/event/FXE0006",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0006_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0006_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2026-12-26",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "21:00:00",
+      "dateTime": "2026-12-27T03:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "R&B"
+      },
+      "subGenre": {
+       "name": "Neo-Soul"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Empty Bottle",
+       "type": "venue",
+       "id": "FXV001",
+       "url": "https://www.ticketmaster.com/venue/FXV001",
+       "postalCode": "60622",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "1035 N Western Ave"
+       },
+       "location": {
+        "longitude": "-87.68680",
+        "latitude": "41.90030"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Static Echoes",
+       "type": "attraction",
+       "id": "FXE0006A1"
+      },
+      {
+       "name": "Electric Parade",
+       "type": "attraction",
+       "id": "FXE0006A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Silver Tapes with Blue Line Sparrows",
+    "type": "event",
+    "id": "FXE0041",
+    "url": "https://www.ticketmaster.com/event/FXE0041",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0041_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0041_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2026-12-27",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "21:00:00",
+      "dateTime": "2026-12-28T03:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Country"
+      },
+      "subGenre": {
+       "name": "Alternative Country"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Sleeping Village",
+       "type": "venue",
+       "id": "FXV013",
+       "url": "https://www.ticketmaster.com/venue/FXV013",
+       "postalCode": "60618",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "3734 W Belmont Ave"
+       },
+       "location": {
+        "longitude": "-87.72020",
+        "latitude": "41.93930"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Silver Tapes",
+       "type": "attraction",
+       "id": "FXE0041A1"
+      },
+      {
+       "name": "Blue Line Sparrows",
+       "type": "attraction",
+       "id": "FXE0041A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Midnight Rivers with Static Parade",
+    "type": "event",
+    "id": "FXE0007",
+    "url": "https://www.ticketmaster.com/event/FXE0007",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0007_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0007_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2026-12-31",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "19:00:00",
+      "dateTime": "2027-01-01T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Punk"
+      },
+      "subGenre": {
+       "name": "Hardcore Punk"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Thalia Hall",
+       "type": "venue",
+       "id": "FXV002",
+       "url": "https://www.ticketmaster.com/venue/FXV002",
+       "postalCode": "60608",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "1807 S Allport St"
+       },
+       "location": {
+        "longitude": "-87.65730",
+        "latitude": "41.85750"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Midnight Rivers",
+       "type": "attraction",
+       "id": "FXE0007A1"
+      },
+      {
+       "name": "Static Parade",
+       "type": "attraction",
+       "id": "FXE0007A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Copper Cassettes with Gentle Machines",
+    "type": "event",
+    "id": "FXE0072",
+    "url": "https://www.ticketmaster.com/event/FXE0072",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0072_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0072_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2026-12-31",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "19:00:00",
+      "dateTime": "2027-01-01T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Blues"
+      },
+      "subGenre": {
+       "name": "Chicago Blues"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Green Mill Cocktail Lounge",
+       "type": "venue",
+       "id": "FXV023",
+       "url": "https://www.ticketmaster.com/venue/FXV023",
+       "postalCode": "60640",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "4802 N Broadway"
+       },
+       "location": {
+        "longitude": "-87.65970",
+        "latitude": "41.96890"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Copper Cassettes",
+       "type": "attraction",
+       "id": "FXE0072A1"
+      },
+      {
+       "name": "Gentle Machines",
+       "type": "attraction",
+       "id": "FXE0072A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Midnight Ghosts with Midnight Daydreams",
+    "type": "event",
+    "id": "FXE0034",
+    "url": "https://www.ticketmaster.com/event/FXE0034",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0034_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0034_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-01-05",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": true,
+      "noSpecificTime": true
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Country"
+      },
+      "subGenre": {
+       "name": "Alternative Country"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Park West",
+       "type": "venue",
+       "id": "FXV011",
+       "url": "https://www.ticketmaster.com/venue/FXV011",
+       "postalCode": "60614",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "322 W Armitage Ave"
+       },
+       "location": {
+        "longitude": "-87.63780",
+        "latitude": "41.91840"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Midnight Ghosts",
+       "type": "attraction",
+       "id": "FXE0034A1"
+      },
+      {
+       "name": "Midnight Daydreams",
+       "type": "attraction",
+       "id": "FXE0034A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Hollow Wolves with Midnight Machines",
+    "type": "event",
+    "id": "FXE0037",
+    "url": "https://www.ticketmaster.com/event/FXE0037",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0037_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0037_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-01-05",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "19:00:00",
+      "dateTime": "2027-01-06T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Blues"
+      },
+      "subGenre": {
+       "name": "Chicago Blues"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Subterranean",
+       "type": "venue",
+       "id": "FXV012",
+       "url": "https://www.ticketmaster.com/venue/FXV012",
+       "postalCode": "60647",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "2011 W North Ave"
+       },
+       "location": {
+        "longitude": "-87.67770",
+        "latitude": "41.91040"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Hollow Wolves",
+       "type": "attraction",
+       "id": "FXE0037A1"
+      },
+      {
+       "name": "Midnight Machines",
+       "type": "attraction",
+       "id": "FXE0037A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Blue Line Rivers with Lucky Coyotes",
+    "type": "event",
+    "id": "FXE0028",
+    "url": "https://www.ticketmaster.com/event/FXE0028",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0028_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0028_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-01-09",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "20:00:00",
+      "dateTime": "2027-01-10T02:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Rock"
+      },
+      "subGenre": {
+       "name": "Alternative Rock"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Aragon Ballroom",
+       "type": "venue",
+       "id": "FXV009",
+       "url": "https://www.ticketmaster.com/venue/FXV009",
+       "postalCode": "60640",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "1106 W Lawrence Ave"
+       },
+       "location": {
+        "longitude": "-87.65770",
+        "latitude": "41.96900"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Blue Line Rivers",
+       "type": "attraction",
+       "id": "FXE0028A1"
+      },
+      {
+       "name": "Lucky Coyotes",
+       "type": "attraction",
+       "id": "FXE0028A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Silver Owls with Quiet Parade",
+    "type": "event",
+    "id": "FXE0065",
+    "url": "https://www.ticketmaster.com/event/FXE0065",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0065_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0065_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-01-10",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "19:00:00",
+      "dateTime": "2027-01-11T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Folk"
+      },
+      "subGenre": {
+       "name": "Indie Folk"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Avondale Music Hall",
+       "type": "venue",
+       "id": "FXV021",
+       "url": "https://www.ticketmaster.com/venue/FXV021",
+       "postalCode": "60641",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "3336 N Milwaukee Ave"
+       },
+       "location": {
+        "longitude": "-87.72130",
+        "latitude": "41.94200"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Silver Owls",
+       "type": "attraction",
+       "id": "FXE0065A1"
+      },
+      {
+       "name": "Quiet Parade",
+       "type": "attraction",
+       "id": "FXE0065A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Paper Signals with Copper Tapes",
+    "type": "event",
+    "id": "FXE0061",
+    "url": "https://www.ticketmaster.com/event/FXE0061",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0061_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0061_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-01-10",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "20:00:00",
+      "dateTime": "2027-01-11T02:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Folk"
+      },
+      "subGenre": {
+       "name": "Indie Folk"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Reggies Chicago",
+       "type": "venue",
+       "id": "FXV020",
+       "url": "https://www.ticketmaster.com/venue/FXV020",
+       "postalCode": "60616",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "2105 S State St"
+       },
+       "location": {
+        "longitude": "-87.62710",
+        "latitude": "41.85380"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Paper Signals",
+       "type": "attraction",
+       "id": "FXE0061A1"
+      },
+      {
+       "name": "Copper Tapes",
+       "type": "attraction",
+       "id": "FXE0061A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Northside Satellites with Electric Echoes",
+    "type": "event",
+    "id": "FXE0015",
+    "url": "https://www.ticketmaster.com/event/FXE0015",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0015_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0015_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-01-11",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "20:00:00",
+      "dateTime": "2027-01-12T02:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "R&B"
+      },
+      "subGenre": {
+       "name": "Neo-Soul"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Schubas Tavern",
+       "type": "venue",
+       "id": "FXV004",
+       "url": "https://www.ticketmaster.com/venue/FXV004",
+       "postalCode": "60657",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "3159 N Southport Ave"
+       },
+       "location": {
+        "longitude": "-87.66370",
+        "latitude": "41.93940"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Northside Satellites",
+       "type": "attraction",
+       "id": "FXE0015A1"
+      },
+      {
+       "name": "Electric Echoes",
+       "type": "attraction",
+       "id": "FXE0015A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Broken Hearts with Rust Belt Owls",
+    "type": "event",
+    "id": "FXE0078",
+    "url": "https://www.ticketmaster.com/event/FXE0078",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0078_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0078_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-01-13",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "21:00:00",
+      "dateTime": "2027-01-14T03:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "R&B"
+      },
+      "subGenre": {
+       "name": "Neo-Soul"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Constellation",
+       "type": "venue",
+       "id": "FXV025",
+       "url": "https://www.ticketmaster.com/venue/FXV025",
+       "postalCode": "60618",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "3111 N Western Ave"
+       },
+       "location": {
+        "longitude": "-87.68840",
+        "latitude": "41.93780"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Broken Hearts",
+       "type": "attraction",
+       "id": "FXE0078A1"
+      },
+      {
+       "name": "Rust Belt Owls",
+       "type": "attraction",
+       "id": "FXE0078A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Golden Ghosts with Northside Echoes",
+    "type": "event",
+    "id": "FXE0010",
+    "url": "https://www.ticketmaster.com/event/FXE0010",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0010_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0010_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-01-15",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "19:00:00",
+      "dateTime": "2027-01-16T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Hip-Hop/Rap"
+      },
+      "subGenre": {
+       "name": "Alternative Rap"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Lincoln Hall",
+       "type": "venue",
+       "id": "FXV003",
+       "url": "https://www.ticketmaster.com/venue/FXV003",
+       "postalCode": "60614",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "2424 N Lincoln Ave"
+       },
+       "location": {
+        "longitude": "-87.64910",
+        "latitude": "41.92590"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Golden Ghosts",
+       "type": "attraction",
+       "id": "FXE0010A1"
+      },
+      {
+       "name": "Northside Echoes",
+       "type": "attraction",
+       "id": "FXE0010A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Broken Sparrows with Paper Cassettes",
+    "type": "event",
+    "id": "FXE0023",
+    "url": "https://www.ticketmaster.com/event/FXE0023",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0023_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0023_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-01-17",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "19:00:00",
+      "dateTime": "2027-01-18T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "R&B"
+      },
+      "subGenre": {
+       "name": "Neo-Soul"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "House of Blues Chicago",
+       "type": "venue",
+       "id": "FXV007",
+       "url": "https://www.ticketmaster.com/venue/FXV007",
+       "postalCode": "60654",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "329 N Dearborn St"
+       },
+       "location": {
+        "longitude": "-87.62910",
+        "latitude": "41.88830"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Broken Sparrows",
+       "type": "attraction",
+       "id": "FXE0023A1"
+      },
+      {
+       "name": "Paper Cassettes",
+       "type": "attraction",
+       "id": "FXE0023A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Neon Satellites with Northside Parade",
+    "type": "event",
+    "id": "FXE0001",
+    "url": "https://www.ticketmaster.com/event/FXE0001",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0001_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0001_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-01-18",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "19:00:00",
+      "dateTime": "2027-01-19T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Rock"
+      },
+      "subGenre": {
+       "name": "Alternative Rock"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Metro",
+       "type": "venue",
+       "id": "FXV000",
+       "url": "https://www.ticketmaster.com/venue/FXV000",
+       "postalCode": "60613",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "3730 N Clark St"
+       },
+       "location": {
+        "longitude": "-87.65820",
+        "latitude": "41.94970"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Neon Satellites",
+       "type": "attraction",
+       "id": "FXE0001A1"
+      },
+      {
+       "name": "Northside Parade",
+       "type": "attraction",
+       "id": "FXE0001A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Copper Satellites with Northside Lanterns",
+    "type": "event",
+    "id": "FXE0063",
+    "url": "https://www.ticketmaster.com/event/FXE0063",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0063_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0063_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-01-18",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "19:00:00",
+      "dateTime": "2027-01-19T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Rock"
+      },
+      "subGenre": {
+       "name": "Indie Rock"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Reggies Chicago",
+       "type": "venue",
+       "id": "FXV020",
+       "url": "https://www.ticketmaster.com/venue/FXV020",
+       "postalCode": "60616",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "2105 S State St"
+       },
+       "location": {
+        "longitude": "-87.62710",
+        "latitude": "41.85380"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Copper Satellites",
+       "type": "attraction",
+       "id": "FXE0063A1"
+      },
+      {
+       "name": "Northside Lanterns",
+       "type": "attraction",
+       "id": "FXE0063A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Gentle Hearts with Lakefront Satellites",
+    "type": "event",
+    "id": "FXE0045",
+    "url": "https://www.ticketmaster.com/event/FXE0045",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0045_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0045_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-01-18",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "20:00:00",
+      "dateTime": "2027-01-19T02:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Punk"
+      },
+      "subGenre": {
+       "name": "Hardcore Punk"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "The Hideout",
+       "type": "venue",
+       "id": "FXV014",
+       "url": "https://www.ticketmaster.com/venue/FXV014",
+       "postalCode": "60642",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "1354 W Wabansia Ave"
+       },
+       "location": {
+        "longitude": "-87.66230",
+        "latitude": "41.91340"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Gentle Hearts",
+       "type": "attraction",
+       "id": "FXE0045A1"
+      },
+      {
+       "name": "Lakefront Satellites",
+       "type": "attraction",
+       "id": "FXE0045A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Lakefront Choir with Prairie Satellites",
+    "type": "event",
+    "id": "FXE0069",
+    "url": "https://www.ticketmaster.com/event/FXE0069",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0069_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0069_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-01-20",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "19:00:00",
+      "dateTime": "2027-01-21T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Jazz"
+      },
+      "subGenre": {
+       "name": "Bebop"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Martyrs'",
+       "type": "venue",
+       "id": "FXV022",
+       "url": "https://www.ticketmaster.com/venue/FXV022",
+       "postalCode": "60613",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "3855 N Lincoln Ave"
+       },
+       "location": {
+        "longitude": "-87.67990",
+        "latitude": "41.95240"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Lakefront Choir",
+       "type": "attraction",
+       "id": "FXE0069A1"
+      },
+      {
+       "name": "Prairie Satellites",
+       "type": "attraction",
+       "id": "FXE0069A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Silver Cassettes with Velvet Choir",
+    "type": "event",
+    "id": "FXE0059",
+    "url": "https://www.ticketmaster.com/event/FXE0059",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0059_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0059_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-01-20",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "21:00:00",
+      "dateTime": "2027-01-21T03:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Electronic"
+      },
+      "subGenre": {
+       "name": "House"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Cobra Lounge",
+       "type": "venue",
+       "id": "FXV019",
+       "url": "https://www.ticketmaster.com/venue/FXV019",
+       "postalCode": "60607",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "235 N Ashland Ave"
+       },
+       "location": {
+        "longitude": "-87.66690",
+        "latitude": "41.88620"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Silver Cassettes",
+       "type": "attraction",
+       "id": "FXE0059A1"
+      },
+      {
+       "name": "Velvet Choir",
+       "type": "attraction",
+       "id": "FXE0059A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Lucky Echoes with Silver Harbor",
+    "type": "event",
+    "id": "FXE0014",
+    "url": "https://www.ticketmaster.com/event/FXE0014",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0014_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0014_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-01-21",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "21:00:00",
+      "dateTime": "2027-01-22T03:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Rock"
+      },
+      "subGenre": {
+       "name": "Alternative Rock"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Schubas Tavern",
+       "type": "venue",
+       "id": "FXV004",
+       "url": "https://www.ticketmaster.com/venue/FXV004",
+       "postalCode": "60657",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "3159 N Southport Ave"
+       },
+       "location": {
+        "longitude": "-87.66370",
+        "latitude": "41.93940"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Lucky Echoes",
+       "type": "attraction",
+       "id": "FXE0014A1"
+      },
+      {
+       "name": "Silver Harbor",
+       "type": "attraction",
+       "id": "FXE0014A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Blue Line Coyotes with Lucky Satellites",
+    "type": "event",
+    "id": "FXE0017",
+    "url": "https://www.ticketmaster.com/event/FXE0017",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0017_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0017_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-01-22",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": true,
+      "noSpecificTime": true
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Blues"
+      },
+      "subGenre": {
+       "name": "Chicago Blues"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Bottom Lounge",
+       "type": "venue",
+       "id": "FXV005",
+       "url": "https://www.ticketmaster.com/venue/FXV005",
+       "postalCode": "60607",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "1375 W Lake St"
+       },
+       "location": {
+        "longitude": "-87.66140",
+        "latitude": "41.88550"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Blue Line Coyotes",
+       "type": "attraction",
+       "id": "FXE0017A1"
+      },
+      {
+       "name": "Lucky Satellites",
+       "type": "attraction",
+       "id": "FXE0017A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Velvet Lanterns with Lucky Lanterns",
+    "type": "event",
+    "id": "FXE0035",
+    "url": "https://www.ticketmaster.com/event/FXE0035",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0035_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0035_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-01-22",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "19:00:00",
+      "dateTime": "2027-01-23T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Blues"
+      },
+      "subGenre": {
+       "name": "Chicago Blues"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Park West",
+       "type": "venue",
+       "id": "FXV011",
+       "url": "https://www.ticketmaster.com/venue/FXV011",
+       "postalCode": "60614",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "322 W Armitage Ave"
+       },
+       "location": {
+        "longitude": "-87.63780",
+        "latitude": "41.91840"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Velvet Lanterns",
+       "type": "attraction",
+       "id": "FXE0035A1"
+      },
+      {
+       "name": "Lucky Lanterns",
+       "type": "attraction",
+       "id": "FXE0035A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Rust Belt Daydreams with Wild Daydreams",
+    "type": "event",
+    "id": "FXE0046",
+    "url": "https://www.ticketmaster.com/event/FXE0046",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0046_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0046_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-01-22",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "20:00:00",
+      "dateTime": "2027-01-23T02:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Jazz"
+      },
+      "subGenre": {
+       "name": "Bebop"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "The Salt Shed",
+       "type": "venue",
+       "id": "FXV015",
+       "url": "https://www.ticketmaster.com/venue/FXV015",
+       "postalCode": "60642",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "1357 N Elston Ave"
+       },
+       "location": {
+        "longitude": "-87.65990",
+        "latitude": "41.90650"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Rust Belt Daydreams",
+       "type": "attraction",
+       "id": "FXE0046A1"
+      },
+      {
+       "name": "Wild Daydreams",
+       "type": "attraction",
+       "id": "FXE0046A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Paper Daydreams with Midnight Satellites",
+    "type": "event",
+    "id": "FXE0002",
+    "url": "https://www.ticketmaster.com/event/FXE0002",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0002_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0002_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-01-23",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "21:00:00",
+      "dateTime": "2027-01-24T03:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Rock"
+      },
+      "subGenre": {
+       "name": "Alternative Rock"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Metro",
+       "type": "venue",
+       "id": "FXV000",
+       "url": "https://www.ticketmaster.com/venue/FXV000",
+       "postalCode": "60613",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "3730 N Clark St"
+       },
+       "location": {
+        "longitude": "-87.65820",
+        "latitude": "41.94970"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Paper Daydreams",
+       "type": "attraction",
+       "id": "FXE0002A1"
+      },
+      {
+       "name": "Midnight Satellites",
+       "type": "attraction",
+       "id": "FXE0002A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Electric Radios with Hollow Harbor",
+    "type": "event",
+    "id": "FXE0076",
+    "url": "https://www.ticketmaster.com/event/FXE0076",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0076_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0076_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-01-27",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "19:00:00",
+      "dateTime": "2027-01-28T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Pop"
+      },
+      "subGenre": {
+       "name": "Indie Pop"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Constellation",
+       "type": "venue",
+       "id": "FXV025",
+       "url": "https://www.ticketmaster.com/venue/FXV025",
+       "postalCode": "60618",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "3111 N Western Ave"
+       },
+       "location": {
+        "longitude": "-87.68840",
+        "latitude": "41.93780"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Electric Radios",
+       "type": "attraction",
+       "id": "FXE0076A1"
+      },
+      {
+       "name": "Hollow Harbor",
+       "type": "attraction",
+       "id": "FXE0076A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Prairie Machines with Northside Rivers",
+    "type": "event",
+    "id": "FXE0058",
+    "url": "https://www.ticketmaster.com/event/FXE0058",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0058_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0058_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-01-28",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "20:00:00",
+      "dateTime": "2027-01-29T02:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Rock"
+      },
+      "subGenre": {
+       "name": "Indie Rock"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Cobra Lounge",
+       "type": "venue",
+       "id": "FXV019",
+       "url": "https://www.ticketmaster.com/venue/FXV019",
+       "postalCode": "60607",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "235 N Ashland Ave"
+       },
+       "location": {
+        "longitude": "-87.66690",
+        "latitude": "41.88620"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Prairie Machines",
+       "type": "attraction",
+       "id": "FXE0058A1"
+      },
+      {
+       "name": "Northside Rivers",
+       "type": "attraction",
+       "id": "FXE0058A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Quiet Tapes with Lucky Hearts",
+    "type": "event",
+    "id": "FXE0012",
+    "url": "https://www.ticketmaster.com/event/FXE0012",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0012_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0012_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-01-30",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "19:00:00",
+      "dateTime": "2027-01-31T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Rock"
+      },
+      "subGenre": {
+       "name": "Indie Rock"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Lincoln Hall",
+       "type": "venue",
+       "id": "FXV003",
+       "url": "https://www.ticketmaster.com/venue/FXV003",
+       "postalCode": "60614",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "2424 N Lincoln Ave"
+       },
+       "location": {
+        "longitude": "-87.64910",
+        "latitude": "41.92590"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Quiet Tapes",
+       "type": "attraction",
+       "id": "FXE0012A1"
+      },
+      {
+       "name": "Lucky Hearts",
+       "type": "attraction",
+       "id": "FXE0012A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Northside Ghosts with Wild Satellites",
+    "type": "event",
+    "id": "FXE0003",
+    "url": "https://www.ticketmaster.com/event/FXE0003",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0003_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0003_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-02-01",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "20:00:00",
+      "dateTime": "2027-02-02T02:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "cancelled"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Pop"
+      },
+      "subGenre": {
+       "name": "Indie Pop"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Metro",
+       "type": "venue",
+       "id": "FXV000",
+       "url": "https://www.ticketmaster.com/venue/FXV000",
+       "postalCode": "60613",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "3730 N Clark St"
+       },
+       "location": {
+        "longitude": "-87.65820",
+        "latitude": "41.94970"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Northside Ghosts",
+       "type": "attraction",
+       "id": "FXE0003A1"
+      },
+      {
+       "name": "Wild Satellites",
+       "type": "attraction",
+       "id": "FXE0003A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Static Machines with Blue Line Satellites",
+    "type": "event",
+    "id": "FXE0025",
+    "url": "https://www.ticketmaster.com/event/FXE0025",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0025_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0025_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-02-02",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "19:00:00",
+      "dateTime": "2027-02-03T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Rock"
+      },
+      "subGenre": {
+       "name": "Alternative Rock"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Riviera Theatre",
+       "type": "venue",
+       "id": "FXV008",
+       "url": "https://www.ticketmaster.com/venue/FXV008",
+       "postalCode": "60640",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "4746 N Racine Ave"
+       },
+       "location": {
+        "longitude": "-87.65970",
+        "latitude": "41.96830"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Static Machines",
+       "type": "attraction",
+       "id": "FXE0025A1"
+      },
+      {
+       "name": "Blue Line Satellites",
+       "type": "attraction",
+       "id": "FXE0025A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Blue Line Daydreams with Silver Daydreams",
+    "type": "event",
+    "id": "FXE0052",
+    "url": "https://www.ticketmaster.com/event/FXE0052",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0052_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0052_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-02-02",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "20:00:00",
+      "dateTime": "2027-02-03T02:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Metal"
+      },
+      "subGenre": {
+       "name": "Doom Metal"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Auditorium Theatre",
+       "type": "venue",
+       "id": "FXV017",
+       "url": "https://www.ticketmaster.com/venue/FXV017",
+       "postalCode": "60605",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "50 E Ida B. Wells Dr"
+       },
+       "location": {
+        "longitude": "-87.62530",
+        "latitude": "41.87580"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Blue Line Daydreams",
+       "type": "attraction",
+       "id": "FXE0052A1"
+      },
+      {
+       "name": "Silver Daydreams",
+       "type": "attraction",
+       "id": "FXE0052A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Broken Pines with Hollow Daydreams",
+    "type": "event",
+    "id": "FXE0074",
+    "url": "https://www.ticketmaster.com/event/FXE0074",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0074_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0074_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-02-06",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "20:00:00",
+      "dateTime": "2027-02-07T02:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Rock"
+      },
+      "subGenre": {
+       "name": "Indie Rock"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Old Town School of Folk Music",
+       "type": "venue",
+       "id": "FXV024",
+       "url": "https://www.ticketmaster.com/venue/FXV024",
+       "postalCode": "60625",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "4544 N Lincoln Ave"
+       },
+       "location": {
+        "longitude": "-87.68570",
+        "latitude": "41.96560"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Broken Pines",
+       "type": "attraction",
+       "id": "FXE0074A1"
+      },
+      {
+       "name": "Hollow Daydreams",
+       "type": "attraction",
+       "id": "FXE0074A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Blue Line Owls with Lucky Rivers",
+    "type": "event",
+    "id": "FXE0038",
+    "url": "https://www.ticketmaster.com/event/FXE0038",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0038_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0038_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-02-07",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "21:00:00",
+      "dateTime": "2027-02-08T03:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "R&B"
+      },
+      "subGenre": {
+       "name": "Neo-Soul"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Subterranean",
+       "type": "venue",
+       "id": "FXV012",
+       "url": "https://www.ticketmaster.com/venue/FXV012",
+       "postalCode": "60647",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "2011 W North Ave"
+       },
+       "location": {
+        "longitude": "-87.67770",
+        "latitude": "41.91040"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Blue Line Owls",
+       "type": "attraction",
+       "id": "FXE0038A1"
+      },
+      {
+       "name": "Lucky Rivers",
+       "type": "attraction",
+       "id": "FXE0038A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Neon Daydreams with Electric Pines",
+    "type": "event",
+    "id": "FXE0068",
+    "url": "https://www.ticketmaster.com/event/FXE0068",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0068_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0068_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-02-09",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": true,
+      "noSpecificTime": true
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Blues"
+      },
+      "subGenre": {
+       "name": "Chicago Blues"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Martyrs'",
+       "type": "venue",
+       "id": "FXV022",
+       "url": "https://www.ticketmaster.com/venue/FXV022",
+       "postalCode": "60613",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "3855 N Lincoln Ave"
+       },
+       "location": {
+        "longitude": "-87.67990",
+        "latitude": "41.95240"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Neon Daydreams",
+       "type": "attraction",
+       "id": "FXE0068A1"
+      },
+      {
+       "name": "Electric Pines",
+       "type": "attraction",
+       "id": "FXE0068A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Hollow Cassettes with Static Hearts",
+    "type": "event",
+    "id": "FXE0067",
+    "url": "https://www.ticketmaster.com/event/FXE0067",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0067_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0067_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-02-11",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "20:00:00",
+      "dateTime": "2027-02-12T02:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "R&B"
+      },
+      "subGenre": {
+       "name": "Neo-Soul"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Martyrs'",
+       "type": "venue",
+       "id": "FXV022",
+       "url": "https://www.ticketmaster.com/venue/FXV022",
+       "postalCode": "60613",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "3855 N Lincoln Ave"
+       },
+       "location": {
+        "longitude": "-87.67990",
+        "latitude": "41.95240"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Hollow Cassettes",
+       "type": "attraction",
+       "id": "FXE0067A1"
+      },
+      {
+       "name": "Static Hearts",
+       "type": "attraction",
+       "id": "FXE0067A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Electric Daydreams with Hollow Coyotes",
+    "type": "event",
+    "id": "FXE0060",
+    "url": "https://www.ticketmaster.com/event/FXE0060",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0060_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0060_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-02-12",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "21:00:00",
+      "dateTime": "2027-02-13T03:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Rock"
+      },
+      "subGenre": {
+       "name": "Alternative Rock"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Cobra Lounge",
+       "type": "venue",
+       "id": "FXV019",
+       "url": "https://www.ticketmaster.com/venue/FXV019",
+       "postalCode": "60607",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "235 N Ashland Ave"
+       },
+       "location": {
+        "longitude": "-87.66690",
+        "latitude": "41.88620"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Electric Daydreams",
+       "type": "attraction",
+       "id": "FXE0060A1"
+      },
+      {
+       "name": "Hollow Coyotes",
+       "type": "attraction",
+       "id": "FXE0060A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Blue Line Choir with Quiet Wolves",
+    "type": "event",
+    "id": "FXE0077",
+    "url": "https://www.ticketmaster.com/event/FXE0077",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0077_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0077_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-02-13",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "19:00:00",
+      "dateTime": "2027-02-14T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Jazz"
+      },
+      "subGenre": {
+       "name": "Bebop"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Constellation",
+       "type": "venue",
+       "id": "FXV025",
+       "url": "https://www.ticketmaster.com/venue/FXV025",
+       "postalCode": "60618",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "3111 N Western Ave"
+       },
+       "location": {
+        "longitude": "-87.68840",
+        "latitude": "41.93780"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Blue Line Choir",
+       "type": "attraction",
+       "id": "FXE0077A1"
+      },
+      {
+       "name": "Quiet Wolves",
+       "type": "attraction",
+       "id": "FXE0077A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Electric Sparrows with Northside Coyotes",
+    "type": "event",
+    "id": "FXE0011",
+    "url": "https://www.ticketmaster.com/event/FXE0011",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0011_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0011_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-02-13",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "20:00:00",
+      "dateTime": "2027-02-14T02:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "postponed"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Metal"
+      },
+      "subGenre": {
+       "name": "Doom Metal"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Lincoln Hall",
+       "type": "venue",
+       "id": "FXV003",
+       "url": "https://www.ticketmaster.com/venue/FXV003",
+       "postalCode": "60614",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "2424 N Lincoln Ave"
+       },
+       "location": {
+        "longitude": "-87.64910",
+        "latitude": "41.92590"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Electric Sparrows",
+       "type": "attraction",
+       "id": "FXE0011A1"
+      },
+      {
+       "name": "Northside Coyotes",
+       "type": "attraction",
+       "id": "FXE0011A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Broken Daydreams with Velvet Cassettes",
+    "type": "event",
+    "id": "FXE0047",
+    "url": "https://www.ticketmaster.com/event/FXE0047",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0047_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0047_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-02-14",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "19:00:00",
+      "dateTime": "2027-02-15T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Jazz"
+      },
+      "subGenre": {
+       "name": "Bebop"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "The Salt Shed",
+       "type": "venue",
+       "id": "FXV015",
+       "url": "https://www.ticketmaster.com/venue/FXV015",
+       "postalCode": "60642",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "1357 N Elston Ave"
+       },
+       "location": {
+        "longitude": "-87.65990",
+        "latitude": "41.90650"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Broken Daydreams",
+       "type": "attraction",
+       "id": "FXE0047A1"
+      },
+      {
+       "name": "Velvet Cassettes",
+       "type": "attraction",
+       "id": "FXE0047A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Quiet Cassettes with Rust Belt Cassettes",
+    "type": "event",
+    "id": "FXE0009",
+    "url": "https://www.ticketmaster.com/event/FXE0009",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0009_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0009_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-02-14",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "20:00:00",
+      "dateTime": "2027-02-15T02:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Electronic"
+      },
+      "subGenre": {
+       "name": "House"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Thalia Hall",
+       "type": "venue",
+       "id": "FXV002",
+       "url": "https://www.ticketmaster.com/venue/FXV002",
+       "postalCode": "60608",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "1807 S Allport St"
+       },
+       "location": {
+        "longitude": "-87.65730",
+        "latitude": "41.85750"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Quiet Cassettes",
+       "type": "attraction",
+       "id": "FXE0009A1"
+      },
+      {
+       "name": "Rust Belt Cassettes",
+       "type": "attraction",
+       "id": "FXE0009A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Paper Ghosts with Midnight Lanterns",
+    "type": "event",
+    "id": "FXE0050",
+    "url": "https://www.ticketmaster.com/event/FXE0050",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0050_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0050_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-02-17",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "20:00:00",
+      "dateTime": "2027-02-18T02:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Rock"
+      },
+      "subGenre": {
+       "name": "Indie Rock"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "The Chicago Theatre",
+       "type": "venue",
+       "id": "FXV016",
+       "url": "https://www.ticketmaster.com/venue/FXV016",
+       "postalCode": "60601",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "175 N State St"
+       },
+       "location": {
+        "longitude": "-87.62740",
+        "latitude": "41.88550"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Paper Ghosts",
+       "type": "attraction",
+       "id": "FXE0050A1"
+      },
+      {
+       "name": "Midnight Lanterns",
+       "type": "attraction",
+       "id": "FXE0050A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Lakefront Signals with Lakefront Wolves",
+    "type": "event",
+    "id": "FXE0048",
+    "url": "https://www.ticketmaster.com/event/FXE0048",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0048_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0048_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-02-23",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "19:00:00",
+      "dateTime": "2027-02-24T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Pop"
+      },
+      "subGenre": {
+       "name": "Indie Pop"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "The Salt Shed",
+       "type": "venue",
+       "id": "FXV015",
+       "url": "https://www.ticketmaster.com/venue/FXV015",
+       "postalCode": "60642",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "1357 N Elston Ave"
+       },
+       "location": {
+        "longitude": "-87.65990",
+        "latitude": "41.90650"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Lakefront Signals",
+       "type": "attraction",
+       "id": "FXE0048A1"
+      },
+      {
+       "name": "Lakefront Wolves",
+       "type": "attraction",
+       "id": "FXE0048A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Copper Harbor with Blue Line Ghosts",
+    "type": "event",
+    "id": "FXE0064",
+    "url": "https://www.ticketmaster.com/event/FXE0064",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0064_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0064_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-02-27",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "19:00:00",
+      "dateTime": "2027-02-28T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Rock"
+      },
+      "subGenre": {
+       "name": "Alternative Rock"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Avondale Music Hall",
+       "type": "venue",
+       "id": "FXV021",
+       "url": "https://www.ticketmaster.com/venue/FXV021",
+       "postalCode": "60641",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "3336 N Milwaukee Ave"
+       },
+       "location": {
+        "longitude": "-87.72130",
+        "latitude": "41.94200"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Copper Harbor",
+       "type": "attraction",
+       "id": "FXE0064A1"
+      },
+      {
+       "name": "Blue Line Ghosts",
+       "type": "attraction",
+       "id": "FXE0064A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Copper Daydreams with Prairie Signals",
+    "type": "event",
+    "id": "FXE0032",
+    "url": "https://www.ticketmaster.com/event/FXE0032",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0032_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0032_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-02-28",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "19:00:00",
+      "dateTime": "2027-03-01T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Electronic"
+      },
+      "subGenre": {
+       "name": "House"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "The Vic Theatre",
+       "type": "venue",
+       "id": "FXV010",
+       "url": "https://www.ticketmaster.com/venue/FXV010",
+       "postalCode": "60657",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "3145 N Sheffield Ave"
+       },
+       "location": {
+        "longitude": "-87.65380",
+        "latitude": "41.93960"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Copper Daydreams",
+       "type": "attraction",
+       "id": "FXE0032A1"
+      },
+      {
+       "name": "Prairie Signals",
+       "type": "attraction",
+       "id": "FXE0032A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Lakefront Lanterns with Lakefront Cassettes",
+    "type": "event",
+    "id": "FXE0056",
+    "url": "https://www.ticketmaster.com/event/FXE0056",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0056_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0056_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-02-28",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "20:00:00",
+      "dateTime": "2027-03-01T02:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Blues"
+      },
+      "subGenre": {
+       "name": "Chicago Blues"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Beat Kitchen",
+       "type": "venue",
+       "id": "FXV018",
+       "url": "https://www.ticketmaster.com/venue/FXV018",
+       "postalCode": "60618",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "2100 W Belmont Ave"
+       },
+       "location": {
+        "longitude": "-87.68100",
+        "latitude": "41.93980"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Lakefront Lanterns",
+       "type": "attraction",
+       "id": "FXE0056A1"
+      },
+      {
+       "name": "Lakefront Cassettes",
+       "type": "attraction",
+       "id": "FXE0056A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Broken Tapes with Wild Pines",
+    "type": "event",
+    "id": "FXE0043",
+    "url": "https://www.ticketmaster.com/event/FXE0043",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0043_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0043_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-03-01",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "19:00:00",
+      "dateTime": "2027-03-02T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Blues"
+      },
+      "subGenre": {
+       "name": "Chicago Blues"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "The Hideout",
+       "type": "venue",
+       "id": "FXV014",
+       "url": "https://www.ticketmaster.com/venue/FXV014",
+       "postalCode": "60642",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "1354 W Wabansia Ave"
+       },
+       "location": {
+        "longitude": "-87.66230",
+        "latitude": "41.91340"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Broken Tapes",
+       "type": "attraction",
+       "id": "FXE0043A1"
+      },
+      {
+       "name": "Wild Pines",
+       "type": "attraction",
+       "id": "FXE0043A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Gentle Tapes with Velvet Owls",
+    "type": "event",
+    "id": "FXE0042",
+    "url": "https://www.ticketmaster.com/event/FXE0042",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0042_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0042_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-03-02",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "20:00:00",
+      "dateTime": "2027-03-03T02:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Punk"
+      },
+      "subGenre": {
+       "name": "Hardcore Punk"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Sleeping Village",
+       "type": "venue",
+       "id": "FXV013",
+       "url": "https://www.ticketmaster.com/venue/FXV013",
+       "postalCode": "60618",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "3734 W Belmont Ave"
+       },
+       "location": {
+        "longitude": "-87.72020",
+        "latitude": "41.93930"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Gentle Tapes",
+       "type": "attraction",
+       "id": "FXE0042A1"
+      },
+      {
+       "name": "Velvet Owls",
+       "type": "attraction",
+       "id": "FXE0042A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Gentle Echoes with Quiet Machines",
+    "type": "event",
+    "id": "FXE0013",
+    "url": "https://www.ticketmaster.com/event/FXE0013",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0013_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0013_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-03-03",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "19:00:00",
+      "dateTime": "2027-03-04T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Punk"
+      },
+      "subGenre": {
+       "name": "Hardcore Punk"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Schubas Tavern",
+       "type": "venue",
+       "id": "FXV004",
+       "url": "https://www.ticketmaster.com/venue/FXV004",
+       "postalCode": "60657",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "3159 N Southport Ave"
+       },
+       "location": {
+        "longitude": "-87.66370",
+        "latitude": "41.93940"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Gentle Echoes",
+       "type": "attraction",
+       "id": "FXE0013A1"
+      },
+      {
+       "name": "Quiet Machines",
+       "type": "attraction",
+       "id": "FXE0013A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Wild Harbor with Static Tapes",
+    "type": "event",
+    "id": "FXE0055",
+    "url": "https://www.ticketmaster.com/event/FXE0055",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0055_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0055_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-03-03",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "19:00:00",
+      "dateTime": "2027-03-04T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Punk"
+      },
+      "subGenre": {
+       "name": "Hardcore Punk"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Beat Kitchen",
+       "type": "venue",
+       "id": "FXV018",
+       "url": "https://www.ticketmaster.com/venue/FXV018",
+       "postalCode": "60618",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "2100 W Belmont Ave"
+       },
+       "location": {
+        "longitude": "-87.68100",
+        "latitude": "41.93980"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Wild Harbor",
+       "type": "attraction",
+       "id": "FXE0055A1"
+      },
+      {
+       "name": "Static Tapes",
+       "type": "attraction",
+       "id": "FXE0055A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Broken Radios with Electric Satellites",
+    "type": "event",
+    "id": "FXE0071",
+    "url": "https://www.ticketmaster.com/event/FXE0071",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0071_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0071_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-03-03",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "20:00:00",
+      "dateTime": "2027-03-04T02:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Country"
+      },
+      "subGenre": {
+       "name": "Alternative Country"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Green Mill Cocktail Lounge",
+       "type": "venue",
+       "id": "FXV023",
+       "url": "https://www.ticketmaster.com/venue/FXV023",
+       "postalCode": "60640",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "4802 N Broadway"
+       },
+       "location": {
+        "longitude": "-87.65970",
+        "latitude": "41.96890"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Broken Radios",
+       "type": "attraction",
+       "id": "FXE0071A1"
+      },
+      {
+       "name": "Electric Satellites",
+       "type": "attraction",
+       "id": "FXE0071A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Prairie Cassettes with Prairie Rivers",
+    "type": "event",
+    "id": "FXE0036",
+    "url": "https://www.ticketmaster.com/event/FXE0036",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0036_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0036_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-03-06",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "21:00:00",
+      "dateTime": "2027-03-07T03:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Rock"
+      },
+      "subGenre": {
+       "name": "Alternative Rock"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Park West",
+       "type": "venue",
+       "id": "FXV011",
+       "url": "https://www.ticketmaster.com/venue/FXV011",
+       "postalCode": "60614",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "322 W Armitage Ave"
+       },
+       "location": {
+        "longitude": "-87.63780",
+        "latitude": "41.91840"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Prairie Cassettes",
+       "type": "attraction",
+       "id": "FXE0036A1"
+      },
+      {
+       "name": "Prairie Rivers",
+       "type": "attraction",
+       "id": "FXE0036A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Gentle Satellites with Quiet Daydreams",
+    "type": "event",
+    "id": "FXE0049",
+    "url": "https://www.ticketmaster.com/event/FXE0049",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0049_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0049_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-03-10",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "19:00:00",
+      "dateTime": "2027-03-11T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Metal"
+      },
+      "subGenre": {
+       "name": "Doom Metal"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "The Chicago Theatre",
+       "type": "venue",
+       "id": "FXV016",
+       "url": "https://www.ticketmaster.com/venue/FXV016",
+       "postalCode": "60601",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "175 N State St"
+       },
+       "location": {
+        "longitude": "-87.62740",
+        "latitude": "41.88550"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Gentle Satellites",
+       "type": "attraction",
+       "id": "FXE0049A1"
+      },
+      {
+       "name": "Quiet Daydreams",
+       "type": "attraction",
+       "id": "FXE0049A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Neon Wolves with Golden Hearts",
+    "type": "event",
+    "id": "FXE0057",
+    "url": "https://www.ticketmaster.com/event/FXE0057",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0057_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0057_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-03-13",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "19:00:00",
+      "dateTime": "2027-03-14T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Metal"
+      },
+      "subGenre": {
+       "name": "Doom Metal"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Beat Kitchen",
+       "type": "venue",
+       "id": "FXV018",
+       "url": "https://www.ticketmaster.com/venue/FXV018",
+       "postalCode": "60618",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "2100 W Belmont Ave"
+       },
+       "location": {
+        "longitude": "-87.68100",
+        "latitude": "41.93980"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Neon Wolves",
+       "type": "attraction",
+       "id": "FXE0057A1"
+      },
+      {
+       "name": "Golden Hearts",
+       "type": "attraction",
+       "id": "FXE0057A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Broken Cassettes with Gentle Owls",
+    "type": "event",
+    "id": "FXE0051",
+    "url": "https://www.ticketmaster.com/event/FXE0051",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0051_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0051_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-03-16",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": true,
+      "noSpecificTime": true
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Rock"
+      },
+      "subGenre": {
+       "name": "Alternative Rock"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "The Chicago Theatre",
+       "type": "venue",
+       "id": "FXV016",
+       "url": "https://www.ticketmaster.com/venue/FXV016",
+       "postalCode": "60601",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "175 N State St"
+       },
+       "location": {
+        "longitude": "-87.62740",
+        "latitude": "41.88550"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Broken Cassettes",
+       "type": "attraction",
+       "id": "FXE0051A1"
+      },
+      {
+       "name": "Gentle Owls",
+       "type": "attraction",
+       "id": "FXE0051A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Gentle Parade with Broken Machines",
+    "type": "event",
+    "id": "FXE0033",
+    "url": "https://www.ticketmaster.com/event/FXE0033",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0033_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0033_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-03-16",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "19:00:00",
+      "dateTime": "2027-03-17T00:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "R&B"
+      },
+      "subGenre": {
+       "name": "Neo-Soul"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "The Vic Theatre",
+       "type": "venue",
+       "id": "FXV010",
+       "url": "https://www.ticketmaster.com/venue/FXV010",
+       "postalCode": "60657",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "3145 N Sheffield Ave"
+       },
+       "location": {
+        "longitude": "-87.65380",
+        "latitude": "41.93960"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Gentle Parade",
+       "type": "attraction",
+       "id": "FXE0033A1"
+      },
+      {
+       "name": "Broken Machines",
+       "type": "attraction",
+       "id": "FXE0033A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Lakefront Ghosts with Neon Choir",
+    "type": "event",
+    "id": "FXE0018",
+    "url": "https://www.ticketmaster.com/event/FXE0018",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0018_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0018_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-03-16",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "20:00:00",
+      "dateTime": "2027-03-17T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Country"
+      },
+      "subGenre": {
+       "name": "Alternative Country"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Bottom Lounge",
+       "type": "venue",
+       "id": "FXV005",
+       "url": "https://www.ticketmaster.com/venue/FXV005",
+       "postalCode": "60607",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "1375 W Lake St"
+       },
+       "location": {
+        "longitude": "-87.66140",
+        "latitude": "41.88550"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Lakefront Ghosts",
+       "type": "attraction",
+       "id": "FXE0018A1"
+      },
+      {
+       "name": "Neon Choir",
+       "type": "attraction",
+       "id": "FXE0018A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Northside Signals with Golden Tapes",
+    "type": "event",
+    "id": "FXE0040",
+    "url": "https://www.ticketmaster.com/event/FXE0040",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0040_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0040_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-03-20",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "20:00:00",
+      "dateTime": "2027-03-21T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Rock"
+      },
+      "subGenre": {
+       "name": "Indie Rock"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Sleeping Village",
+       "type": "venue",
+       "id": "FXV013",
+       "url": "https://www.ticketmaster.com/venue/FXV013",
+       "postalCode": "60618",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "3734 W Belmont Ave"
+       },
+       "location": {
+        "longitude": "-87.72020",
+        "latitude": "41.93930"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Northside Signals",
+       "type": "attraction",
+       "id": "FXE0040A1"
+      },
+      {
+       "name": "Golden Tapes",
+       "type": "attraction",
+       "id": "FXE0040A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Static Wolves with Midnight Harbor",
+    "type": "event",
+    "id": "FXE0024",
+    "url": "https://www.ticketmaster.com/event/FXE0024",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0024_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0024_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-03-20",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "21:00:00",
+      "dateTime": "2027-03-21T02:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Blues"
+      },
+      "subGenre": {
+       "name": "Chicago Blues"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "House of Blues Chicago",
+       "type": "venue",
+       "id": "FXV007",
+       "url": "https://www.ticketmaster.com/venue/FXV007",
+       "postalCode": "60654",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "329 N Dearborn St"
+       },
+       "location": {
+        "longitude": "-87.62910",
+        "latitude": "41.88830"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Static Wolves",
+       "type": "attraction",
+       "id": "FXE0024A1"
+      },
+      {
+       "name": "Midnight Harbor",
+       "type": "attraction",
+       "id": "FXE0024A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Broken Lanterns with Gentle Pines",
+    "type": "event",
+    "id": "FXE0053",
+    "url": "https://www.ticketmaster.com/event/FXE0053",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0053_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0053_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-03-21",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "20:00:00",
+      "dateTime": "2027-03-22T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Country"
+      },
+      "subGenre": {
+       "name": "Alternative Country"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Auditorium Theatre",
+       "type": "venue",
+       "id": "FXV017",
+       "url": "https://www.ticketmaster.com/venue/FXV017",
+       "postalCode": "60605",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "50 E Ida B. Wells Dr"
+       },
+       "location": {
+        "longitude": "-87.62530",
+        "latitude": "41.87580"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Broken Lanterns",
+       "type": "attraction",
+       "id": "FXE0053A1"
+      },
+      {
+       "name": "Gentle Pines",
+       "type": "attraction",
+       "id": "FXE0053A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Wild Rivers with Neon Ghosts",
+    "type": "event",
+    "id": "FXE0020",
+    "url": "https://www.ticketmaster.com/event/FXE0020",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0020_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0020_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-03-22",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "20:00:00",
+      "dateTime": "2027-03-23T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Jazz"
+      },
+      "subGenre": {
+       "name": "Bebop"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Concord Music Hall",
+       "type": "venue",
+       "id": "FXV006",
+       "url": "https://www.ticketmaster.com/venue/FXV006",
+       "postalCode": "60647",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "2047 N Milwaukee Ave"
+       },
+       "location": {
+        "longitude": "-87.69500",
+        "latitude": "41.91840"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Wild Rivers",
+       "type": "attraction",
+       "id": "FXE0020A1"
+      },
+      {
+       "name": "Neon Ghosts",
+       "type": "attraction",
+       "id": "FXE0020A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Electric Choir with Prairie Owls",
+    "type": "event",
+    "id": "FXE0016",
+    "url": "https://www.ticketmaster.com/event/FXE0016",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0016_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0016_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-03-23",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "20:00:00",
+      "dateTime": "2027-03-24T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Country"
+      },
+      "subGenre": {
+       "name": "Alternative Country"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Bottom Lounge",
+       "type": "venue",
+       "id": "FXV005",
+       "url": "https://www.ticketmaster.com/venue/FXV005",
+       "postalCode": "60607",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "1375 W Lake St"
+       },
+       "location": {
+        "longitude": "-87.66140",
+        "latitude": "41.88550"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Electric Choir",
+       "type": "attraction",
+       "id": "FXE0016A1"
+      },
+      {
+       "name": "Prairie Owls",
+       "type": "attraction",
+       "id": "FXE0016A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Silver Wolves with Lucky Radios",
+    "type": "event",
+    "id": "FXE0029",
+    "url": "https://www.ticketmaster.com/event/FXE0029",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0029_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0029_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-03-26",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "20:00:00",
+      "dateTime": "2027-03-27T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Rock"
+      },
+      "subGenre": {
+       "name": "Alternative Rock"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Aragon Ballroom",
+       "type": "venue",
+       "id": "FXV009",
+       "url": "https://www.ticketmaster.com/venue/FXV009",
+       "postalCode": "60640",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "1106 W Lawrence Ave"
+       },
+       "location": {
+        "longitude": "-87.65770",
+        "latitude": "41.96900"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Silver Wolves",
+       "type": "attraction",
+       "id": "FXE0029A1"
+      },
+      {
+       "name": "Lucky Radios",
+       "type": "attraction",
+       "id": "FXE0029A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Gentle Daydreams with Rust Belt Wolves",
+    "type": "event",
+    "id": "FXE0062",
+    "url": "https://www.ticketmaster.com/event/FXE0062",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0062_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0062_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-03-26",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "20:00:00",
+      "dateTime": "2027-03-27T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Punk"
+      },
+      "subGenre": {
+       "name": "Hardcore Punk"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Reggies Chicago",
+       "type": "venue",
+       "id": "FXV020",
+       "url": "https://www.ticketmaster.com/venue/FXV020",
+       "postalCode": "60616",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "2105 S State St"
+       },
+       "location": {
+        "longitude": "-87.62710",
+        "latitude": "41.85380"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Gentle Daydreams",
+       "type": "attraction",
+       "id": "FXE0062A1"
+      },
+      {
+       "name": "Rust Belt Wolves",
+       "type": "attraction",
+       "id": "FXE0062A2"
+      }
+     ]
+    }
+   },
+   {
+    "name": "Blue Line Tapes with Broken Parade",
+    "type": "event",
+    "id": "FXE0066",
+    "url": "https://www.ticketmaster.com/event/FXE0066",
+    "locale": "en-us",
+    "images": [
+     {
+      "ratio": "16_9",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0066_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+      "width": 2048,
+      "height": 1152,
+      "fallback": false
+     },
+     {
+      "ratio": "3_2",
+      "url": "https://s1.ticketm.net/dam/fixtures/FXE0066_RETINA_PORTRAIT_3_2.jpg",
+      "width": 640,
+      "height": 427,
+      "fallback": false
+     }
+    ],
+    "dates": {
+     "start": {
+      "localDate": "2027-04-05",
+      "dateTBD": false,
+      "dateTBA": false,
+      "timeTBA": false,
+      "noSpecificTime": false,
+      "localTime": "20:00:00",
+      "dateTime": "2027-04-06T01:00:00Z"
+     },
+     "timezone": "America/Chicago",
+     "status": {
+      "code": "onsale"
+     },
+     "spanMultipleDays": false
+    },
+    "classifications": [
+     {
+      "primary": true,
+      "segment": {
+       "id": "KZFzniwnSyZfZ7v7nJ",
+       "name": "Music"
+      },
+      "genre": {
+       "name": "Blues"
+      },
+      "subGenre": {
+       "name": "Chicago Blues"
+      }
+     }
+    ],
+    "_embedded": {
+     "venues": [
+      {
+       "name": "Avondale Music Hall",
+       "type": "venue",
+       "id": "FXV021",
+       "url": "https://www.ticketmaster.com/venue/FXV021",
+       "postalCode": "60641",
+       "timezone": "America/Chicago",
+       "city": {
+        "name": "Chicago"
+       },
+       "state": {
+        "name": "Illinois",
+        "stateCode": "IL"
+       },
+       "country": {
+        "name": "United States Of America",
+        "countryCode": "US"
+       },
+       "address": {
+        "line1": "3336 N Milwaukee Ave"
+       },
+       "location": {
+        "longitude": "-87.72130",
+        "latitude": "41.94200"
+       }
+      }
+     ],
+     "attractions": [
+      {
+       "name": "Blue Line Tapes",
+       "type": "attraction",
+       "id": "FXE0066A1"
+      },
+      {
+       "name": "Broken Parade",
+       "type": "attraction",
+       "id": "FXE0066A2"
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

@@ -50,6 +50,16 @@ tasks:
     cmds:
       - docker compose exec ingestion /ingestion sync {{.CLI_ARGS}}
 
+  ingest:live:
+    desc: Run every live source once against the running stack (network; TICKETMASTER_API_KEY in .env)
+    cmds:
+      - |
+        rc=0
+        for s in neighborhoods ticketmaster osm overture; do
+          docker compose exec -T -e INGEST_MODE=live ingestion /ingestion sync "$s" || rc=1
+        done
+        exit $rc
+
   test:stack:
     desc: Smoke-test the running local stack (run after `task up`)
     cmds:

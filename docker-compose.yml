@@ -90,8 +90,12 @@ services:
       DB_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
       DB_SSLMODE: disable
       INGEST_HTTP_PORT: 8090
+      INGEST_MODE: ${INGEST_MODE:-fixtures}
       INGEST_SOURCES: ${INGEST_SOURCES:-}
-      INGEST_INTERVAL: ${INGEST_INTERVAL:-24h}
+      INGEST_INTERVAL_TICKETMASTER: ${INGEST_INTERVAL_TICKETMASTER:-6h}
+      INGEST_INTERVAL_OSM: ${INGEST_INTERVAL_OSM:-168h}
+      INGEST_INTERVAL_OVERTURE: ${INGEST_INTERVAL_OVERTURE:-168h}
+      INGEST_INTERVAL_NEIGHBORHOODS: ${INGEST_INTERVAL_NEIGHBORHOODS:-720h}
       INGEST_LOG_LEVEL: ${INGEST_LOG_LEVEL:-info}
       INGEST_METRO: ${INGEST_METRO:-chicago}
       TICKETMASTER_API_KEY: ${TICKETMASTER_API_KEY:-}
@@ -116,7 +120,9 @@ services:
       interval: 10s
       timeout: 5s
       retries: 6
-      start_period: 10s
+      # /healthz is 503 until the first-start seed finishes, so `task up` waits for it.
+      start_period: 15m
+      start_interval: 2s
 
 volumes:
   postgres-data:

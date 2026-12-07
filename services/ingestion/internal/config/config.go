@@ -14,11 +14,33 @@ type Config struct {
 	DatabaseURL string
 	// HTTPAddr is where `serve` listens for /healthz.
 	HTTPAddr string
+	// Mode is "fixtures" (read committed fixtures) or "live" (call real sources).
+	Mode string
 	// Sources are the sources `serve` schedules; empty means none.
 	Sources []string
-	// Interval between scheduled runs of each source in `serve`.
-	Interval time.Duration
-	LogLevel string
+	// Intervals between scheduled runs, by source name.
+	Intervals map[string]time.Duration
+	LogLevel  string
+}
+
+// LiveSources are the sources `serve` schedules in live mode, and the order the seed
+// runs them in.
+var LiveSources = []string{"neighborhoods", "ticketmaster", "osm", "overture"}
+
+// DefaultIntervals are the live schedules; INGEST_INTERVAL_<SOURCE> overrides them.
+var DefaultIntervals = map[string]time.Duration{
+	"neighborhoods": 30 * 24 * time.Hour,
+	"ticketmaster":  6 * time.Hour,
+	"osm":           7 * 24 * time.Hour,
+	"overture":      7 * 24 * time.Hour,
+}
+
+// Interval is the schedule for source name (24h for sources without a default).
+func (c Config) Interval(name string) time.Duration {
+	if d, ok := c.Intervals[name]; ok {
+		return d
+	}
+	return 24 * time.Hour
 }
 
 // FromEnv builds the config from DB_* and INGEST_* variables (see .env.example).
@@ -34,9 +56,9 @@ func parse(getenv func(string) string) (Config, error) {
 		return def
 	}
 
-	interval, err := time.ParseDuration(get("INGEST_INTERVAL", "24h"))
-	if err != nil || interval <= 0 {
-		return Config{}, fmt.Errorf("INGEST_INTERVAL: want a positive duration like 6h, got %q", getenv("INGEST_INTERVAL"))
+	mode := get("INGEST_MODE", "fixtures")
+	if mode != "fixtures" && mode != "live" {
+		return Config{}, fmt.Errorf("INGEST_MODE: want fixtures or live, got %q", mode)
 	}
 
 	port, err := strconv.Atoi(get("DB_PORT", "5432"))
@@ -53,18 +75,39 @@ func parse(getenv func(string) string) (Config, error) {
 		dsn.RawQuery = url.Values{"sslmode": {sslmode}}.Encode()
 	}
 
+	defSources := ""
+	if mode == "live" {
+		defSources = strings.Join(LiveSources, ",")
+	}
 	var sources []string
-	for s := range strings.SplitSeq(get("INGEST_SOURCES", ""), ",") {
+	intervals := map[string]time.Duration{}
+	for name, d := range DefaultIntervals {
+		intervals[name] = d
+	}
+	for s := range strings.SplitSeq(get("INGEST_SOURCES", defSources), ",") {
 		if s = strings.TrimSpace(s); s != "" {
 			sources = append(sources, s)
 		}
+	}
+	for _, name := range append(append([]string{}, LiveSources...), sources...) {
+		key := "INGEST_INTERVAL_" + strings.ToUpper(name)
+		v := getenv(key)
+		if strings.TrimSpace(v) == "" {
+			continue
+		}
+		d, err := time.ParseDuration(strings.TrimSpace(v))
+		if err != nil || d <= 0 {
+			return Config{}, fmt.Errorf("%s: want a positive duration like 6h, got %q", key, v)
+		}
+		intervals[name] = d
 	}
 
 	return Config{
 		DatabaseURL: dsn.String(),
 		HTTPAddr:    ":" + get("INGEST_HTTP_PORT", "8090"),
+		Mode:        mode,
 		Sources:     sources,
-		Interval:    interval,
+		Intervals:   intervals,
 		LogLevel:    get("INGEST_LOG_LEVEL", "info"),
 	}, nil
 }

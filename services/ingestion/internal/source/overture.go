@@ -95,8 +95,12 @@ func OvertureFromEnv() (*Overture, error) {
 			return nil, fmt.Errorf("INGEST_OVERTURE_MIN_CONFIDENCE: want a number in [0, 1], got %q", v)
 		}
 	}
+	path := base + "/" + release + "/theme=places/type=place/*.parquet"
+	if FixtureMode() {
+		path = filepath.Join(FixturesDir(), "overture", "places.parquet")
+	}
 	return &Overture{
-		Path:          base + "/" + release + "/theme=places/type=place/*.parquet",
+		Path:          path,
 		MinConfidence: minConf,
 		Match:         match,
 	}, nil

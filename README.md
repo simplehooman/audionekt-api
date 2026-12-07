@@ -40,13 +40,14 @@ task test                                  # core API + ingestion tests, prints 
 
 | Command | What it does |
 | --- | --- |
-| `task up` | Build images and start Postgres/PostGIS, RabbitMQ, Redis, the core API and ingestion; waits for healthchecks |
+| `task up` | Build images and start Postgres/PostGIS, RabbitMQ, Redis, the core API and ingestion. Waits for healthchecks, including ingestion's first-start seed from committed fixtures (`INGEST_MODE=fixtures`, no keys or network needed; see [services/ingestion/README.md](services/ingestion/README.md#fixtures-vs-live)) |
 | `task down` | Stop the stack, keeping data |
 | `task reset` | Stop the stack and delete its volumes (fresh database on the next `task up`) |
 | `task test` | `task test:core-api` then `task test:ingestion` (Testcontainers; need Docker running, not the stack) |
 | `task test:core-api` | Core API unit and integration tests plus a Kover coverage summary |
 | `task test:ingestion` | Ingestion `go test -race ./...`, migrating a Testcontainers Postgres with the core API's Flyway migrations |
 | `task ingest -- <source>` | Run one ingestion sync against the running stack (`noop` is a test source) |
+| `task ingest:live` | Run every live source once (Ticketmaster, OSM, Overture, Chicago community areas). Needs network; Ticketmaster needs `TICKETMASTER_API_KEY` in `.env` |
 | `task test:stack` | Smoke-test a running stack (health, arm64/amd64 images, PostGIS, Flyway V1) |
 | `task gen` | Generate code from contracts (stub until Phase 2) |
 

@@ -13,8 +13,11 @@ RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache
 
 FROM gcr.io/distroless/cc-debian13:nonroot
 COPY --from=build /out/ingestion /ingestion
+# Committed fixtures for INGEST_MODE=fixtures (the default).
+COPY fixtures /fixtures
 USER nonroot:nonroot
 EXPOSE 8090
-HEALTHCHECK --interval=10s --timeout=5s --start-period=10s --retries=6 CMD ["/ingestion", "healthcheck"]
+# /healthz is 503 while an empty database is seeded; live seeds can take minutes.
+HEALTHCHECK --interval=10s --timeout=5s --start-period=15m --start-interval=2s --retries=6 CMD ["/ingestion", "healthcheck"]
 ENTRYPOINT ["/ingestion"]
 CMD ["serve"]

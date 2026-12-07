@@ -74,6 +74,13 @@ func OSMFromEnv() (*OSM, error) {
 	if err != nil {
 		return nil, err
 	}
+	if FixtureMode() {
+		return &OSM{
+			Endpoint: fixturesURL + "/osm",
+			Client:   &HTTPClient{HTTP: fixtureClient(FixturesDir()), MaxAttempts: 1, UserAgent: UserAgent},
+			Match:    match,
+		}, nil
+	}
 	endpoint := strings.TrimSpace(os.Getenv("INGEST_OSM_OVERPASS_URL"))
 	if endpoint == "" {
 		endpoint = "https://overpass-api.de/api/interpreter"
