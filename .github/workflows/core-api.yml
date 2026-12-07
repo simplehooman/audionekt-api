@@ -80,7 +80,7 @@ jobs:
         working-directory: services/core-api
         run: ./gradlew assemble
       - name: Test (unit + integration) with coverage summary
-        run: task test
+        run: task test:core-api
       - name: Coverage gate
         working-directory: services/core-api
         run: ./gradlew koverVerify -Pcoverage.minLine=${CORE_API_MIN_LINE_COVERAGE}

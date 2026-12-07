@@ -13,7 +13,8 @@ Phase 0 (foundation) is in place: the local stack runs in Docker Compose, and th
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) or [OrbStack](https://orbstack.dev). Every image builds natively for arm64 (Apple Silicon) and amd64.
 - [Task](https://taskfile.dev) 3.x (`brew install go-task`)
 - JDK 25 (current LTS), e.g. `brew install --cask temurin@25`. Gradle downloads itself through the wrapper.
-- Go and Node with pnpm (only from Phases 1 and 2)
+- Go 1.27 (`brew install go`) for the ingestion service
+- Node with pnpm (only from Phase 2)
 
 ## Quick start
 
@@ -22,7 +23,7 @@ git clone https://github.com/simplehooman/audionekt-api.git
 cd audionekt-api
 task up                                    # build and start the stack; waits until everything is healthy
 curl -s localhost:8080/actuator/health     # {"status":"UP", ...}
-task test                                  # core API unit + integration tests, prints coverage
+task test                                  # core API + ingestion tests, prints core API coverage
 ```
 
 `task up` creates `.env` from [.env.example](.env.example) on first run. The defaults are for local development only; change ports there if they clash with something already running.
@@ -30,6 +31,7 @@ task test                                  # core API unit + integration tests, 
 | Service | Local address |
 | --- | --- |
 | Core API | http://localhost:8080 (`/actuator/health`) |
+| Ingestion | http://localhost:8090 (`/healthz`) |
 | Postgres + PostGIS | `localhost:5432`, database/user/password `audionekt` |
 | RabbitMQ | `localhost:5672`; management UI http://localhost:15672 |
 | Redis | `localhost:6379`, password `audionekt` |
@@ -38,10 +40,13 @@ task test                                  # core API unit + integration tests, 
 
 | Command | What it does |
 | --- | --- |
-| `task up` | Build images and start Postgres/PostGIS, RabbitMQ, Redis and the core API; waits for healthchecks |
+| `task up` | Build images and start Postgres/PostGIS, RabbitMQ, Redis, the core API and ingestion; waits for healthchecks |
 | `task down` | Stop the stack, keeping data |
 | `task reset` | Stop the stack and delete its volumes (fresh database on the next `task up`) |
-| `task test` | Core API unit and integration tests (Testcontainers; needs Docker running, not the stack) plus a Kover coverage summary |
+| `task test` | `task test:core-api` then `task test:ingestion` (Testcontainers; need Docker running, not the stack) |
+| `task test:core-api` | Core API unit and integration tests plus a Kover coverage summary |
+| `task test:ingestion` | Ingestion `go test -race ./...`, migrating a Testcontainers Postgres with the core API's Flyway migrations |
+| `task ingest -- <source>` | Run one ingestion sync against the running stack (`noop` is a test source) |
 | `task test:stack` | Smoke-test a running stack (health, arm64/amd64 images, PostGIS, Flyway V1) |
 | `task gen` | Generate code from contracts (stub until Phase 2) |
 

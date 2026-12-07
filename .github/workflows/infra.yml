@@ -38,6 +38,7 @@ jobs:
               - 'Taskfile.yml'
               - 'infra/**'
               - 'services/core-api/**'
+              - 'services/ingestion/**'
               - '.github/workflows/infra.yml'
             postgres:
               - 'infra/postgres/**'
