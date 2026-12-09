@@ -79,6 +79,28 @@ tasks:
     cmds:
       - ./infra/tests/stack-smoke.sh
 
+  basemap:
+    desc: Download the Chicago extract of the pinned Protomaps basemap for Martin (network, ~190 MB)
+    vars:
+      # Daily build from https://build-metadata.protomaps.dev/builds.json. Old builds are
+      # deleted after a while; bump this to a newer key when the download 404s.
+      PROTOMAPS_BUILD: "20261208"
+      # metros.bounds for chicago (min_lon,min_lat,max_lon,max_lat).
+      BBOX: "-88.71,41.19,-87.5,42.5"
+      MAXZOOM: 15
+    cmds:
+      - mkdir -p infra/martin/data
+      - >-
+        docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/infra/martin/data:/data"
+        protomaps/go-pmtiles:v1.31.2 extract
+        https://build.protomaps.com/{{.PROTOMAPS_BUILD}}.pmtiles /data/basemap.pmtiles.part
+        --bbox={{.BBOX}} --maxzoom={{.MAXZOOM}}
+      - mv infra/martin/data/basemap.pmtiles.part infra/martin/data/basemap.pmtiles
+      # Martin finds sources at startup; restart it if it is running.
+      - if [ -n "$(docker compose ps -q martin)" ]; then docker compose restart martin; fi
+    status:
+      - test -f infra/martin/data/basemap.pmtiles
+
   gen:
     desc: Generate code from contracts (BFF resolver types, core API client, schema module)
     deps: [pnpm:install]

@@ -1,0 +1,32 @@
+# Martin (ADR-0004): serves the tiles.* functions from PostGIS as vector tiles, plus a local
+# Protomaps basemap when `task basemap` has downloaded one. ${VAR}s come from Compose (.env).
+listen_addresses: 0.0.0.0:3000
+# Compose publishes Martin on 127.0.0.1 only, so the UI can answer every connection.
+web_ui: enable-for-all
+cors:
+  origin:
+    - ${MARTIN_CORS_ORIGIN}
+    - ${MARTIN_CORS_ORIGIN_TOOLS}
+
+postgres:
+  # tiles_reader can execute the tiles.* functions and read no table (V7 migration).
+  connection_string: postgresql://tiles_reader:${TILES_DB_PASSWORD}@postgres:5432/${POSTGRES_DB}?sslmode=disable
+  # Publish only what is listed here, never every table or function Martin can find.
+  auto_publish: false
+  # Zoom ranges, attribution and layer fields come from each function's JSON comment.
+  functions:
+    venues:
+      schema: tiles
+      function: venues
+    places:
+      schema: tiles
+      function: places
+    neighborhoods:
+      schema: tiles
+      function: neighborhoods
+
+pmtiles:
+  # basemap.pmtiles from `task basemap` becomes the `basemap` source. An empty directory
+  # is fine: Martin then serves the three data sources only.
+  paths:
+    - /data
