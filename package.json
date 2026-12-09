@@ -1,0 +1,8 @@
+{
+  "name": "audionekt-api",
+  "private": true,
+  "packageManager": "pnpm@12.28.0",
+  "engines": {
+    "node": ">=26"
+  }
+}

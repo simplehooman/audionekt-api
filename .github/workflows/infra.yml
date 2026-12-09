@@ -30,7 +30,7 @@ jobs:
       - uses: dorny/paths-filter@v4
         id: filter
         with:
-          # The stack runs the core API image too, so core API changes re-run the smoke test.
+          # The stack runs the core API, ingestion and BFF images too, so their changes re-run the smoke test.
           filters: |
             stack:
               - 'docker-compose.yml'
@@ -39,6 +39,11 @@ jobs:
               - 'infra/**'
               - 'services/core-api/**'
               - 'services/ingestion/**'
+              - 'apps/bff/**'
+              - 'packages/contracts/**'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
               - '.github/workflows/infra.yml'
             postgres:
               - 'infra/postgres/**'

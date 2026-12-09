@@ -10,7 +10,7 @@ The shared contracts between services:
 
 ## GraphQL
 
-Every type, field, argument, input field and enum value needs a description. From this directory:
+Every type, field, argument, input field and enum value needs a description. Dependencies come from the repo's pnpm workspace (one lockfile at the root). From this directory:
 
 ```sh
 pnpm install

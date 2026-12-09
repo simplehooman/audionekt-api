@@ -5,7 +5,7 @@ cd "$(dirname "$0")/../.."
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
-for svc in postgres rabbitmq redis core-api ingestion martin; do
+for svc in postgres rabbitmq redis core-api ingestion bff martin; do
   id=$(docker compose ps -q "$svc")
   [[ -n "$id" ]] || fail "$svc is not running"
   health=$(docker inspect -f '{{.State.Health.Status}}' "$id")
@@ -30,6 +30,13 @@ health=$(docker compose exec -T core-api curl -fsS http://127.0.0.1:8080/actuato
 grep -q '"db":{"status":"UP"}' <<<"$health" || fail "core-api db health: $health"
 grep -q '"status":"UP"}$' <<<"$health" || fail "core-api health: $health"
 echo "ok: core-api /actuator/health UP with db UP"
+
+bff() { docker compose exec -T bff node -e "$1"; }
+bff "fetch('http://127.0.0.1:4000/healthz').then(async (r) => { const b = await r.text(); if (!r.ok || JSON.parse(b).status !== 'ok') { console.error(b); process.exit(1); } })" \
+  || fail "bff /healthz"
+typename=$(bff "fetch('http://127.0.0.1:4000/graphql', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ query: '{ __typename }' }) }).then((r) => r.text()).then(console.log)")
+[[ "$typename" == '{"data":{"__typename":"Query"}}' ]] || fail "bff /graphql: $typename"
+echo "ok: bff /healthz ok and /graphql answers"
 
 sql() { docker compose exec -T postgres sh -c 'psql -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tA -v ON_ERROR_STOP=1' <<<"$1"; }
 

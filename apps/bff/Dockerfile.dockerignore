@@ -1,0 +1,10 @@
+# Build context is the repo root; send only what the BFF image needs.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!packages/contracts/package.json
+!apps/bff
+apps/bff/node_modules
+apps/bff/dist
+apps/bff/test

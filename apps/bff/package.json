@@ -1,0 +1,41 @@
+{
+  "name": "@audionekt/bff",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/main.js",
+    "dev": "tsx watch src/main.ts",
+    "gen": "graphql-codegen --config codegen.yml && openapi-typescript ../../packages/contracts/openapi/core-api.json -o src/generated/core-api.ts && node scripts/gen-schema.mjs",
+    "lint": "eslint . && tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@apollo/server": "5.5.4",
+    "@as-integrations/express5": "1.1.2",
+    "cors": "2.8.6",
+    "express": "5.3.0",
+    "graphql": "16.15.0",
+    "openapi-fetch": "0.17.0",
+    "pino": "10.4.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@graphql-codegen/add": "6.0.1",
+    "@graphql-codegen/cli": "8.0.0",
+    "@graphql-codegen/typescript": "7.0.1",
+    "@graphql-codegen/typescript-resolvers": "7.0.1",
+    "@types/cors": "2.8.19",
+    "@types/express": "5.0.6",
+    "@types/node": "26.6.11",
+    "eslint": "10.16.0",
+    "openapi-typescript": "7.13.0",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0",
+    "vitest": "5.1.2"
+  }
+}
