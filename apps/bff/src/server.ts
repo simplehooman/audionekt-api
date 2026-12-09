@@ -1,0 +1,131 @@
+import { randomUUID } from "node:crypto";
+import http from "node:http";
+import type { AddressInfo } from "node:net";
+import { ApolloServer } from "@apollo/server";
+import { ApolloServerPluginDrainHttpServer } from "@apollo/server/plugin/drainHttpServer";
+import { ApolloServerPluginLandingPageDisabled } from "@apollo/server/plugin/disabled";
+import { ApolloServerPluginLandingPageLocalDefault } from "@apollo/server/plugin/landingPage/default";
+import { unwrapResolverError } from "@apollo/server/errors";
+import { expressMiddleware } from "@as-integrations/express5";
+import cors from "cors";
+import express from "express";
+import type { Config } from "./config.js";
+import type { Context } from "./context.js";
+import { createCoreApi } from "./coreApi.js";
+import type { Resolvers } from "./generated/graphql.js";
+import { typeDefs } from "./generated/schema.js";
+import { depthLimit, firstLimit } from "./limits.js";
+import type { Logger } from "./logger.js";
+import { resolvers as defaultResolvers } from "./resolvers.js";
+
+/** Origins Apollo Sandbox runs from, allowed outside production so it can call /graphql. */
+const SANDBOX_ORIGINS = ["https://sandbox.embed.apollographql.com", "https://studio.apollographql.com"];
+const REQUEST_ID = /^[\w.:-]{1,128}$/;
+
+export interface Bff {
+  httpServer: http.Server;
+  /** Starts listening; returns the bound port (pass 0 for any free port). */
+  listen(port: number): Promise<number>;
+  /** Stops accepting requests, lets in-flight ones finish, then closes. */
+  stop(): Promise<void>;
+}
+
+export interface BffOptions {
+  config: Config;
+  log: Logger;
+  resolvers?: Resolvers;
+  fetch?: typeof globalThis.fetch;
+}
+
+export async function createBff({ config, log, resolvers = defaultResolvers, fetch = globalThis.fetch }: BffOptions): Promise<Bff> {
+  const app = express();
+  app.disable("x-powered-by");
+  const httpServer = http.createServer(app);
+
+  const apollo = new ApolloServer<Context>({
+    typeDefs,
+    resolvers,
+    introspection: !config.production,
+    includeStacktraceInErrorResponses: !config.production,
+    validationRules: [depthLimit()],
+    plugins: [
+      ApolloServerPluginDrainHttpServer({ httpServer }),
+      firstLimit<Context>(),
+      config.production ? ApolloServerPluginLandingPageDisabled() : ApolloServerPluginLandingPageLocalDefault(),
+    ],
+    formatError: (formatted, error) => {
+      if (formatted.extensions?.code !== "INTERNAL_SERVER_ERROR") return formatted;
+      const cause = unwrapResolverError(error);
+      if (!(cause instanceof Error && cause.message === "Internal server error")) {
+        log.error({ err: cause, path: formatted.path }, "unexpected resolver error");
+      }
+      return {
+        message: "Internal server error",
+        ...(formatted.locations ? { locations: formatted.locations } : {}),
+        ...(formatted.path ? { path: formatted.path } : {}),
+        extensions: { code: "INTERNAL_SERVER_ERROR" },
+      };
+    },
+  });
+  await apollo.start();
+
+  app.use((req, res, next) => {
+    const header = req.get("x-request-id");
+    const requestId = header !== undefined && REQUEST_ID.test(header) ? header : randomUUID();
+    res.setHeader("x-request-id", requestId);
+    res.locals.requestId = requestId;
+    res.locals.log = log.child({ requestId });
+    const started = performance.now();
+    res.on("finish", () => {
+      (res.locals.log as Logger).info(
+        { method: req.method, path: req.originalUrl.split("?")[0], status: res.statusCode, ms: Math.round(performance.now() - started) },
+        "request",
+      );
+    });
+    next();
+  });
+
+  app.get("/healthz", async (_req, res) => {
+    try {
+      const response = await fetch(`${config.coreApiUrl}/actuator/health`, {
+        headers: { "x-request-id": res.locals.requestId as string },
+        signal: AbortSignal.timeout(Math.min(config.coreApiTimeoutMs, 2000)),
+      });
+      if (response.ok) {
+        res.json({ status: "ok" });
+      } else {
+        res.status(503).json({ status: "unavailable", coreApi: response.status });
+      }
+    } catch (error) {
+      (res.locals.log as Logger).warn({ err: error }, "core API health check failed");
+      res.status(503).json({ status: "unavailable" });
+    }
+  });
+
+  app.use(
+    "/graphql",
+    cors({ origin: config.production ? config.corsOrigins : [...config.corsOrigins, ...SANDBOX_ORIGINS] }),
+    express.json({ limit: "100kb" }),
+    expressMiddleware(apollo, {
+      context: async ({ res }) => {
+        const requestId = res.locals.requestId as string;
+        return {
+          requestId,
+          log: res.locals.log as Logger,
+          config,
+          coreApi: createCoreApi({ baseUrl: config.coreApiUrl, requestId, timeoutMs: config.coreApiTimeoutMs, fetch }),
+        };
+      },
+    }),
+  );
+
+  return {
+    httpServer,
+    listen: (port) =>
+      new Promise((resolve, reject) => {
+        httpServer.once("error", reject);
+        httpServer.listen(port, () => resolve((httpServer.address() as AddressInfo).port));
+      }),
+    stop: () => apollo.stop(),
+  };
+}

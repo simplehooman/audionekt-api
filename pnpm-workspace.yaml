@@ -1,0 +1,10 @@
+# pnpm workspace for the TypeScript packages (ADR-0009). One lockfile at the root.
+packages:
+  - apps/*
+  - packages/*
+
+# Dependency install scripts: esbuild (used by Vitest and tsx) checks its native binary;
+# protobufjs's postinstall only prints a notice.
+allowBuilds:
+  esbuild: true
+  "@apollo/protobufjs": false

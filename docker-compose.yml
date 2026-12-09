@@ -125,6 +125,25 @@ services:
       start_period: 15m
       start_interval: 2s
 
+  bff:
+    build:
+      context: .
+      dockerfile: apps/bff/Dockerfile
+    image: audionekt/bff:dev
+    environment:
+      PORT: 4000
+      CORE_API_URL: http://core-api:8080
+      CORS_ORIGINS: ${BFF_CORS_ORIGINS:-}
+      MARTIN_PUBLIC_URL: ${MARTIN_PUBLIC_URL:?set in .env}
+      # Anything but production keeps introspection and Apollo Sandbox on.
+      NODE_ENV: ${BFF_NODE_ENV:-development}
+      LOG_LEVEL: ${BFF_LOG_LEVEL:-info}
+    ports:
+      - "127.0.0.1:${BFF_PORT:-4000}:4000"
+    depends_on:
+      core-api:
+        condition: service_healthy
+
 volumes:
   postgres-data:
   rabbitmq-data:

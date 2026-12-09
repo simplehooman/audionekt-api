@@ -21,17 +21,17 @@ Inside the core API (`com.audionekt.core`), the top-level modules are `users`, `
 
 ## Running and testing
 
-Prerequisites: Docker (or OrbStack), Task, JDK 25, Go 1.27.
+Prerequisites: Docker (or OrbStack), Task, JDK 25, Go 1.27, Node 26 with pnpm 12.
 
 ```sh
 task up          # build and start the local stack, wait until healthy
-task test        # core API and ingestion tests (Testcontainers); core API coverage summary
+task test        # core API, ingestion and BFF tests (Testcontainers); core API coverage summary
 task ingest -- <source>  # run one ingestion sync against the running stack (fixtures by default)
 task ingest:live         # run every live source once (network; TICKETMASTER_API_KEY in .env)
 task test:stack  # smoke-test the running stack
 task down        # stop the stack
 task reset       # stop and wipe local data
-task gen         # generate code from contracts (Phase 2+)
+task gen         # regenerate the BFF's code from packages/contracts (commit the result)
 ```
 
 Core API only, from `services/core-api`: `./gradlew ktlintCheck` (lint), `./gradlew ktlintFormat` (fix formatting), `./gradlew test`.
@@ -41,6 +41,8 @@ The core API's OpenAPI spec is committed as `packages/contracts/openapi/core-api
 Ingestion runs in `INGEST_MODE=fixtures` by default: every source reads `services/ingestion/fixtures`, and a fresh `task up` seeds the database from them with no keys or network. `INGEST_MODE=live` uses the real sources on a schedule; the Ticketmaster key goes in `.env` as `TICKETMASTER_API_KEY`. Tests and CI never call live sources. See `services/ingestion/README.md`.
 
 Ingestion only, from `services/ingestion`: `go vet ./...`, `golangci-lint run`, `go test -race ./...`. Ingestion tests that need Postgres use `internal/testdb`, which builds `infra/postgres` and applies the core API's migrations with the `flyway/flyway` image at core-api's pinned version; never copy the schema into Go.
+
+BFF only, from `apps/bff`: `pnpm lint` (ESLint and `tsc --noEmit`), `pnpm test` (Vitest), `pnpm gen` (same as `task gen`). TypeScript packages share one pnpm workspace and lockfile at the repo root (`pnpm-workspace.yaml`); run `pnpm install` there. The BFF implements `packages/contracts/graphql/schema.graphql` and calls the core API through a client typed from `packages/contracts/openapi/core-api.json`; everything under `apps/bff/src/generated` comes from `task gen` and is committed, so rerun it after either contract changes. Its tests run against a fake core API on a local port, never the real stack. See `apps/bff/README.md`.
 
 Tests are required for every change:
 - Unit tests sit next to the code under `src/test`.

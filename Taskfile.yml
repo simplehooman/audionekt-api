@@ -27,11 +27,17 @@ tasks:
     cmds:
       - docker compose down --volumes --remove-orphans
 
+  pnpm:install:
+    internal: true
+    cmds:
+      - pnpm install --frozen-lockfile
+
   test:
-    desc: Run core API and ingestion tests (needs Docker)
+    desc: Run core API, ingestion and BFF tests (needs Docker)
     cmds:
       - task: test:core-api
       - task: test:ingestion
+      - task: test:bff
 
   test:core-api:
     desc: Run core API unit and integration tests (needs Docker) and print coverage
@@ -44,6 +50,14 @@ tasks:
     dir: services/ingestion
     cmds:
       - go test -race ./...
+
+  test:bff:
+    desc: Run BFF lint, type check and Vitest tests (no Docker needed)
+    deps: [pnpm:install]
+    dir: apps/bff
+    cmds:
+      - pnpm lint
+      - pnpm test
 
   ingest:
     desc: "Run one ingestion sync against the running stack, e.g. `task ingest -- noop`"
@@ -66,6 +80,8 @@ tasks:
       - ./infra/tests/stack-smoke.sh
 
   gen:
-    desc: Generate code from contracts
+    desc: Generate code from contracts (BFF resolver types, core API client, schema module)
+    deps: [pnpm:install]
+    dir: apps/bff
     cmds:
-      - echo "not implemented yet (see Phase 2)"
+      - pnpm gen
