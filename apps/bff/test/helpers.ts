@@ -45,6 +45,7 @@ export function testConfig(overrides: Partial<Config> = {}): Config {
     coreApiTimeoutMs: 2000,
     corsOrigins: ["http://localhost:3000"],
     martinPublicUrl: "http://localhost:3001",
+    martinBasemap: false,
     production: false,
     logLevel: "silent",
     ...overrides,

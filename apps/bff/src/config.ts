@@ -9,6 +9,8 @@ export interface Config {
   corsOrigins: string[];
   /** Martin as the browser reaches it; TileJSON URLs in mapConfig are built from it. */
   martinPublicUrl: string;
+  /** MARTIN_BASEMAP=true: Martin serves `basemap` (after `task basemap`), so mapConfig lists it. */
+  martinBasemap: boolean;
   /** NODE_ENV=production: no introspection, no Sandbox, no stack traces. */
   production: boolean;
   logLevel: string;
@@ -26,6 +28,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       .map((origin) => origin.trim())
       .filter((origin) => origin !== ""),
     martinPublicUrl: url(env, "MARTIN_PUBLIC_URL"),
+    martinBasemap: oneOf(env, "MARTIN_BASEMAP", "false", ["true", "false"]) === "true",
     production: env.NODE_ENV === "production",
     logLevel: oneOf(env, "LOG_LEVEL", "info", LOG_LEVELS),
   };
