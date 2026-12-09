@@ -12,6 +12,10 @@ spring:
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:audionekt}
     username: ${DB_USER}
     password: ${DB_PASSWORD}
+  flyway:
+    placeholders:
+      # Password of the tiles_reader role Martin logs in as (V7). Brackets keep the underscores.
+      "[tiles_db_password]": ${TILES_DB_PASSWORD}
 
 server:
   port: ${PORT:8080}

@@ -69,3 +69,16 @@ location_public geography(Point, 4326) NOT NULL, -- jittered point, safe to expo
 ```
 
 Both get a GiST index. Only `location_public` may appear in API responses, tiles, events or views read by other services, except to the owner or an approved counterparty. That rule is enforced in the core API, never only in a client.
+
+## Map tiles
+
+Martin serves vector tiles straight from Postgres ([ADR-0004](../adr/0004-frontend.md)). Tiles are public and cacheable, so the database limits what Martin can read:
+
+- Anything Martin serves lives in the `tiles` schema, as functions of the form `tiles.<layer>(z integer, x integer, y integer, query_params json) RETURNS bytea`, built with `ST_TileEnvelope`, `ST_AsMVTGeom` and `ST_AsMVT`.
+- The functions are `SECURITY DEFINER` with a pinned `search_path`. Martin logs in as `tiles_reader`, which has `USAGE` on `tiles` and `EXECUTE` on those functions only. It gets no `SELECT` on any table (PostGIS still grants everyone `spatial_ref_sys`, `geometry_columns` and `geography_columns`). Its password comes from `TILES_DB_PASSWORD` through the `tiles_db_password` Flyway placeholder.
+- A tile function exposes only public columns, as listed in its comment, and never reads a `location_exact` column. Point layers use `location_public` where a table has one.
+- Filter with the geometry indexes (`location::geometry && <tile bounds>`, `boundary && <tile bounds>`), so a tile is an index scan.
+- Read `query_params` leniently: ignore a missing, non-string or malformed value, never raise an error.
+- Each function documents its zoom range in a JSON comment, which Martin merges into its TileJSON. Below the minimum zoom it returns an empty tile.
+- Reviewing any change to `tiles` is part of the location-privacy review lane (`human-review`).
+

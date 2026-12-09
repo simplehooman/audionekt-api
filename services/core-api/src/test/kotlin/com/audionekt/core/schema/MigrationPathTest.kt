@@ -26,6 +26,7 @@ class MigrationPathTest : IntegrationTest() {
             Flyway
                 .configure()
                 .dataSource(url, postgres.username, postgres.password)
+                .placeholders(mapOf("tiles_db_password" to TILES_DB_PASSWORD))
                 .target(target)
                 .load()
 
