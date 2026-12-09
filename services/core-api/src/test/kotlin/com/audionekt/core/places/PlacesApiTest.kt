@@ -245,6 +245,26 @@ class PlacesApiTest : IntegrationTest() {
 
         problem("/places/${UUID.randomUUID()}", 404)
         problem("/places/not-a-uuid", 400)
+
+        val other = placeAt("Other", 50.0)
+        for (url in listOf("/places", "/places?ids=$other,$id", "/places?near=$lat,$lng&radius_m=1000")) {
+            val items = getJson(url)["items"].list().associateBy { it["name"].asString() }
+            val sources = items.getValue("Reckless Records")["sources"].list()
+            assertEquals(listOf("osm", "overture"), sources.map { it["source"].asString() }, url)
+            assertEquals("CDLA-Permissive-2.0", sources[1]["license"].asString(), url)
+            assertEquals(0, items.getValue("Other")["sources"].size(), url)
+        }
+    }
+
+    @Test
+    fun `metro by slug has its name, time zone and center, and 404s when unknown`() {
+        val chicago = getJson("/metros/chicago")
+        assertEquals("Chicago", chicago["name"].asString())
+        assertEquals("America/Chicago", chicago["timezone"].asString())
+        assertEquals(41.8781, chicago["center"]["lat"].asDouble(), 1e-6)
+        assertEquals(-87.6298, chicago["center"]["lng"].asDouble(), 1e-6)
+        assertTrue(!chicago.has("distance_m"))
+        problem("/metros/atlantis", 404)
     }
 
     @Test
@@ -298,7 +318,7 @@ class PlacesApiTest : IntegrationTest() {
         val spec = getJson("/v3/api-docs")
         assertEquals("audionekt core API", spec["info"]["title"].asString())
         val paths = spec["paths"]
-        for (path in listOf("/places", "/places/{id}", "/metros/nearest", "/metros/{slug}/neighborhoods")) {
+        for (path in listOf("/places", "/places/{id}", "/metros/nearest", "/metros/{slug}", "/metros/{slug}/neighborhoods")) {
             assertTrue(paths.has(path), "missing $path")
         }
         val params = paths["/places"]["get"]["parameters"].list().map { it["name"].asString() }.toSet()
