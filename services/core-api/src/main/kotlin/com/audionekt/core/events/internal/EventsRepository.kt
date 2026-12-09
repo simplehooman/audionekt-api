@@ -2,6 +2,7 @@ package com.audionekt.core.events.internal
 
 import com.audionekt.core.places.api.Area
 import com.audionekt.core.places.api.Cursor
+import com.audionekt.core.places.api.Ids
 import com.audionekt.core.places.api.InvalidParameterException
 import com.audionekt.core.places.api.LatLng
 import com.audionekt.core.places.api.Page
@@ -66,7 +67,7 @@ data class ShowFilter(
     val window: TimeWindow,
     val statuses: Set<String>,
     val genres: Set<String>,
-    val venueId: UUID? = null,
+    val venueIds: Set<UUID>? = null,
 )
 
 @Repository
@@ -134,6 +135,16 @@ class EventsRepository(
         return Cursor.page(rows, limit) { Cursor("name", it.name, it.id) }
     }
 
+    fun venuesByIds(ids: List<UUID>): List<Venue> =
+        Ids.ordered(
+            ids,
+            jdbc
+                .sql("SELECT $venueColumns FROM venues v WHERE v.id IN (:ids)")
+                .param("ids", ids)
+                .query { rs, _ -> venue(rs, null) }
+                .list(),
+        ) { it.id }
+
     fun venue(id: UUID): Venue? =
         jdbc
             .sql("SELECT $venueColumns FROM venues v WHERE v.id = :id")
@@ -155,9 +166,9 @@ class EventsRepository(
             where += "lower(s.genre) IN (:genres)"
             params["genres"] = filter.genres.map { it.lowercase() }
         }
-        filter.venueId?.let {
-            where += "s.venue_id = :venue_id"
-            params["venue_id"] = it
+        filter.venueIds?.let {
+            where += "s.venue_id IN (:venue_ids)"
+            params["venue_ids"] = it
         }
         area?.let { where += it.condition("v.location", params) }
         val from = "FROM shows s JOIN venues v ON v.id = s.venue_id"
@@ -197,6 +208,16 @@ class EventsRepository(
                 .list()
         return Cursor.page(rows, limit) { Cursor("starts_at", it.startsAt.toString(), it.id) }
     }
+
+    fun showsByIds(ids: List<UUID>): List<Show> =
+        Ids.ordered(
+            ids,
+            jdbc
+                .sql("SELECT $showColumns FROM shows s JOIN venues v ON v.id = s.venue_id WHERE s.id IN (:ids)")
+                .param("ids", ids)
+                .query { rs, _ -> show(rs, null) }
+                .list(),
+        ) { it.id }
 
     fun show(id: UUID): Show? =
         jdbc

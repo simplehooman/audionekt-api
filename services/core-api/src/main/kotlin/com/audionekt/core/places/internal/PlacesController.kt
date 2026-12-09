@@ -1,6 +1,7 @@
 package com.audionekt.core.places.internal
 
 import com.audionekt.core.places.api.AreaParams
+import com.audionekt.core.places.api.Ids
 import com.audionekt.core.places.api.InvalidParameterException
 import com.audionekt.core.places.api.LatLng
 import com.audionekt.core.places.api.Limit
@@ -14,6 +15,10 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import java.util.UUID
+
+private const val PLACE_IDS =
+    "Comma-separated place ids, at most 200: returns those places in this order, skipping unknown ids, on one page. " +
+        "Can't be combined with other parameters"
 
 @RestController
 @Tag(name = "places")
@@ -33,7 +38,27 @@ class PlacesController(
         @Parameter(description = "Metro slug, when a neighborhood slug is ambiguous") @RequestParam(required = false) metro: String?,
         @Parameter(description = "1 to 200, default 50") @RequestParam(required = false) limit: Int?,
         @Parameter(description = "next_cursor of the previous page") @RequestParam(required = false) cursor: String?,
+        @Parameter(
+            description = PLACE_IDS,
+        )
+        @RequestParam(required = false) ids: List<String>?,
     ): Page<PlaceSummary> {
+        Ids.parse(ids, "ids")?.let {
+            Ids.alone(
+                "ids",
+                mapOf(
+                    "category" to category,
+                    "near" to near,
+                    "radius_m" to radiusM,
+                    "bbox" to bbox,
+                    "neighborhood" to neighborhood,
+                    "metro" to metro,
+                    "limit" to limit,
+                    "cursor" to cursor,
+                ),
+            )
+            return Page(repository.byIds(it), null)
+        }
         val categories = category.orEmpty().toSet()
         categories.firstOrNull { it !in CATEGORIES }?.let {
             throw InvalidParameterException("category", "unknown category '$it'; use one of ${CATEGORIES.sorted().joinToString()}")

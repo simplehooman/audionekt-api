@@ -22,6 +22,10 @@ Read-only, JSON with snake_case fields. Errors are `application/problem+json`; a
 | `GET /shows` | Area filters (on the venue's location), `from`/`to`, `genre` (repeatable, case-insensitive), `status` (repeatable). Sorted by `starts_at`, or by venue distance with `near`. Each show embeds `venue {id, name, location}`. |
 | `GET /shows/{id}` | A show, whatever its status |
 
+Batch lookups, for the BFF's DataLoaders:
+- `GET /places?ids=`, `GET /venues?ids=` and `GET /shows?ids=` take up to 200 comma-separated (or repeated) UUIDs. They return those rows in the order asked for, on one page, skipping unknown ids; shows come back whatever their date or status. `ids` can't be combined with any other parameter (400 naming `ids`).
+- `GET /shows?venue_ids=` (up to 200) limits a normal show list to those venues, with the usual window, status, genre, area and paging parameters. Each show's `venue.id` says which venue it belongs to.
+
 Show windows:
 - `from` and `to` are inclusive. Each is an ISO-8601 date-time with offset (`2027-01-15T02:00:00Z`) or a date (`2027-01-15`).
 - A date matches the show's local date, so `to=2027-01-14` includes a 23:30 show in Chicago that starts on the 15th in UTC.
