@@ -1,0 +1,148 @@
+# BFF CI. Runs on every PR; jobs only do work when the BFF, the contracts it is generated
+# from, or the pnpm workspace changed. Skipped jobs report success, so these job names are
+# safe to mark as required checks:
+#   bff / lint
+#   bff / codegen up to date
+#   bff / test
+#   bff / image build (amd64, arm64)
+name: bff
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: bff-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: bff / changes
+    runs-on: ubuntu-latest
+    outputs:
+      bff: ${{ steps.filter.outputs.bff }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          # The BFF's generated code comes from packages/contracts (SDL and OpenAPI spec).
+          filters: |
+            bff:
+              - 'apps/bff/**'
+              - 'packages/contracts/**'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'Taskfile.yml'
+              - '.github/workflows/bff.yml'
+
+  lint:
+    name: bff / lint
+    needs: changes
+    if: needs.changes.outputs.bff == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/bff
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile --filter @audionekt/bff
+      - run: pnpm lint
+
+  codegen:
+    name: bff / codegen up to date
+    needs: changes
+    if: needs.changes.outputs.bff == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - uses: go-task/setup-task@v2
+        with:
+          version: 3.55.0
+      - run: task gen
+      - name: Fail if generated code changed
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git status --short
+            git diff
+            echo "::error::Generated code is out of date. Run \`task gen\` and commit the result."
+            exit 1
+          fi
+
+  test:
+    name: bff / test
+    needs: changes
+    if: needs.changes.outputs.bff == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/bff
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile --filter @audionekt/bff
+      - run: pnpm test
+
+  # One job per architecture rather than a matrix: a skipped matrix job reports an
+  # unexpanded name, which would never satisfy a required check.
+  image-amd64:
+    name: bff / image build (amd64)
+    needs: changes
+    if: needs.changes.outputs.bff == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: apps/bff/Dockerfile
+          platforms: linux/amd64
+          push: false
+          cache-from: type=gha,scope=bff-amd64
+          cache-to: type=gha,mode=max,scope=bff-amd64
+
+  image-arm64:
+    name: bff / image build (arm64)
+    needs: changes
+    if: needs.changes.outputs.bff == 'true'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: apps/bff/Dockerfile
+          platforms: linux/arm64
+          push: false
+          cache-from: type=gha,scope=bff-arm64
+          cache-to: type=gha,mode=max,scope=bff-arm64
