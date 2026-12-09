@@ -60,6 +60,24 @@
         "required" : [ "center", "distance_m", "name", "slug", "timezone" ],
         "type" : "object"
       },
+      "MetroDetail" : {
+        "properties" : {
+          "center" : {
+            "$ref" : "#/components/schemas/LatLng"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "timezone" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "center", "name", "slug", "timezone" ],
+        "type" : "object"
+      },
       "NeighborhoodSummary" : {
         "properties" : {
           "geometry" : {
@@ -219,11 +237,17 @@
           "phone" : {
             "type" : [ "string", "null" ]
           },
+          "sources" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PlaceSource"
+            },
+            "type" : "array"
+          },
           "website" : {
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "address", "category", "id", "location", "name" ],
+        "required" : [ "address", "category", "id", "location", "name", "sources" ],
         "type" : "object"
       },
       "Show" : {
@@ -393,6 +417,33 @@
         "tags" : [ "places" ]
       }
     },
+    "/metros/{slug}" : {
+      "get" : {
+        "operationId" : "metro",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MetroDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A metro by slug",
+        "tags" : [ "places" ]
+      }
+    },
     "/metros/{slug}/neighborhoods" : {
       "get" : {
         "operationId" : "neighborhoods",
@@ -524,7 +575,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Places, filtered by category and one area; sorted by distance with near, else by name",
+        "summary" : "Places with their sources, filtered by category and one area; sorted by distance with near, else by name",
         "tags" : [ "places" ]
       }
     },
