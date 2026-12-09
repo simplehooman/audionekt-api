@@ -34,6 +34,7 @@ Environment only; Compose fills these from `.env` (see `.env.example`).
 | --- | --- | --- |
 | `CORE_API_URL` | required | Core API base URL, e.g. `http://core-api:8080` |
 | `MARTIN_PUBLIC_URL` | required | Martin as the browser reaches it; `mapConfig` builds TileJSON URLs from it |
+| `MARTIN_BASEMAP` | `false` | `true` once `task basemap` has run: `mapConfig` then lists Martin's `basemap` source |
 | `CORS_ORIGINS` | none | Comma-separated browser origins allowed to call `/graphql` |
 | `PORT` | `4000` | |
 | `CORE_API_TIMEOUT_MS` | `5000` | Per core API request |
@@ -59,8 +60,27 @@ Logs are JSON lines on stdout (pino). Every request gets an `x-request-id` (the 
   - A `400` problem+json becomes `BAD_USER_INPUT`, carrying the core API's `detail` (and `parameter` when it names one).
   - A `404` on a single lookup (`place`, `venue`, `show`, …) becomes `null`.
   - Anything else becomes `INTERNAL_SERVER_ERROR` with the message `Internal server error`. The cause is logged, never returned.
-- **Not yet built:** query fields without a resolver answer `NOT_IMPLEMENTED` until P2-8/P2-9.
+- **Not yet built:** venue and show fields answer `NOT_IMPLEMENTED` until P2-9.
+
+## Resolvers
+
+Resolvers return core API objects (`src/models.ts`, wired up as codegen `mappers`); field resolvers rename the few fields that differ (`postal_code`, `distance_m`, lower-case categories).
+
+| Field | Core API |
+| --- | --- |
+| `nearestMetro(point)` | `GET /metros/nearest?lat&lng`; null beyond 150 km |
+| `metro(slug)` | `GET /metros/{slug}` |
+| `Metro.neighborhoods` | `GET /metros/{slug}/neighborhoods`, with `geometry=true` only when the query selects `boundary` |
+| `places(area, categories, first, after)` | `GET /places` |
+| `place(id)` | `GET /places/{id}` |
+| `mapConfig` | none: built from `MARTIN_PUBLIC_URL` and `MARTIN_BASEMAP` |
+
+- **Areas:** `AreaInput` is `@oneOf`, so GraphQL rejects more than one kind. `near` becomes `near=lat,lng&radius_m`, `bbox` becomes `bbox=minLng,minLat,maxLng,maxLat`, and `neighborhood` becomes `neighborhood` (plus `metro`).
+- **Paging:** `first` becomes `limit` and `after` becomes `cursor`. The core API's `next_cursor` becomes `pageInfo.endCursor`, and `hasNextPage` is whether it is set. `first: 0` returns an empty page without calling the core API.
+- **Map config:** TileJSON URLs are `MARTIN_PUBLIC_URL/<source>`. Zoom ranges and attribution match the `tiles.*` functions: `venues` and `places` are zoom 10–16, `© OpenStreetMap contributors, Overture Maps Foundation`. `neighborhoods` is zoom 8–16, `City of Chicago`. `basemap` is zoom 0–15, `Protomaps, © OpenStreetMap contributors`.
 
 ## Tests
 
-Vitest, in `test/`. The tests start the BFF on a free port against `FakeCoreApi`, a local HTTP server that records requests. They never call the real stack or anything off the machine.
+Vitest, in `test/`. The tests start the BFF on a free port against `FakeCoreApi`, a local HTTP server that records requests. They never call the real stack or anything off the machine. Fixtures are typed with the generated core API schemas, so a contract change breaks them at compile time.
+
+Against the real stack, `task test:stack` asks the running BFF for Logan Square record stores (seeded by ingestion's fixtures) and checks that they come back with their sources. It runs in CI's `infra / stack smoke test`; Vitest stays offline.
