@@ -1,0 +1,99 @@
+# Contracts CI. Runs on every PR; jobs only do work when packages/contracts changed.
+# Skipped jobs report success, so these job names are safe to mark as required checks:
+#   contracts / graphql schema
+#   contracts / graphql breaking changes
+name: contracts
+
+on:
+  pull_request:
+    # labeled/unlabeled re-run the breaking-change check when the label changes.
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: contracts-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: packages/contracts
+
+jobs:
+  changes:
+    name: contracts / changes
+    runs-on: ubuntu-latest
+    outputs:
+      contracts: ${{ steps.filter.outputs.contracts }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          filters: |
+            contracts:
+              - 'packages/contracts/**'
+              - '.github/workflows/contracts.yml'
+
+  graphql:
+    name: contracts / graphql schema
+    needs: changes
+    if: needs.changes.outputs.contracts == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: packages/contracts/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+          cache-dependency-path: packages/contracts/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+
+  breaking:
+    name: contracts / graphql breaking changes
+    needs: changes
+    if: github.event_name == 'pull_request' && needs.changes.outputs.contracts == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: packages/contracts/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+          cache-dependency-path: packages/contracts/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Compare with the base branch
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+          ALLOWED: ${{ contains(github.event.pull_request.labels.*.name, 'breaking-change') }}
+        run: |
+          schema=graphql/schema.graphql
+          if ! git cat-file -e "$BASE_REF:packages/contracts/$schema" 2>/dev/null; then
+            echo "No GraphQL schema on $BASE_REF yet; nothing to compare."
+            exit 0
+          fi
+          git show "$BASE_REF:packages/contracts/$schema" > "$RUNNER_TEMP/base.graphql"
+          if pnpm exec graphql-inspector diff "$RUNNER_TEMP/base.graphql" "$schema"; then
+            exit 0
+          fi
+          if [ "$ALLOWED" = true ]; then
+            echo "::warning::Breaking GraphQL changes allowed by the breaking-change label."
+            exit 0
+          fi
+          echo "::error::Breaking GraphQL changes. Make the change additive, or add the breaking-change label and say in the PR who is affected."
+          exit 1

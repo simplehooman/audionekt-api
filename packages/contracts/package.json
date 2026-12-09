@@ -1,0 +1,18 @@
+{
+  "name": "@audionekt/contracts",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.28.0",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "check:graphql": "node scripts/check-graphql.mjs graphql/schema.graphql",
+    "test": "node --test && pnpm check:graphql",
+    "diff:graphql": "graphql-inspector diff"
+  },
+  "devDependencies": {
+    "@graphql-inspector/cli": "7.0.11",
+    "graphql": "16.15.0"
+  }
+}

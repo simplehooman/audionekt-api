@@ -45,7 +45,7 @@ Tests are required for every change:
 - Any test that boots the Spring context extends `IntegrationTest`, which runs the app against a Testcontainers Postgres built from `infra/postgres`. There is no in-memory database; don't add one.
 - New modules must keep `ModularityTest` green.
 
-CI (`.github/workflows/core-api.yml`) runs `core-api / lint`, `core-api / build and test` (including the coverage gate) and `core-api / image build (amd64|arm64)` whenever a PR touches the core API. `.github/workflows/ingestion.yml` does the same for ingestion: `ingestion / lint` (`go vet`, `golangci-lint`), `ingestion / test` (`go test -race`) and `ingestion / image build (amd64|arm64)` on native runners. Otherwise those jobs are skipped.
+CI (`.github/workflows/core-api.yml`) runs `core-api / lint`, `core-api / build and test` (including the coverage gate) and `core-api / image build (amd64|arm64)` whenever a PR touches the core API. `.github/workflows/ingestion.yml` does the same for ingestion: `ingestion / lint` (`go vet`, `golangci-lint`), `ingestion / test` (`go test -race`) and `ingestion / image build (amd64|arm64)` on native runners. Otherwise those jobs are skipped `.github/workflows/contracts.yml` runs `contracts / graphql schema` (SDL validates, everything described) and `contracts / graphql breaking changes` (GraphQL Inspector against the base branch; breaking changes need the `breaking-change` label) when a PR touches `packages/contracts`; see `packages/contracts/README.md`.
 
 ## Ticket rules
 
