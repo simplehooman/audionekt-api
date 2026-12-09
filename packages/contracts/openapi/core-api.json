@@ -1,0 +1,927 @@
+{
+  "components" : {
+    "schemas" : {
+      "Address" : {
+        "properties" : {
+          "city" : {
+            "type" : [ "string", "null" ]
+          },
+          "country" : {
+            "type" : [ "string", "null" ]
+          },
+          "line1" : {
+            "type" : [ "string", "null" ]
+          },
+          "line2" : {
+            "type" : [ "string", "null" ]
+          },
+          "postal_code" : {
+            "type" : [ "string", "null" ]
+          },
+          "state" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
+      "LatLng" : {
+        "properties" : {
+          "lat" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "lng" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        },
+        "required" : [ "lat", "lng" ],
+        "type" : "object"
+      },
+      "Metro" : {
+        "properties" : {
+          "center" : {
+            "$ref" : "#/components/schemas/LatLng"
+          },
+          "distance_m" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "timezone" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "center", "distance_m", "name", "slug", "timezone" ],
+        "type" : "object"
+      },
+      "NeighborhoodSummary" : {
+        "properties" : {
+          "geometry" : {
+            "type" : [ "string", "null" ]
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "slug" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "name", "slug" ],
+        "type" : "object"
+      },
+      "PageNeighborhoodSummary" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/NeighborhoodSummary"
+            },
+            "type" : "array"
+          },
+          "next_cursor" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "items" ],
+        "type" : "object"
+      },
+      "PagePlaceSummary" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PlaceSummary"
+            },
+            "type" : "array"
+          },
+          "next_cursor" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "items" ],
+        "type" : "object"
+      },
+      "PageShow" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Show"
+            },
+            "type" : "array"
+          },
+          "next_cursor" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "items" ],
+        "type" : "object"
+      },
+      "PageVenue" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Venue"
+            },
+            "type" : "array"
+          },
+          "next_cursor" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "items" ],
+        "type" : "object"
+      },
+      "PlaceDetail" : {
+        "properties" : {
+          "address" : {
+            "$ref" : "#/components/schemas/Address"
+          },
+          "category" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "location" : {
+            "$ref" : "#/components/schemas/LatLng"
+          },
+          "metro" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : [ "string", "null" ]
+          },
+          "sources" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PlaceSource"
+            },
+            "type" : "array"
+          },
+          "website" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "address", "category", "id", "location", "metro", "name", "sources" ],
+        "type" : "object"
+      },
+      "PlaceSource" : {
+        "properties" : {
+          "attribution" : {
+            "type" : "string"
+          },
+          "last_synced_at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "license" : {
+            "type" : "string"
+          },
+          "source" : {
+            "type" : "string"
+          },
+          "source_id" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "attribution", "last_synced_at", "license", "source", "source_id" ],
+        "type" : "object"
+      },
+      "PlaceSummary" : {
+        "properties" : {
+          "address" : {
+            "$ref" : "#/components/schemas/Address"
+          },
+          "category" : {
+            "type" : "string"
+          },
+          "distance_m" : {
+            "format" : "double",
+            "type" : [ "number", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "location" : {
+            "$ref" : "#/components/schemas/LatLng"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : [ "string", "null" ]
+          },
+          "website" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "address", "category", "id", "location", "name" ],
+        "type" : "object"
+      },
+      "Show" : {
+        "properties" : {
+          "distance_m" : {
+            "format" : "double",
+            "type" : [ "number", "null" ]
+          },
+          "genre" : {
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "image_url" : {
+            "type" : [ "string", "null" ]
+          },
+          "local_date" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "performers" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "starts_at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "sub_genre" : {
+            "type" : [ "string", "null" ]
+          },
+          "ticket_url" : {
+            "type" : [ "string", "null" ]
+          },
+          "time_tba" : {
+            "type" : "boolean"
+          },
+          "timezone" : {
+            "type" : "string"
+          },
+          "venue" : {
+            "$ref" : "#/components/schemas/VenueSummary"
+          }
+        },
+        "required" : [ "id", "local_date", "name", "performers", "starts_at", "status", "time_tba", "timezone", "venue" ],
+        "type" : "object"
+      },
+      "Venue" : {
+        "properties" : {
+          "address" : {
+            "$ref" : "#/components/schemas/VenueAddress"
+          },
+          "distance_m" : {
+            "format" : "double",
+            "type" : [ "number", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "image_url" : {
+            "type" : [ "string", "null" ]
+          },
+          "location" : {
+            "$ref" : "#/components/schemas/LatLng"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "url" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "address", "id", "location", "name" ],
+        "type" : "object"
+      },
+      "VenueAddress" : {
+        "properties" : {
+          "city" : {
+            "type" : [ "string", "null" ]
+          },
+          "country" : {
+            "type" : [ "string", "null" ]
+          },
+          "line1" : {
+            "type" : [ "string", "null" ]
+          },
+          "line2" : {
+            "type" : [ "string", "null" ]
+          },
+          "postal_code" : {
+            "type" : [ "string", "null" ]
+          },
+          "state" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
+      "VenueSummary" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "location" : {
+            "$ref" : "#/components/schemas/LatLng"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "location", "name" ],
+        "type" : "object"
+      }
+    }
+  },
+  "info" : {
+    "title" : "audionekt core API",
+    "version" : "v1"
+  },
+  "openapi" : "3.1.0",
+  "paths" : {
+    "/metros/nearest" : {
+      "get" : {
+        "operationId" : "nearestMetro",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "lat",
+          "required" : true,
+          "schema" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        }, {
+          "in" : "query",
+          "name" : "lng",
+          "required" : true,
+          "schema" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Metro"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The metro whose center is closest to lat/lng, within 150 km",
+        "tags" : [ "places" ]
+      }
+    },
+    "/metros/{slug}/neighborhoods" : {
+      "get" : {
+        "operationId" : "neighborhoods",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "geometry",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageNeighborhoodSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A metro's neighborhoods; geometry=true adds simplified GeoJSON boundaries",
+        "tags" : [ "places" ]
+      }
+    },
+    "/places" : {
+      "get" : {
+        "operationId" : "list",
+        "parameters" : [ {
+          "description" : "Repeatable: recording_studio, rehearsal_space, record_store, instrument_store",
+          "in" : "query",
+          "name" : "category",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }, {
+          "description" : "lat,lng; needs radius_m",
+          "in" : "query",
+          "name" : "near",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Metres from near, 1 to 50000",
+          "in" : "query",
+          "name" : "radius_m",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "minLng,minLat,maxLng,maxLat",
+          "in" : "query",
+          "name" : "bbox",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Neighborhood slug, e.g. logan-square",
+          "in" : "query",
+          "name" : "neighborhood",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Metro slug, when a neighborhood slug is ambiguous",
+          "in" : "query",
+          "name" : "metro",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "1 to 200, default 50",
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "next_cursor of the previous page",
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Comma-separated place ids, at most 200: returns those places in this order, skipping unknown ids, on one page. Can't be combined with other parameters",
+          "in" : "query",
+          "name" : "ids",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PagePlaceSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Places, filtered by category and one area; sorted by distance with near, else by name",
+        "tags" : [ "places" ]
+      }
+    },
+    "/places/{id}" : {
+      "get" : {
+        "operationId" : "get",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlaceDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A place with its sources, licenses and attribution",
+        "tags" : [ "places" ]
+      }
+    },
+    "/shows" : {
+      "get" : {
+        "operationId" : "shows",
+        "parameters" : [ {
+          "description" : "lat,lng; needs radius_m",
+          "in" : "query",
+          "name" : "near",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Metres from near, 1 to 50000",
+          "in" : "query",
+          "name" : "radius_m",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "minLng,minLat,maxLng,maxLat",
+          "in" : "query",
+          "name" : "bbox",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Neighborhood slug, e.g. logan-square",
+          "in" : "query",
+          "name" : "neighborhood",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Metro slug, when a neighborhood slug is ambiguous",
+          "in" : "query",
+          "name" : "metro",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Inclusive. ISO-8601 date-time with offset, or a date (the show's local date). Default: now",
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Inclusive. ISO-8601 date-time with offset, or a date (the show's local date). Default: from now + 90 days",
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Repeatable, case-insensitive (e.g. Rock)",
+          "in" : "query",
+          "name" : "genre",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }, {
+          "description" : "Repeatable: scheduled, postponed, rescheduled, cancelled; default all but cancelled",
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }, {
+          "description" : "1 to 200, default 50",
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "next_cursor of the previous page",
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Comma-separated show ids, at most 200: returns those shows, whatever their date or status, in this order, skipping unknown ids, on one page. Can't be combined with other parameters",
+          "in" : "query",
+          "name" : "ids",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }, {
+          "description" : "Comma-separated venue ids, at most 200: only shows at these venues",
+          "in" : "query",
+          "name" : "venue_ids",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageShow"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Shows in a window and area; sorted by start time, or by venue distance with near",
+        "tags" : [ "events" ]
+      }
+    },
+    "/shows/{id}" : {
+      "get" : {
+        "operationId" : "show",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Show"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A show, whatever its status",
+        "tags" : [ "events" ]
+      }
+    },
+    "/venues" : {
+      "get" : {
+        "operationId" : "venues",
+        "parameters" : [ {
+          "description" : "lat,lng; needs radius_m",
+          "in" : "query",
+          "name" : "near",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Metres from near, 1 to 50000",
+          "in" : "query",
+          "name" : "radius_m",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "minLng,minLat,maxLng,maxLat",
+          "in" : "query",
+          "name" : "bbox",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Neighborhood slug, e.g. logan-square",
+          "in" : "query",
+          "name" : "neighborhood",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Metro slug, when a neighborhood slug is ambiguous",
+          "in" : "query",
+          "name" : "metro",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "true: only venues with an upcoming, not cancelled show; false: only venues without",
+          "in" : "query",
+          "name" : "has_upcoming_shows",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "1 to 200, default 50",
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "next_cursor of the previous page",
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Comma-separated venue ids, at most 200: returns those venues in this order, skipping unknown ids, on one page. Can't be combined with other parameters",
+          "in" : "query",
+          "name" : "ids",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageVenue"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Venues in one area; sorted by distance with near, else by name",
+        "tags" : [ "events" ]
+      }
+    },
+    "/venues/{id}" : {
+      "get" : {
+        "operationId" : "venue",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Venue"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A venue",
+        "tags" : [ "events" ]
+      }
+    },
+    "/venues/{id}/shows" : {
+      "get" : {
+        "operationId" : "venueShows",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Inclusive. ISO-8601 date-time with offset, or a date (the show's local date). Default: now",
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Inclusive. ISO-8601 date-time with offset, or a date (the show's local date). Default: from now + 90 days",
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Repeatable; default all but cancelled",
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }, {
+          "description" : "1 to 200, default 50",
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "next_cursor of the previous page",
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageShow"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A venue's shows in a window, by start time; cancelled shows excluded unless asked for",
+        "tags" : [ "events" ]
+      }
+    }
+  },
+  "servers" : [ {
+    "description" : "Generated server url",
+    "url" : "http://localhost"
+  } ]
+}

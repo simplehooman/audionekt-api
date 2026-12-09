@@ -56,10 +56,31 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
+val openApiSpec = rootDir.resolve("../../packages/contracts/openapi/core-api.json").canonicalFile
+
 tasks.withType<Test> {
     useJUnitPlatform()
     // Integration tests build the same PostGIS image the local stack uses.
     systemProperty("audionekt.postgis.dockerfile-dir", rootDir.resolve("../../infra/postgres").canonicalPath)
+    // OpenApiContractTest compares the served spec with the committed one.
+    systemProperty("audionekt.openapi.file", openApiSpec.path)
+}
+
+tasks.test {
+    inputs.files(openApiSpec).optional().withPropertyName("openApiSpec")
+}
+
+tasks.register<Test>("updateOpenApi") {
+    description = "Rewrites packages/contracts/openapi/core-api.json from the app's /v3/api-docs."
+    group = "documentation"
+    testClassesDirs =
+        sourceSets.test
+            .get()
+            .output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    filter { includeTestsMatching("com.audionekt.core.OpenApiContractTest") }
+    systemProperty("audionekt.openapi.update", "true")
+    outputs.upToDateWhen { false }
 }
 
 tasks.bootJar {

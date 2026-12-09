@@ -5,6 +5,7 @@
 The shared contracts between services:
 
 - `graphql/schema.graphql`: the GraphQL schema the UI consumes. Schema-first: the BFF implements it and the frontend generates its types from it ([ADR-0004](../../docs/adr/0004-frontend.md)).
+- `openapi/core-api.json`: the core API's OpenAPI spec, as served at `/v3/api-docs` with keys sorted. The BFF generates its typed client from it. Don't edit it by hand: the core API's `OpenApiContractTest` fails when it drifts, and `./gradlew updateOpenApi` in `services/core-api` regenerates it.
 - `events/`: versioned schemas for every RabbitMQ event (e.g. `show.created.v1`). Consumers must be idempotent because RabbitMQ delivers at-least-once. See [ADR-0005](../../docs/adr/0005-messaging-and-realtime.md).
 
 ## GraphQL
