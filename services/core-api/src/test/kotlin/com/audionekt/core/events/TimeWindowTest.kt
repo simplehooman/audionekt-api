@@ -23,7 +23,7 @@ class TimeWindowTest {
         assertEquals(Bound.At(OffsetDateTime.parse("2027-01-15T06:00:00Z")), window.from)
         assertEquals(Bound.OnDate(LocalDate.parse("2027-01-20")), window.to)
         val params = mutableMapOf<String, Any>()
-        assertEquals(listOf("x.starts_at >= :from_at", "x.local_date <= :to_date"), window.conditions("x", params))
+        assertEquals(listOf(TimeWindow.notBefore("x", "from_at"), "x.local_date <= :to_date"), window.conditions("x", params))
         assertEquals(setOf("from_at", "to_date"), params.keys)
     }
 

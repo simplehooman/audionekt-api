@@ -42,7 +42,10 @@ sealed interface Bound {
     }
 }
 
-/** An inclusive `from`/`to` window. Defaults: now to 90 days from now. */
+/**
+ * An inclusive `from`/`to` window. Defaults: now to 90 days from now. With an instant `from`,
+ * TBA shows match through the end of their local date (see [notBefore]).
+ */
 data class TimeWindow(
     val from: Bound,
     val to: Bound,
@@ -54,7 +57,7 @@ data class TimeWindow(
     ): List<String> =
         listOf(
             when (from) {
-                is Bound.At -> "$s.starts_at >= :from_at".also { params["from_at"] = from.instant }
+                is Bound.At -> notBefore(s, "from_at").also { params["from_at"] = from.instant }
                 is Bound.OnDate -> "$s.local_date >= :from_date".also { params["from_date"] = from.date }
             },
             when (to) {
@@ -65,6 +68,17 @@ data class TimeWindow(
 
     companion object {
         val DEFAULT_SPAN: Duration = Duration.ofDays(90)
+
+        /**
+         * Shows of alias [s] starting at or after the instant in parameter [param]. A TBA show is
+         * stored at local midnight, so it counts until the end of its local date instead.
+         */
+        fun notBefore(
+            s: String,
+            param: String,
+        ): String =
+            "($s.starts_at >= :$param OR ($s.time_tba AND " +
+                "$s.local_date >= (CAST(:$param AS timestamptz) AT TIME ZONE $s.timezone)::date))"
 
         fun parse(
             from: String?,
