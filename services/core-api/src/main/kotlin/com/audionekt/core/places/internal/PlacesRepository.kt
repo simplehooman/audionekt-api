@@ -35,6 +35,8 @@ data class PlaceSummary(
     val phone: String?,
     /** Metres from `near`; only when `near` is given. */
     @get:JsonInclude(JsonInclude.Include.NON_NULL) val distanceM: Double?,
+    /** The open data sources the place came from, with license and attribution. */
+    val sources: List<PlaceSource> = emptyList(),
 )
 
 data class PlaceSource(
@@ -65,6 +67,13 @@ data class Metro(
     val distanceM: Double,
 )
 
+data class MetroDetail(
+    val slug: String,
+    val name: String,
+    val timezone: String,
+    val center: LatLng,
+)
+
 data class NeighborhoodSummary(
     val slug: String,
     val name: String,
@@ -89,7 +98,8 @@ class PlacesRepository(
                 .sql("SELECT $columns FROM places p WHERE p.id IN (:ids)")
                 .param("ids", ids)
                 .query { rs, _ -> summary(rs, null) }
-                .list(),
+                .list()
+                .withSources(),
         ) { it.id }
 
     fun list(
@@ -122,6 +132,7 @@ class PlacesRepository(
                     ).params(params)
                     .query { rs, _ -> summary(rs, rs.getDouble("distance_m")) }
                     .list()
+                    .withSources()
             return Cursor.page(rows, limit) { Cursor("distance", it.distanceM.toString(), it.id) }
         }
 
@@ -136,27 +147,12 @@ class PlacesRepository(
                 .params(params)
                 .query { rs, _ -> summary(rs, null) }
                 .list()
+                .withSources()
         return Cursor.page(rows, limit) { Cursor("name", it.name, it.id) }
     }
 
     fun find(id: UUID): PlaceDetail? {
-        val sources =
-            jdbc
-                .sql(
-                    """
-                    SELECT source, source_id, license, attribution, last_synced_at
-                    FROM place_sources WHERE place_id = :id ORDER BY source, source_id
-                    """,
-                ).param("id", id)
-                .query { rs, _ ->
-                    PlaceSource(
-                        rs.getString("source"),
-                        rs.getString("source_id"),
-                        rs.getString("license"),
-                        rs.getString("attribution"),
-                        rs.getObject("last_synced_at", OffsetDateTime::class.java),
-                    )
-                }.list()
+        val sources = sources(listOf(id))[id].orEmpty()
         return jdbc
             .sql("SELECT $columns, m.slug AS metro FROM places p JOIN metros m ON m.id = p.metro_id WHERE p.id = :id")
             .param("id", id)
@@ -166,6 +162,48 @@ class PlacesRepository(
             }.optional()
             .orElse(null)
     }
+
+    /** Sources of each place in [ids], sorted by source and source id; one query. */
+    private fun sources(ids: Collection<UUID>): Map<UUID, List<PlaceSource>> {
+        if (ids.isEmpty()) return emptyMap()
+        return jdbc
+            .sql(
+                """
+                SELECT place_id, source, source_id, license, attribution, last_synced_at
+                FROM place_sources WHERE place_id IN (:ids) ORDER BY place_id, source, source_id
+                """,
+            ).param("ids", ids)
+            .query { rs, _ ->
+                rs.getObject("place_id", UUID::class.java) to
+                    PlaceSource(
+                        rs.getString("source"),
+                        rs.getString("source_id"),
+                        rs.getString("license"),
+                        rs.getString("attribution"),
+                        rs.getObject("last_synced_at", OffsetDateTime::class.java),
+                    )
+            }.list()
+            .groupBy({ it.first }, { it.second })
+    }
+
+    private fun List<PlaceSummary>.withSources(): List<PlaceSummary> {
+        val byPlace = sources(map { it.id })
+        return map { it.copy(sources = byPlace[it.id].orEmpty()) }
+    }
+
+    fun metro(slug: String): MetroDetail? =
+        jdbc
+            .sql("SELECT slug, name, timezone, ST_Y(center::geometry) AS lat, ST_X(center::geometry) AS lng FROM metros WHERE slug = :slug")
+            .param("slug", slug)
+            .query { rs, _ ->
+                MetroDetail(
+                    rs.getString("slug"),
+                    rs.getString("name"),
+                    rs.getString("timezone"),
+                    LatLng(rs.getDouble("lat"), rs.getDouble("lng")),
+                )
+            }.optional()
+            .orElse(null)
 
     fun nearestMetro(
         point: LatLng,

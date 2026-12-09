@@ -27,7 +27,7 @@ class PlacesController(
     private val repository: PlacesRepository,
 ) {
     @GetMapping("/places")
-    @Operation(summary = "Places, filtered by category and one area; sorted by distance with near, else by name")
+    @Operation(summary = "Places with their sources, filtered by category and one area; sorted by distance with near, else by name")
     fun list(
         @Parameter(description = "Repeatable: recording_studio, rehearsal_space, record_store, instrument_store")
         @RequestParam(required = false) category: List<String>?,
@@ -81,6 +81,12 @@ class PlacesController(
     ): Metro =
         repository.nearestMetro(LatLng.of(lat, lng, "lat,lng"), SNAP_RADIUS_M)
             ?: throw NotFoundException("no metro within ${SNAP_RADIUS_M / 1000} km")
+
+    @GetMapping("/metros/{slug}")
+    @Operation(summary = "A metro by slug")
+    fun metro(
+        @PathVariable slug: String,
+    ): MetroDetail = repository.metro(slug) ?: throw NotFoundException("no metro '$slug'")
 
     @GetMapping("/metros/{slug}/neighborhoods")
     @Operation(summary = "A metro's neighborhoods; geometry=true adds simplified GeoJSON boundaries")
