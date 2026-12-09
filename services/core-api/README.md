@@ -26,6 +26,7 @@ Show windows:
 - `from` and `to` are inclusive. Each is an ISO-8601 date-time with offset (`2027-01-15T02:00:00Z`) or a date (`2027-01-15`).
 - A date matches the show's local date, so `to=2027-01-14` includes a 23:30 show in Chicago that starts on the 15th in UTC.
 - Defaults are now through now + 90 days.
+- A show with a TBA time (stored at local midnight) matches an instant `from`, including the default, until the end of its local date. `has_upcoming_shows` uses the same rule.
 - `status` defaults to everything except `cancelled`.
 
 Shared list conventions (the events endpoints use the same ones):

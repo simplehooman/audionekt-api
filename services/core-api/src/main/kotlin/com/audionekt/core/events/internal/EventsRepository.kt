@@ -11,6 +11,7 @@ import org.springframework.stereotype.Repository
 import java.sql.ResultSet
 import java.time.LocalDate
 import java.time.OffsetDateTime
+import java.time.ZoneOffset
 import java.time.format.DateTimeParseException
 import java.util.UUID
 
@@ -90,12 +91,16 @@ class EventsRepository(
         hasUpcomingShows: Boolean?,
         cursor: String?,
         limit: Int,
+        now: OffsetDateTime = OffsetDateTime.now(ZoneOffset.UTC),
     ): Page<Venue> {
         val params = mutableMapOf<String, Any>("limit" to limit + 1)
         val where = mutableListOf("TRUE")
         area?.let { where += it.condition("v.location", params) }
         hasUpcomingShows?.let {
-            val upcoming = "EXISTS (SELECT 1 FROM shows s WHERE s.venue_id = v.id AND s.starts_at >= now() AND s.status <> 'cancelled')"
+            params["upcoming_now"] = now
+            val upcoming =
+                "EXISTS (SELECT 1 FROM shows s WHERE s.venue_id = v.id AND ${TimeWindow.notBefore("s", "upcoming_now")} " +
+                    "AND s.status <> 'cancelled')"
             where += if (it) upcoming else "NOT $upcoming"
         }
         if (area is Area.Near) {

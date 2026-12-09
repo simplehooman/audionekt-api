@@ -1,6 +1,7 @@
 package com.audionekt.core.events
 
 import com.audionekt.core.IntegrationTest
+import com.audionekt.core.events.internal.EventsRepository
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -27,6 +28,9 @@ class EventsApiTest : IntegrationTest() {
 
     @Autowired
     lateinit var json: ObjectMapper
+
+    @Autowired
+    lateinit var repository: EventsRepository
 
     private val chicago = ZoneId.of("America/Chicago")
 
@@ -89,12 +93,13 @@ class EventsApiTest : IntegrationTest() {
         startsAt: OffsetDateTime,
         status: String = "scheduled",
         genre: String? = "Rock",
+        tba: Boolean = false,
     ): UUID =
         jdbc
             .sql(
                 """
-                INSERT INTO shows (venue_id, name, starts_at, local_date, timezone, status, genre, performers, source, source_id)
-                VALUES (:venue, :name, :startsAt, :localDate, 'America/Chicago', :status, :genre, ARRAY['Band A', 'Band B'],
+                INSERT INTO shows (venue_id, name, starts_at, local_date, timezone, time_tba, status, genre, performers, source, source_id)
+                VALUES (:venue, :name, :startsAt, :localDate, 'America/Chicago', :tba, :status, :genre, ARRAY['Band A', 'Band B'],
                         'ticketmaster', gen_random_uuid()::text)
                 RETURNING id
                 """,
@@ -104,6 +109,7 @@ class EventsApiTest : IntegrationTest() {
             .param("localDate", startsAt.atZoneSameInstant(chicago).toLocalDate())
             .param("status", status)
             .param("genre", genre)
+            .param("tba", tba)
             .query(UUID::class.java)
             .single()
 
@@ -296,5 +302,71 @@ class EventsApiTest : IntegrationTest() {
             params.containsAll(setOf("near", "radius_m", "bbox", "neighborhood", "from", "to", "genre", "status", "cursor")),
             "$params",
         )
+    }
+
+    @Test
+    fun `a TBA show stays upcoming for all of its local day`() {
+        val tbaVenue = venue("TBA venue")
+        val timedVenue = venue("Timed venue")
+        // 15 Jan 2030 in Chicago (CST, UTC-6): a TBA show is stored at local midnight.
+        show(tbaVenue, "TBA today", at("2030-01-15T06:00:00Z"), tba = true)
+        show(timedVenue, "Timed just after midnight", at("2030-01-15T06:00:30Z"))
+        val window = "&to=2030-01-31"
+        for (now in listOf("2030-01-15T06:01:00Z", "2030-01-15T18:00:00Z", "2030-01-16T05:59:00Z")) {
+            assertEquals(listOf("TBA today"), names("/shows?from=$now$window"), "at $now")
+            assertEquals(listOf("TBA today"), names("/venues/$tbaVenue/shows?from=$now$window"), "at $now")
+            assertEquals(
+                listOf("TBA venue"),
+                repository.venues(null, true, null, 50, at(now)).items.map { it.name },
+                "at $now",
+            )
+        }
+        // 00:01 the next day.
+        assertEquals(emptyList(), names("/shows?from=2030-01-16T06:01:00Z$window"))
+        assertEquals(emptyList(), repository.venues(null, true, null, 50, at("2030-01-16T06:01:00Z")).items)
+        // Before the timed show both count, and the timed one is still excluded once it has started.
+        assertEquals(listOf("TBA today", "Timed just after midnight"), names("/shows?from=2030-01-15T06:00:00Z$window"))
+        assertEquals(
+            listOf("Timed venue"),
+            repository.venues(null, false, null, 50, at("2030-01-15T18:00:00Z")).items.map { it.name },
+        )
+    }
+
+    @Test
+    fun `the default window keeps today's TBA shows`() {
+        val v = venue("Schubas")
+        val today = OffsetDateTime.now(ZoneOffset.UTC).atZoneSameInstant(chicago).toLocalDate()
+        val midnight = today.atStartOfDay(chicago).toOffsetDateTime()
+        show(v, "TBA today", midnight, tba = true)
+        show(v, "TBA yesterday", midnight.minusDays(1), tba = true)
+        assertEquals(listOf("TBA today"), names("/shows"))
+        assertEquals(listOf("Schubas"), names("/venues?has_upcoming_shows=true"))
+    }
+
+    @Test
+    fun `paging is stable when TBA and timed shows share a day`() {
+        val venues = (1..3).map { venue("Venue $it", it * 300.0) }
+        val ids =
+            (0 until 9).map {
+                if (it % 2 == 0) {
+                    show(venues[it % 3], "TBA $it", at("2030-02-10T06:00:00Z"), tba = true)
+                } else {
+                    show(venues[it % 3], "Timed $it", at("2030-02-10T18:00:00Z").plusHours(it.toLong()))
+                }
+            }
+        for (base in listOf(
+            "/shows?from=2030-02-10T17:00:00Z&to=2030-02-28&limit=2",
+            "/shows?from=2030-02-10T17:00:00Z&to=2030-02-28&near=$lat,$lng&radius_m=5000&limit=2",
+        )) {
+            val seen = mutableListOf<UUID>()
+            var cursor: String? = null
+            do {
+                val page = getJson(base + (cursor?.let { "&cursor=$it" } ?: ""))
+                seen += page["items"].list().map { UUID.fromString(it["id"].asString()) }
+                cursor = page["next_cursor"].takeUnless { it.isNull }?.asString()
+            } while (cursor != null)
+            assertEquals(ids.size, seen.size, base)
+            assertEquals(ids.toSet(), seen.toSet(), base)
+        }
     }
 }
