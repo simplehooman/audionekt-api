@@ -146,6 +146,8 @@ func migrate(ctx context.Context, root, version, networkName string) error {
 			fmt.Sprintf("-url=jdbc:postgresql://%s:5432/%s", alias, dbName),
 			"-user="+user, "-password="+password,
 			"-locations=filesystem:/flyway/sql",
+			// Placeholders core-api feeds from its environment (spring.flyway.placeholders).
+			"-placeholders.tiles_db_password=tiles-reader-test",
 			"-connectRetries=10",
 			"migrate",
 		),
