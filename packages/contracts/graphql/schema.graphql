@@ -1,0 +1,407 @@
+"""
+An instant as an ISO-8601 string with a UTC offset, e.g. `2030-01-15T20:00:00-06:00`.
+"""
+scalar DateTime
+
+"""
+A calendar date as an ISO-8601 string, e.g. `2030-01-15`.
+"""
+scalar Date
+
+"""
+A GeoJSON geometry object (RFC 7946), in WGS 84 longitude/latitude.
+"""
+scalar GeoJSON
+
+"""
+A WGS 84 point.
+"""
+type LatLng {
+  "Latitude in degrees, -90 to 90."
+  lat: Float!
+  "Longitude in degrees, -180 to 180."
+  lng: Float!
+}
+
+"""
+A WGS 84 point given by the client.
+"""
+input LatLngInput {
+  "Latitude in degrees, -90 to 90."
+  lat: Float!
+  "Longitude in degrees, -180 to 180."
+  lng: Float!
+}
+
+"""
+Where to search. Exactly one of the fields must be set. Without an area, lists cover every metro.
+"""
+input AreaInput @oneOf {
+  "Within a radius of a point. Results sort by distance and include `distanceM`."
+  near: NearInput
+  "Inside a longitude/latitude box, edges included."
+  bbox: BBoxInput
+  "Inside a neighborhood's boundary."
+  neighborhood: NeighborhoodRefInput
+}
+
+"""
+A circle around a point.
+"""
+input NearInput {
+  "The centre of the circle."
+  point: LatLngInput!
+  "Radius in metres, 1 to 50000."
+  radiusM: Int!
+}
+
+"""
+A longitude/latitude box in WGS 84 degrees. It must not cross the antimeridian.
+"""
+input BBoxInput {
+  "Western edge."
+  minLng: Float!
+  "Southern edge."
+  minLat: Float!
+  "Eastern edge."
+  maxLng: Float!
+  "Northern edge."
+  maxLat: Float!
+}
+
+"""
+A neighborhood by slug.
+"""
+input NeighborhoodRefInput {
+  "Neighborhood slug, e.g. `logan-square`."
+  slug: String!
+  "Metro slug, e.g. `chicago`. Required only when the neighborhood slug exists in more than one metro."
+  metro: String
+}
+
+"""
+A time window for shows. Both bounds are inclusive and use the same rules as the core API.
+"""
+input TimeWindowInput {
+  """
+  Start of the window: an ISO-8601 instant with an offset, or a date matched against each show's local date.
+  Defaults to now. A show with a TBA time stays in the window for all of its local date.
+  """
+  from: String
+  """
+  End of the window: an ISO-8601 instant with an offset, or a date matched against each show's local date.
+  Defaults to 90 days after `from`.
+  """
+  to: String
+}
+
+"""
+Cursor paging state of a connection.
+"""
+type PageInfo {
+  "Pass as `after` to fetch the next page. Null when there are no results."
+  endCursor: String
+  "Whether another page follows this one."
+  hasNextPage: Boolean!
+}
+
+"""
+A postal address. Any part may be missing in the source data.
+"""
+type Address {
+  "Street address."
+  line1: String
+  "Unit, suite or floor."
+  line2: String
+  "City."
+  city: String
+  "State or region code, e.g. `IL`."
+  state: String
+  "Postal code."
+  postalCode: String
+  "ISO 3166-1 alpha-2 country code, e.g. `US`."
+  country: String
+}
+
+"""
+A metropolitan area the app covers.
+"""
+type Metro {
+  "Stable identifier, e.g. `chicago`."
+  slug: String!
+  "Display name."
+  name: String!
+  "IANA time zone, e.g. `America/Chicago`."
+  timezone: String!
+  "The point the map centres on."
+  center: LatLng!
+  "Every neighborhood of the metro, sorted by name."
+  neighborhoods: [Neighborhood!]!
+}
+
+"""
+A named neighborhood of a metro.
+"""
+type Neighborhood {
+  "Identifier, unique within its metro, e.g. `logan-square`."
+  slug: String!
+  "Display name."
+  name: String!
+  "Simplified boundary as a GeoJSON MultiPolygon. Fetched only when selected."
+  boundary: GeoJSON
+}
+
+"""
+The kind of a place.
+"""
+enum PlaceCategory {
+  "A studio that records music."
+  RECORDING_STUDIO
+  "A room rented for band practice."
+  REHEARSAL_SPACE
+  "A shop that sells recorded music."
+  RECORD_STORE
+  "A shop that sells or repairs instruments and gear."
+  INSTRUMENT_STORE
+}
+
+"""
+A music business from open map data.
+"""
+type Place {
+  "Stable identifier."
+  id: ID!
+  "Display name."
+  name: String!
+  "What kind of place it is."
+  category: PlaceCategory!
+  "Postal address, when known."
+  address: Address
+  "Where the place is."
+  location: LatLng!
+  "Website URL."
+  website: String
+  "Phone number as given by the source."
+  phone: String
+  "Metres from the `near` point of the query. Null unless the list was searched with `near`."
+  distanceM: Float
+  "The open data sources the place came from. Their attribution must be shown with the place."
+  sources: [PlaceSource!]!
+}
+
+"""
+An open data source of a place.
+"""
+type PlaceSource {
+  "Source name, e.g. `osm` or `overture`."
+  source: String!
+  "Licence of the source data, e.g. `ODbL-1.0`."
+  license: String!
+  "Attribution text to display."
+  attribution: String!
+}
+
+"""
+A live music venue.
+"""
+type Venue {
+  "Stable identifier."
+  id: ID!
+  "Display name."
+  name: String!
+  "Postal address, when known."
+  address: Address
+  "Where the venue is."
+  location: LatLng!
+  "The venue's page on the ticketing source."
+  url: String
+  "Image URL."
+  imageUrl: String
+  "Metres from the `near` point of the query. Null unless the list was searched with `near`."
+  distanceM: Float
+  "Shows at this venue, soonest first."
+  shows(
+    "Time window; defaults to the next 90 days."
+    window: TimeWindowInput
+    "Statuses to include; defaults to every status except `CANCELLED`."
+    statuses: [ShowStatus!]
+    "Page size, 1 to 200."
+    first: Int = 20
+    "`pageInfo.endCursor` of the previous page."
+    after: String
+  ): ShowConnection!
+}
+
+"""
+The status of a show.
+"""
+enum ShowStatus {
+  "Going ahead as listed."
+  SCHEDULED
+  "Delayed with no new date yet."
+  POSTPONED
+  "Moved to a new date."
+  RESCHEDULED
+  "Not happening."
+  CANCELLED
+}
+
+"""
+A live music event at a venue. Tickets are sold by the ticketing source, never by Audionekt.
+"""
+type Show {
+  "Stable identifier."
+  id: ID!
+  "Event name."
+  name: String!
+  "When the show starts. When `timeTba` is true this is local midnight of `localDate`."
+  startsAt: DateTime!
+  "The date of the show in its own time zone."
+  localDate: Date!
+  "IANA time zone of the venue, e.g. `America/Chicago`."
+  timezone: String!
+  "Whether the start time has not been announced yet."
+  timeTba: Boolean!
+  "Whether the show is going ahead."
+  status: ShowStatus!
+  "Main genre, e.g. `Rock`."
+  genre: String
+  "Sub-genre, e.g. `Indie`."
+  subGenre: String
+  "Performer names in billing order."
+  performers: [String!]!
+  "Where to buy tickets, on the ticketing source."
+  ticketUrl: String
+  "Image URL."
+  imageUrl: String
+  "Where the show is."
+  venue: Venue!
+  "Metres from the `near` point of the query to the venue. Null unless the list was searched with `near`."
+  distanceM: Float
+}
+
+"""
+A page of places.
+"""
+type PlaceConnection {
+  "The places on this page."
+  nodes: [Place!]!
+  "Paging state."
+  pageInfo: PageInfo!
+}
+
+"""
+A page of venues.
+"""
+type VenueConnection {
+  "The venues on this page."
+  nodes: [Venue!]!
+  "Paging state."
+  pageInfo: PageInfo!
+}
+
+"""
+A page of shows.
+"""
+type ShowConnection {
+  "The shows on this page."
+  nodes: [Show!]!
+  "Paging state."
+  pageInfo: PageInfo!
+}
+
+"""
+A vector or raster tile source for the map.
+"""
+type TileSource {
+  "Source identifier, e.g. `venues`."
+  id: String!
+  "URL of the source's TileJSON document."
+  tileJsonUrl: String!
+  "Lowest zoom level with tiles."
+  minZoom: Int
+  "Highest zoom level with tiles."
+  maxZoom: Int
+  "Attribution to display while the source is shown."
+  attribution: String
+}
+
+"""
+What the map client needs to render the map.
+"""
+type MapConfig {
+  "The basemap. Null when no basemap is configured."
+  basemap: TileSource
+  "Data layers drawn over the basemap."
+  layers: [TileSource!]!
+}
+
+"""
+Read-only entry points.
+"""
+type Query {
+  "The metro closest to a point, or null when no metro is configured."
+  nearestMetro(
+    "The point to search from, usually the user's location."
+    point: LatLngInput!
+  ): Metro
+  "A metro by slug, or null when it does not exist."
+  metro(
+    "Metro slug, e.g. `chicago`."
+    slug: String!
+  ): Metro
+  "Places, sorted by distance with `near` and by name otherwise."
+  places(
+    "Where to search; defaults to everywhere."
+    area: AreaInput
+    "Categories to include; defaults to all."
+    categories: [PlaceCategory!]
+    "Page size, 1 to 200."
+    first: Int = 50
+    "`pageInfo.endCursor` of the previous page."
+    after: String
+  ): PlaceConnection!
+  "A place by id, or null when it does not exist."
+  place(
+    "Place id."
+    id: ID!
+  ): Place
+  "Venues, sorted by distance with `near` and by name otherwise."
+  venues(
+    "Where to search; defaults to everywhere."
+    area: AreaInput
+    "True for venues with an upcoming show that is not cancelled, false for venues without one."
+    hasUpcomingShows: Boolean
+    "Page size, 1 to 200."
+    first: Int = 50
+    "`pageInfo.endCursor` of the previous page."
+    after: String
+  ): VenueConnection!
+  "A venue by id, or null when it does not exist."
+  venue(
+    "Venue id."
+    id: ID!
+  ): Venue
+  "Shows, sorted by distance with `near` and soonest first otherwise."
+  shows(
+    "Where to search; defaults to everywhere."
+    area: AreaInput
+    "Time window; defaults to the next 90 days."
+    window: TimeWindowInput
+    "Genres to include, case-insensitive; defaults to all."
+    genres: [String!]
+    "Statuses to include; defaults to every status except `CANCELLED`."
+    statuses: [ShowStatus!]
+    "Page size, 1 to 200."
+    first: Int = 50
+    "`pageInfo.endCursor` of the previous page."
+    after: String
+  ): ShowConnection!
+  "A show by id, or null when it does not exist."
+  show(
+    "Show id."
+    id: ID!
+  ): Show
+  "Tile sources and attributions for the map."
+  mapConfig: MapConfig!
+}
