@@ -18,6 +18,9 @@ generates:
         Neighborhood: ../models.js#NeighborhoodModel
         Place: ../models.js#PlaceModel
         Address: ../models.js#AddressModel
+        Venue: ../models.js#VenueModel
+        Show: ../models.js#ShowModel
+        PageInfo: ../models.js#PageInfoModel
       scalars:
         DateTime: string
         Date: string

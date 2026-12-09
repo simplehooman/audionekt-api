@@ -119,11 +119,6 @@ describe("queries through the core API client", () => {
       await throwing.bff.stop();
     }
   });
-
-  it("reports unimplemented fields as NOT_IMPLEMENTED", async () => {
-    const response = await bff.graphql("{ venues { nodes { id } } }");
-    expect(response.body.errors?.[0]?.extensions?.code).toBe("NOT_IMPLEMENTED");
-  });
 });
 
 describe("guardrails", () => {
@@ -136,8 +131,10 @@ describe("guardrails", () => {
   };
 
   it("accepts a query 8 levels deep", async () => {
+    core.routes.set("/venues", () => ({ status: 200, body: { items: [], next_cursor: null } }));
     const response = await bff.graphql(nested(8));
-    expect(response.body.errors?.[0]?.extensions?.code).toBe("NOT_IMPLEMENTED");
+    expect(response.status).toBe(200);
+    expect(response.body.errors).toBeUndefined();
   });
 
   it("rejects a query deeper than 8 levels, including through fragments", async () => {

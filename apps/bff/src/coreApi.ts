@@ -10,13 +10,27 @@ export function createCoreApi(options: {
   baseUrl: string;
   requestId: string;
   timeoutMs: number;
+  /** Logs every core API call (method, path and query, status, duration). */
+  log?: Logger;
   fetch?: typeof globalThis.fetch;
 }): CoreApi {
   const fetchImpl = options.fetch ?? globalThis.fetch;
   return createClient<paths>({
     baseUrl: options.baseUrl,
     headers: { "x-request-id": options.requestId },
-    fetch: (request) => fetchImpl(request, { signal: AbortSignal.timeout(options.timeoutMs) }),
+    fetch: async (request) => {
+      const started = performance.now();
+      const url = new URL(request.url);
+      const call = { method: request.method, path: decodeURIComponent(url.pathname + url.search) };
+      try {
+        const response = await fetchImpl(request, { signal: AbortSignal.timeout(options.timeoutMs) });
+        options.log?.info({ coreApi: { ...call, status: response.status, ms: Math.round(performance.now() - started) } }, "core API call");
+        return response;
+      } catch (error) {
+        options.log?.warn({ coreApi: call, err: error }, "core API call failed");
+        throw error;
+      }
+    },
   });
 }
 
