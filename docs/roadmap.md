@@ -41,3 +41,4 @@ Devin builds autonomously. The owner sets architecture and drafts tickets with C
 1. Owner and Claude draft the phase's tickets as GitHub issues: service, acceptance criteria, the test that proves it, dependencies.
 2. Owner hands tickets to Devin.
 3. Devin's results, questions and blockers come back to Claude for the next round of tickets or fixes.
+
