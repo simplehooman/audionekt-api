@@ -196,6 +196,50 @@ sealed interface Area {
     }
 }
 
+/**
+ * Batch lookups (`ids`, `venue_ids`): comma-separated or repeated UUIDs, at most [MAX]. An
+ * `ids` lookup returns the rows in the order asked for, skipping unknown ids, on one page.
+ */
+object Ids {
+    const val MAX = 200
+
+    /** Parses [values], dropping duplicates; null when the parameter is absent. */
+    fun parse(
+        values: List<String>?,
+        parameter: String,
+    ): List<UUID>? {
+        if (values == null) return null
+        val raw = values.flatMap { it.split(',') }.map { it.trim() }.filter { it.isNotEmpty() }
+        if (raw.isEmpty()) throw InvalidParameterException(parameter, "$parameter needs at least one id")
+        if (raw.size > MAX) throw InvalidParameterException(parameter, "$parameter takes at most $MAX ids")
+        return raw
+            .map { value ->
+                runCatching { UUID.fromString(value) }.getOrNull()?.takeIf { it.toString() == value.lowercase() }
+                    ?: throw InvalidParameterException(parameter, "'$value' is not a UUID")
+            }.distinct()
+    }
+
+    /** Rejects [parameter] together with any of [others] that is present. */
+    fun alone(
+        parameter: String,
+        others: Map<String, Any?>,
+    ) {
+        others.entries.firstOrNull { it.value != null }?.let {
+            throw InvalidParameterException(parameter, "$parameter can't be combined with ${it.key}")
+        }
+    }
+
+    /** [rows] in the order of [ids]. */
+    fun <T> ordered(
+        ids: List<UUID>,
+        rows: List<T>,
+        id: (T) -> UUID,
+    ): List<T> {
+        val byId = rows.associateBy(id)
+        return ids.mapNotNull { byId[it] }
+    }
+}
+
 /** A page of results. [nextCursor] is null on the last page. */
 data class Page<T>(
     val items: List<T>,

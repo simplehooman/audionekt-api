@@ -1,6 +1,7 @@
 package com.audionekt.core.events.internal
 
 import com.audionekt.core.places.api.AreaParams
+import com.audionekt.core.places.api.Ids
 import com.audionekt.core.places.api.InvalidParameterException
 import com.audionekt.core.places.api.Limit
 import com.audionekt.core.places.api.NotFoundException
@@ -17,6 +18,14 @@ import java.util.UUID
 
 private const val FROM = "Inclusive. ISO-8601 date-time with offset, or a date (the show's local date). Default: now"
 private const val TO = "Inclusive. ISO-8601 date-time with offset, or a date (the show's local date). Default: from now + 90 days"
+
+private const val VENUE_IDS =
+    "Comma-separated venue ids, at most 200: returns those venues in this order, skipping unknown ids, on one page. " +
+        "Can't be combined with other parameters"
+
+private const val SHOW_IDS =
+    "Comma-separated show ids, at most 200: returns those shows, whatever their date or status, in this order, " +
+        "skipping unknown ids, on one page. Can't be combined with other parameters"
 
 @RestController
 @Tag(name = "events")
@@ -36,13 +45,26 @@ class EventsController(
         @RequestParam("has_upcoming_shows", required = false) hasUpcomingShows: Boolean?,
         @Parameter(description = "1 to 200, default 50") @RequestParam(required = false) limit: Int?,
         @Parameter(description = "next_cursor of the previous page") @RequestParam(required = false) cursor: String?,
-    ): Page<Venue> =
-        repository.venues(
+        @Parameter(
+            description = VENUE_IDS,
+        )
+        @RequestParam(required = false) ids: List<String>?,
+    ): Page<Venue> {
+        Ids.parse(ids, "ids")?.let {
+            Ids.alone(
+                "ids",
+                areaParams(near, radiusM, bbox, neighborhood, metro) +
+                    mapOf("has_upcoming_shows" to hasUpcomingShows, "limit" to limit, "cursor" to cursor),
+            )
+            return Page(repository.venuesByIds(it), null)
+        }
+        return repository.venues(
             places.resolveArea(AreaParams(near, radiusM, bbox, neighborhood, metro)),
             hasUpcomingShows,
             cursor,
             Limit.of(limit),
         )
+    }
 
     @GetMapping("/venues/{id}")
     @Operation(summary = "A venue")
@@ -60,7 +82,7 @@ class EventsController(
         @Parameter(description = "1 to 200, default 50") @RequestParam(required = false) limit: Int?,
         @Parameter(description = "next_cursor of the previous page") @RequestParam(required = false) cursor: String?,
     ): Page<Show> {
-        val filter = filter(from, to, status, null).copy(venueId = id)
+        val filter = filter(from, to, status, null).copy(venueIds = setOf(id))
         repository.venue(id) ?: throw NotFoundException("no venue $id")
         return repository.shows(filter, null, cursor, Limit.of(limit))
     }
@@ -80,8 +102,30 @@ class EventsController(
         @RequestParam(required = false) status: List<String>?,
         @Parameter(description = "1 to 200, default 50") @RequestParam(required = false) limit: Int?,
         @Parameter(description = "next_cursor of the previous page") @RequestParam(required = false) cursor: String?,
+        @Parameter(
+            description = SHOW_IDS,
+        )
+        @RequestParam(required = false) ids: List<String>?,
+        @Parameter(description = "Comma-separated venue ids, at most 200: only shows at these venues")
+        @RequestParam("venue_ids", required = false) venueIds: List<String>?,
     ): Page<Show> {
-        val filter = filter(from, to, status, genre)
+        Ids.parse(ids, "ids")?.let {
+            Ids.alone(
+                "ids",
+                areaParams(near, radiusM, bbox, neighborhood, metro) +
+                    mapOf(
+                        "from" to from,
+                        "to" to to,
+                        "genre" to genre,
+                        "status" to status,
+                        "venue_ids" to venueIds,
+                        "limit" to limit,
+                        "cursor" to cursor,
+                    ),
+            )
+            return Page(repository.showsByIds(it), null)
+        }
+        val filter = filter(from, to, status, genre).copy(venueIds = Ids.parse(venueIds, "venue_ids")?.toSet())
         val area = places.resolveArea(AreaParams(near, radiusM, bbox, neighborhood, metro))
         return repository.shows(filter, area, cursor, Limit.of(limit))
     }
@@ -91,6 +135,14 @@ class EventsController(
     fun show(
         @PathVariable id: UUID,
     ): Show = repository.show(id) ?: throw NotFoundException("no show $id")
+
+    private fun areaParams(
+        near: String?,
+        radiusM: Int?,
+        bbox: String?,
+        neighborhood: String?,
+        metro: String?,
+    ): Map<String, Any?> = mapOf("near" to near, "radius_m" to radiusM, "bbox" to bbox, "neighborhood" to neighborhood, "metro" to metro)
 
     private fun filter(
         from: String?,

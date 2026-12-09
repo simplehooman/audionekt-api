@@ -2,6 +2,7 @@ package com.audionekt.core.places.internal
 
 import com.audionekt.core.places.api.Area
 import com.audionekt.core.places.api.Cursor
+import com.audionekt.core.places.api.Ids
 import com.audionekt.core.places.api.LatLng
 import com.audionekt.core.places.api.Neighborhood
 import com.audionekt.core.places.api.Page
@@ -80,6 +81,16 @@ class PlacesRepository(
         p.id, p.name, p.category, ST_Y(p.location::geometry) AS lat, ST_X(p.location::geometry) AS lng,
         p.address_line1, p.address_line2, p.city, p.state, p.postal_code, p.country, p.website, p.phone
         """
+
+    fun byIds(ids: List<UUID>): List<PlaceSummary> =
+        Ids.ordered(
+            ids,
+            jdbc
+                .sql("SELECT $columns FROM places p WHERE p.id IN (:ids)")
+                .param("ids", ids)
+                .query { rs, _ -> summary(rs, null) }
+                .list(),
+        ) { it.id }
 
     fun list(
         categories: Set<String>,
