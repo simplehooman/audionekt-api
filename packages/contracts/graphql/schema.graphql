@@ -272,8 +272,6 @@ type Show {
   performers: [String!]!
   "Where to buy tickets, on the ticketing source."
   ticketUrl: String
-  "Image URL."
-  imageUrl: String
   "Where the show is."
   venue: Venue!
   "Metres from the `near` point of the query to the venue. Null unless the list was searched with `near`."
