@@ -125,6 +125,32 @@ services:
       start_period: 15m
       start_interval: 2s
 
+  martin:
+    # Official image; multi-arch (native amd64 and arm64).
+    image: ghcr.io/maplibre/martin:2.1.0
+    command: ["--config", "/config/config.yaml", "--no-tui"]
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?set in .env}
+      TILES_DB_PASSWORD: ${TILES_DB_PASSWORD:?set in .env}
+      MARTIN_CORS_ORIGIN: ${MARTIN_CORS_ORIGIN:?set in .env}
+      MARTIN_CORS_ORIGIN_TOOLS: ${MARTIN_CORS_ORIGIN_TOOLS:?set in .env}
+    volumes:
+      - ./infra/martin/config.yaml:/config/config.yaml:ro
+      - ./infra/martin/data:/data:ro
+    ports:
+      - "127.0.0.1:${MARTIN_PORT:-3001}:3000"
+    depends_on:
+      # core-api's migrations create the tiles schema and the tiles_reader role.
+      core-api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/martin", "health"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+      start_interval: 1s
+
 volumes:
   postgres-data:
   rabbitmq-data:

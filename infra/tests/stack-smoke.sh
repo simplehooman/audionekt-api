@@ -5,7 +5,7 @@ cd "$(dirname "$0")/../.."
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
-for svc in postgres rabbitmq redis core-api ingestion; do
+for svc in postgres rabbitmq redis core-api ingestion martin; do
   id=$(docker compose ps -q "$svc")
   [[ -n "$id" ]] || fail "$svc is not running"
   health=$(docker inspect -f '{{.State.Health.Status}}' "$id")
@@ -49,3 +49,16 @@ both=$(sql "SELECT count(*) FROM (SELECT place_id FROM place_sources GROUP BY pl
 neighborhoods=$(sql "SELECT count(*) FROM neighborhoods WHERE ST_IsValid(boundary);")
 [[ "$neighborhoods" == 77 ]] || fail "$neighborhoods valid neighborhoods, want 77"
 echo "ok: seed has $venues venues with upcoming shows, ${places%%:*} places ($both in both sources), $neighborhoods neighborhoods"
+
+# Martin: only the published tiles functions (plus basemap after `task basemap`), and a
+# non-empty z12 tile over the Loop from each data source.
+martin="http://$(docker compose port martin 3000)"
+catalog=$(curl -fsS "$martin/catalog") || fail "martin catalog"
+sources=$(python3 -c 'import json, sys; print(" ".join(sorted(json.load(sys.stdin)["tiles"])))' <<<"$catalog")
+[[ "$sources" == "neighborhoods places venues" || "$sources" == "basemap neighborhoods places venues" ]] \
+  || fail "martin sources: $sources"
+for src in venues places neighborhoods; do
+  read -r code bytes < <(curl -sS -o /dev/null -w '%{http_code} %{size_download}\n' "$martin/$src/12/1050/1521")
+  [[ "$code" == 200 ]] && (( bytes > 0 )) || fail "martin $src z12 Chicago tile: HTTP $code, $bytes bytes"
+done
+echo "ok: martin serves $sources; z12 Chicago tiles are non-empty"

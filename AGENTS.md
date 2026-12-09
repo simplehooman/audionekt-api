@@ -11,11 +11,11 @@ This file is the source of truth for coding agents (Devin, Claude Code) working 
 | `apps/bff` | GraphQL schema the UI consumes; aggregates core API calls | TypeScript + Apollo Server | 2 |
 | `packages/contracts` | GraphQL schema and versioned event schemas | GraphQL / JSON Schema | 2 |
 | `services/realtime` | WebSocket connections, notifications, later chat | Go | 4 |
-| `infra` | Local infrastructure images (`infra/postgres`: Postgres + PostGIS) and stack smoke tests | Dockerfile / shell | 0 |
+| `infra` | Local infrastructure images and config (`infra/postgres`: Postgres + PostGIS; `infra/martin`: Martin vector tiles) and stack smoke tests | Dockerfile / shell | 0 |
 | `docs/adr` | Architecture decisions | Markdown | — |
 | `docs/conventions` | Database and core API module conventions | Markdown | — |
 
-Local infrastructure (Postgres + PostGIS, RabbitMQ, Redis, later Martin) and the core API run via `docker-compose.yml`, configured by `.env` (copied from `.env.example`).
+Local infrastructure (Postgres + PostGIS, RabbitMQ, Redis, Martin) and the core API run via `docker-compose.yml`, configured by `.env` (copied from `.env.example`).
 
 Inside the core API (`com.audionekt.core`), the top-level modules are `users`, `social`, `places`, `events` and `listings`. Each one exposes only its `api` package; `ModularityTest` fails the build on any other cross-module access. See `docs/conventions/modules.md`. Migrations live in `services/core-api/src/main/resources/db/migration` (Flyway); see `docs/conventions/database.md`.
 
@@ -29,6 +29,7 @@ task test        # core API and ingestion tests (Testcontainers); core API cover
 task ingest -- <source>  # run one ingestion sync against the running stack (fixtures by default)
 task ingest:live         # run every live source once (network; TICKETMASTER_API_KEY in .env)
 task test:stack  # smoke-test the running stack
+task basemap     # download the Chicago Protomaps basemap for Martin (network; optional)
 task down        # stop the stack
 task reset       # stop and wipe local data
 task gen         # generate code from contracts (Phase 2+)

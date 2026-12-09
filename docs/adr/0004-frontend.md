@@ -24,3 +24,4 @@ The frontend lives in its own repo, separate from this API monorepo, and gets it
 
 - The map component is the long pole and gets its own milestone.
 - Martin is the one new server-side piece in this repo. Per-user or private data stays on GraphQL, because tiles are public and cacheable.
+- Until the deploy phase (ADR-0009: everything stays local), Martin also serves the basemap. It reads a Chicago extract of a pinned Protomaps daily build from a local PMTiles file that `task basemap` downloads. `task up` works without it. Uploading the basemap to Cloudflare R2, and pointing the map config at it, happens in Phase 9.
