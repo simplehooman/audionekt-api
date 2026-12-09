@@ -39,6 +39,7 @@ jobs:
             core-api:
               - 'services/core-api/**'
               - 'infra/postgres/**'
+              - 'packages/contracts/openapi/**'
               - 'Taskfile.yml'
               - '.github/workflows/core-api.yml'
 

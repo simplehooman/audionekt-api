@@ -36,6 +36,8 @@ task gen         # generate code from contracts (Phase 2+)
 
 Core API only, from `services/core-api`: `./gradlew ktlintCheck` (lint), `./gradlew ktlintFormat` (fix formatting), `./gradlew test`.
 
+The core API's OpenAPI spec is committed as `packages/contracts/openapi/core-api.json` (the BFF generates its client from it). `OpenApiContractTest` fails `./gradlew test` when it differs from what the app serves at `/v3/api-docs`; after changing an endpoint, regenerate it from `services/core-api` with `./gradlew updateOpenApi` and commit the result.
+
 Ingestion runs in `INGEST_MODE=fixtures` by default: every source reads `services/ingestion/fixtures`, and a fresh `task up` seeds the database from them with no keys or network. `INGEST_MODE=live` uses the real sources on a schedule; the Ticketmaster key goes in `.env` as `TICKETMASTER_API_KEY`. Tests and CI never call live sources. See `services/ingestion/README.md`.
 
 Ingestion only, from `services/ingestion`: `go vet ./...`, `golangci-lint run`, `go test -race ./...`. Ingestion tests that need Postgres use `internal/testdb`, which builds `infra/postgres` and applies the core API's migrations with the `flyway/flyway` image at core-api's pinned version; never copy the schema into Go.
@@ -45,7 +47,7 @@ Tests are required for every change:
 - Any test that boots the Spring context extends `IntegrationTest`, which runs the app against a Testcontainers Postgres built from `infra/postgres`. There is no in-memory database; don't add one.
 - New modules must keep `ModularityTest` green.
 
-CI (`.github/workflows/core-api.yml`) runs `core-api / lint`, `core-api / build and test` (including the coverage gate) and `core-api / image build (amd64|arm64)` whenever a PR touches the core API. `.github/workflows/ingestion.yml` does the same for ingestion: `ingestion / lint` (`go vet`, `golangci-lint`), `ingestion / test` (`go test -race`) and `ingestion / image build (amd64|arm64)` on native runners. Otherwise those jobs are skipped `.github/workflows/contracts.yml` runs `contracts / graphql schema` (SDL validates, everything described) and `contracts / graphql breaking changes` (GraphQL Inspector against the base branch; breaking changes need the `breaking-change` label) when a PR touches `packages/contracts`; see `packages/contracts/README.md`.
+CI (`.github/workflows/core-api.yml`) runs `core-api / lint`, `core-api / build and test` (including the coverage gate) and `core-api / image build (amd64|arm64)` whenever a PR touches the core API or `packages/contracts/openapi`. `.github/workflows/ingestion.yml` does the same for ingestion: `ingestion / lint` (`go vet`, `golangci-lint`), `ingestion / test` (`go test -race`) and `ingestion / image build (amd64|arm64)` on native runners. Otherwise those jobs are skipped. `.github/workflows/contracts.yml` runs `contracts / graphql schema` (SDL validates, everything described) and `contracts / graphql breaking changes` (GraphQL Inspector against the base branch; breaking changes need the `breaking-change` label) when a PR touches `packages/contracts`; see `packages/contracts/README.md`.
 
 ## Ticket rules
 

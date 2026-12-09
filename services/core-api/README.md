@@ -8,7 +8,7 @@ Modules talk to each other only through public module interfaces. See [ADR-0001]
 
 ## HTTP API
 
-Read-only, JSON with snake_case fields. Errors are `application/problem+json`; a 400 names the bad query parameter in `parameter`. springdoc serves the OpenAPI spec at `/v3/api-docs`, which you can import into Postman (Import → Link → `http://localhost:8080/v3/api-docs`).
+Read-only, JSON with snake_case fields. Errors are `application/problem+json`; a 400 names the bad query parameter in `parameter`. springdoc serves the OpenAPI spec at `/v3/api-docs`, which you can import into Postman (Import → Link → `http://localhost:8080/v3/api-docs`). The same spec is committed as `packages/contracts/openapi/core-api.json`; `OpenApiContractTest` fails when they differ, and `./gradlew updateOpenApi` regenerates it.
 
 | Endpoint | Notes |
 | --- | --- |
