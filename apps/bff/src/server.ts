@@ -12,6 +12,7 @@ import express from "express";
 import type { Config } from "./config.js";
 import type { Context } from "./context.js";
 import { createCoreApi } from "./coreApi.js";
+import { createLoaders } from "./loaders.js";
 import type { Resolvers } from "./generated/graphql.js";
 import { typeDefs } from "./generated/schema.js";
 import { depthLimit, firstLimit } from "./limits.js";
@@ -109,12 +110,15 @@ export async function createBff({ config, log, resolvers = defaultResolvers, fet
     expressMiddleware(apollo, {
       context: async ({ res }) => {
         const requestId = res.locals.requestId as string;
-        return {
+        const requestLog = res.locals.log as Logger;
+        const coreApi = createCoreApi({
+          baseUrl: config.coreApiUrl,
           requestId,
-          log: res.locals.log as Logger,
-          config,
-          coreApi: createCoreApi({ baseUrl: config.coreApiUrl, requestId, timeoutMs: config.coreApiTimeoutMs, fetch }),
-        };
+          timeoutMs: config.coreApiTimeoutMs,
+          log: requestLog,
+          fetch,
+        });
+        return { requestId, log: requestLog, config, coreApi, loaders: createLoaders(coreApi, requestLog) };
       },
     }),
   );

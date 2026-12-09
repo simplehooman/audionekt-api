@@ -1,22 +1,24 @@
 import { Kind, type GraphQLResolveInfo, type SelectionSetNode } from "graphql";
 
-/** Whether the field being resolved selects `name` among its subfields, including through fragments. */
-export function selects(info: GraphQLResolveInfo, name: string): boolean {
+/** Names of the subfields the field being resolved selects, including through fragments. */
+export function selectedFields(info: GraphQLResolveInfo): Set<string> {
+  const names = new Set<string>();
   const seen = new Set<string>();
-  const search = (selectionSet: SelectionSetNode | undefined): boolean =>
-    (selectionSet?.selections ?? []).some((selection) => {
-      switch (selection.kind) {
-        case Kind.FIELD:
-          return selection.name.value === name;
-        case Kind.INLINE_FRAGMENT:
-          return search(selection.selectionSet);
-        case Kind.FRAGMENT_SPREAD: {
-          const fragmentName = selection.name.value;
-          if (seen.has(fragmentName)) return false;
-          seen.add(fragmentName);
-          return search(info.fragments[fragmentName]?.selectionSet);
-        }
+  const collect = (selectionSet: SelectionSetNode | undefined): void => {
+    for (const selection of selectionSet?.selections ?? []) {
+      if (selection.kind === Kind.FIELD) names.add(selection.name.value);
+      else if (selection.kind === Kind.INLINE_FRAGMENT) collect(selection.selectionSet);
+      else if (!seen.has(selection.name.value)) {
+        seen.add(selection.name.value);
+        collect(info.fragments[selection.name.value]?.selectionSet);
       }
-    });
-  return info.fieldNodes.some((node) => search(node.selectionSet));
+    }
+  };
+  for (const node of info.fieldNodes) collect(node.selectionSet);
+  return names;
+}
+
+/** Whether the field being resolved selects `name` among its subfields. */
+export function selects(info: GraphQLResolveInfo, name: string): boolean {
+  return selectedFields(info).has(name);
 }

@@ -60,7 +60,6 @@ Logs are JSON lines on stdout (pino). Every request gets an `x-request-id` (the 
   - A `400` problem+json becomes `BAD_USER_INPUT`, carrying the core API's `detail` (and `parameter` when it names one).
   - A `404` on a single lookup (`place`, `venue`, `show`, …) becomes `null`.
   - Anything else becomes `INTERNAL_SERVER_ERROR` with the message `Internal server error`. The cause is logged, never returned.
-- **Not yet built:** venue and show fields answer `NOT_IMPLEMENTED` until P2-9.
 
 ## Resolvers
 
@@ -73,10 +72,21 @@ Resolvers return core API objects (`src/models.ts`, wired up as codegen `mappers
 | `Metro.neighborhoods` | `GET /metros/{slug}/neighborhoods`, with `geometry=true` only when the query selects `boundary` |
 | `places(area, categories, first, after)` | `GET /places` |
 | `place(id)` | `GET /places/{id}` |
+| `venues(area, hasUpcomingShows, first, after)` | `GET /venues` |
+| `venue(id)` | `GET /venues/{id}` |
+| `Venue.shows` | Default window: batched `GET /shows?venue_ids=` (DataLoader). With `window`, `statuses` or `after`: `GET /shows?venue_ids=<this venue>`, one call per venue |
+| `shows(area, window, genres, statuses, first, after)` | `GET /shows` |
+| `show(id)` | `GET /shows/{id}`, whatever its status |
+| `Show.venue` | The summary embedded in the show when only `id`, `name` and `location` are selected; otherwise batched `GET /venues?ids=` (DataLoader) |
 | `mapConfig` | none: built from `MARTIN_PUBLIC_URL` and `MARTIN_BASEMAP` |
 
 - **Areas:** `AreaInput` is `@oneOf`, so GraphQL rejects more than one kind. `near` becomes `near=lat,lng&radius_m`, `bbox` becomes `bbox=minLng,minLat,maxLng,maxLat`, and `neighborhood` becomes `neighborhood` (plus `metro`).
 - **Paging:** `first` becomes `limit` and `after` becomes `cursor`. The core API's `next_cursor` becomes `pageInfo.endCursor`, and `hasNextPage` is whether it is set. `first: 0` returns an empty page without calling the core API.
+- **DataLoader:** every request gets its own loaders (`src/loaders.ts`), so nothing is cached across requests. `venues(first: 50) { nodes { shows { nodes { name } } } }` is two core API calls: `/venues`, then one `/shows?venue_ids=…&limit=200` for all 50 venues. The batch keeps paging only while some venue might have more shows than it needs.
+- **Argumented `Venue.shows` is per venue.** A `window`, `statuses` or `after` on a nested `Venue.shows` costs one core API call per venue in the page, because the core API pages one show list at a time. Prefer top-level `shows(area: …)` for that.
+- **Batched paging:** batched `Venue.shows` knows `hasNextPage` from the batch. Its `endCursor` needs one more call for that venue, made only when `endCursor` is selected and another page exists.
+- **Scalars:** `DateTime` is passed through with its offset (e.g. `2030-01-15T20:00:00-06:00`); `Date` is `YYYY-MM-DD`, a show's local date.
+- **Logging:** every core API call is logged at `info` as `core API call` with method, path and query, status and duration, under the request's `requestId`.
 - **Map config:** TileJSON URLs are `MARTIN_PUBLIC_URL/<source>`. Zoom ranges and attribution match the `tiles.*` functions: `venues` and `places` are zoom 10–16, `© OpenStreetMap contributors, Overture Maps Foundation`. `neighborhoods` is zoom 8–16, `City of Chicago`. `basemap` is zoom 0–15, `Protomaps, © OpenStreetMap contributors`.
 
 ## Tests

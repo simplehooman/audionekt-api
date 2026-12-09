@@ -1,18 +1,38 @@
-import { GraphQLError } from "graphql";
+import type { GraphQLResolveInfo } from "graphql";
 import { areaQuery } from "./area.js";
 import { connection, emptyConnection } from "./connection.js";
-import { unwrap, unwrapOrNull } from "./coreApi.js";
-import type { PlaceCategory, Resolvers } from "./generated/graphql.js";
+import { unwrap, unwrapOrNull, type CoreApi } from "./coreApi.js";
+import type { PlaceCategory, Resolvers, ShowStatus, TimeWindowInput } from "./generated/graphql.js";
+import type { Logger } from "./logger.js";
 import { mapConfig } from "./mapConfig.js";
-import type { PlaceModel } from "./models.js";
+import type { PlaceModel, ShowModel, VenueModel } from "./models.js";
 import { DateScalar, DateTimeScalar, GeoJSONScalar } from "./scalars.js";
-import { selects } from "./selection.js";
+import { selectedFields, selects } from "./selection.js";
 
-function notImplemented(): never {
-  throw new GraphQLError("Not implemented yet", { extensions: { code: "NOT_IMPLEMENTED" } });
+/** Fields of the venue summary embedded in every show; selecting only these needs no venue lookup. */
+const VENUE_SUMMARY_FIELDS = new Set(["id", "name", "location", "__typename"]);
+
+function windowQuery(window: TimeWindowInput | null | undefined): { from?: string; to?: string } {
+  return { ...(window?.from ? { from: window.from } : {}), ...(window?.to ? { to: window.to } : {}) };
 }
 
-/** Venue and show resolvers land in P2-9. */
+function statusQuery(statuses: readonly ShowStatus[] | null | undefined): { status?: string[] } {
+  return statuses?.length ? { status: statuses.map((status) => status.toLowerCase()) } : {};
+}
+
+function page(first: number | null | undefined, after: string | null | undefined, fallback: number) {
+  return { limit: first ?? fallback, ...(after ? { cursor: after } : {}) };
+}
+
+/** One page of a venue's shows with explicit arguments: one core API call per venue. */
+async function venueShows(coreApi: CoreApi, log: Logger, query: Record<string, unknown> & { limit: number }) {
+  return connection(unwrap(await coreApi.GET("/shows", { params: { query } }), log));
+}
+
+function distance(row: { distance_m?: number | null } | object): number | null {
+  return "distance_m" in row ? (row.distance_m ?? null) : null;
+}
+
 export const resolvers: Resolvers = {
   DateTime: DateTimeScalar,
   Date: DateScalar,
@@ -23,33 +43,51 @@ export const resolvers: Resolvers = {
     metro: async (_parent, { slug }, { coreApi, log }) =>
       unwrapOrNull(await coreApi.GET("/metros/{slug}", { params: { path: { slug } } }), log),
     places: async (_parent, { area, categories, first, after }, { coreApi, log }) => {
-      const limit = first ?? 50;
-      if (limit === 0) return emptyConnection<PlaceModel>();
+      if (first === 0) return emptyConnection<PlaceModel>();
       const query = {
         ...areaQuery(area),
         ...(categories?.length ? { category: categories.map((category) => category.toLowerCase()) } : {}),
-        limit,
-        ...(after ? { cursor: after } : {}),
+        ...page(first, after, 50),
       };
       return connection(unwrap(await coreApi.GET("/places", { params: { query } }), log));
     },
     place: async (_parent, { id }, { coreApi, log }) =>
       unwrapOrNull(await coreApi.GET("/places/{id}", { params: { path: { id } } }), log),
-    venues: notImplemented,
-    venue: notImplemented,
-    shows: notImplemented,
-    show: notImplemented,
+    venues: async (_parent, { area, hasUpcomingShows, first, after }, { coreApi, log }) => {
+      if (first === 0) return emptyConnection<VenueModel>();
+      const query = {
+        ...areaQuery(area),
+        ...(hasUpcomingShows != null ? { has_upcoming_shows: hasUpcomingShows } : {}),
+        ...page(first, after, 50),
+      };
+      return connection(unwrap(await coreApi.GET("/venues", { params: { query } }), log));
+    },
+    venue: async (_parent, { id }, { coreApi, log }) =>
+      unwrapOrNull(await coreApi.GET("/venues/{id}", { params: { path: { id } } }), log),
+    shows: async (_parent, { area, window, genres, statuses, first, after }, { coreApi, log }) => {
+      if (first === 0) return emptyConnection<ShowModel>();
+      const query = {
+        ...areaQuery(area),
+        ...windowQuery(window),
+        ...(genres?.length ? { genre: [...genres] } : {}),
+        ...statusQuery(statuses),
+        ...page(first, after, 50),
+      };
+      return connection(unwrap(await coreApi.GET("/shows", { params: { query } }), log));
+    },
+    show: async (_parent, { id }, { coreApi, log }) =>
+      unwrapOrNull(await coreApi.GET("/shows/{id}", { params: { path: { id } } }), log),
     mapConfig: (_parent, _args, { config }) => mapConfig(config),
   },
   Metro: {
     // geometry=true only when the query selects Neighborhood.boundary.
     neighborhoods: async ({ slug }, _args, { coreApi, log }, info) => {
       const geometry = selects(info, "boundary");
-      const page = unwrap(
+      const result = unwrap(
         await coreApi.GET("/metros/{slug}/neighborhoods", { params: { path: { slug }, query: { geometry } } }),
         log,
       );
-      return page.items;
+      return result.items;
     },
   },
   Neighborhood: {
@@ -57,9 +95,49 @@ export const resolvers: Resolvers = {
   },
   Place: {
     category: ({ category }) => category.toUpperCase() as PlaceCategory,
-    distanceM: (place) => ("distance_m" in place ? (place.distance_m ?? null) : null),
+    distanceM: distance,
   },
   Address: {
     postalCode: ({ postal_code }) => postal_code ?? null,
+  },
+  Venue: {
+    address: (venue) => ("address" in venue ? venue.address : null),
+    url: (venue) => ("url" in venue ? (venue.url ?? null) : null),
+    imageUrl: (venue) => ("image_url" in venue ? (venue.image_url ?? null) : null),
+    distanceM: distance,
+    // The default window is batched across every venue being resolved (one core API call);
+    // any argument (window, statuses, after) means one call per venue.
+    shows: async (venue, { window, statuses, first, after }, { coreApi, log, loaders }) => {
+      const limit = first ?? 20;
+      if (limit === 0) return emptyConnection<ShowModel>();
+      if (window || statuses || after) {
+        const query = { venue_ids: [venue.id], ...windowQuery(window), ...statusQuery(statuses), ...page(limit, after, 20) };
+        return venueShows(coreApi, log, query);
+      }
+      const shows = await loaders.showsByVenue.load({ venueId: venue.id, first: limit });
+      const hasNextPage = shows.length > limit;
+      // The core API's cursors are opaque, so the venue's own cursor costs a call, made only when selected.
+      const endCursor = hasNextPage
+        ? async () => (await venueShows(coreApi, log, { venue_ids: [venue.id], limit })).pageInfo.endCursor
+        : null;
+      return { nodes: shows.slice(0, limit), pageInfo: { endCursor, hasNextPage } };
+    },
+  },
+  Show: {
+    startsAt: ({ starts_at }) => starts_at,
+    localDate: ({ local_date }) => local_date,
+    timeTba: ({ time_tba }) => time_tba,
+    status: ({ status }) => status.toUpperCase() as ShowStatus,
+    subGenre: ({ sub_genre }) => sub_genre ?? null,
+    ticketUrl: ({ ticket_url }) => ticket_url ?? null,
+    imageUrl: ({ image_url }) => image_url ?? null,
+    distanceM: distance,
+    venue: async ({ venue }, _args, { loaders }, info: GraphQLResolveInfo) => {
+      if ([...selectedFields(info)].every((field) => VENUE_SUMMARY_FIELDS.has(field))) return venue;
+      return (await loaders.venue.load(venue.id)) ?? venue;
+    },
+  },
+  PageInfo: {
+    endCursor: ({ endCursor }) => (typeof endCursor === "function" ? endCursor() : endCursor),
   },
 };
