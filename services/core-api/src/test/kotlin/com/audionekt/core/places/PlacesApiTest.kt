@@ -302,6 +302,33 @@ class PlacesApiTest : IntegrationTest() {
             assertTrue(paths.has(path), "missing $path")
         }
         val params = paths["/places"]["get"]["parameters"].list().map { it["name"].asString() }.toSet()
-        assertTrue(params.containsAll(setOf("category", "near", "radius_m", "bbox", "neighborhood", "limit", "cursor")), "$params")
+        assertTrue(params.containsAll(setOf("category", "near", "radius_m", "bbox", "neighborhood", "limit", "cursor", "ids")), "$params")
+    }
+
+    @Test
+    fun `ids returns those places in order, skipping unknown ids`() {
+        val a = placeAt("A", 100.0)
+        val b = placeAt("B", 200.0, category = "recording_studio")
+        placeAt("C", 300.0)
+        val unknown = UUID.randomUUID()
+        val page = getJson("/places?ids=$b,$unknown,$a,$b")
+        assertEquals(listOf("B", "A"), page["items"].list().map { it["name"].asString() })
+        assertTrue(page["next_cursor"].isNull)
+        assertEquals(listOf("A"), names("/places?ids=$unknown&ids=$a"))
+        assertEquals(emptyList(), names("/places?ids=$unknown"))
+        val ids = List(200) { UUID.randomUUID() }
+        assertEquals(listOf("A"), names("/places?ids=${(ids.drop(1) + a).joinToString(",")}"))
+        for ((url, parameter) in listOf(
+            "/places?ids=${(ids + a).joinToString(",")}" to "ids",
+            "/places?ids=" to "ids",
+            "/places?ids=nope" to "ids",
+            "/places?ids=$a&near=$lat,$lng&radius_m=10" to "ids",
+            "/places?ids=$a&bbox=-88,41,-87,42" to "ids",
+            "/places?ids=$a&neighborhood=pilsen" to "ids",
+            "/places?ids=$a&category=record_store" to "ids",
+            "/places?ids=$a&cursor=x" to "ids",
+        )) {
+            assertEquals(parameter, problem(url, 400)["parameter"].asString(), url)
+        }
     }
 }

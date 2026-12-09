@@ -299,7 +299,9 @@ class EventsApiTest : IntegrationTest() {
         }
         val params = paths["/shows"]["get"]["parameters"].list().map { it["name"].asString() }.toSet()
         assertTrue(
-            params.containsAll(setOf("near", "radius_m", "bbox", "neighborhood", "from", "to", "genre", "status", "cursor")),
+            params.containsAll(
+                setOf("near", "radius_m", "bbox", "neighborhood", "from", "to", "genre", "status", "cursor", "ids", "venue_ids"),
+            ),
             "$params",
         )
     }
@@ -368,5 +370,65 @@ class EventsApiTest : IntegrationTest() {
             assertEquals(ids.size, seen.size, base)
             assertEquals(ids.toSet(), seen.toSet(), base)
         }
+    }
+
+    @Test
+    fun `ids returns those venues and shows in order, whatever their date or status`() {
+        val a = venue("A")
+        val b = venue("B")
+        venue("C")
+        val past = show(a, "Past", at("2020-01-01T02:00:00Z"))
+        val cancelled = show(b, "Cancelled", at("2030-01-01T02:00:00Z"), status = "cancelled")
+        show(b, "Other", at("2030-01-02T02:00:00Z"))
+        val unknown = UUID.randomUUID()
+
+        val venues = getJson("/venues?ids=$b,$unknown,$a")
+        assertEquals(listOf("B", "A"), venues["items"].list().map { it["name"].asString() })
+        assertTrue(venues["next_cursor"].isNull)
+        val shows = getJson("/shows?ids=$cancelled,$unknown,$past")
+        assertEquals(listOf("Cancelled", "Past"), shows["items"].list().map { it["name"].asString() })
+        assertEquals(b.toString(), shows["items"][0]["venue"]["id"].asString())
+        assertTrue(shows["next_cursor"].isNull)
+
+        val ids = List(200) { UUID.randomUUID() }
+        assertEquals(listOf("A"), names("/venues?ids=${(ids.drop(1) + a).joinToString(",")}"))
+        for ((url, parameter) in listOf(
+            "/venues?ids=${(ids + a).joinToString(",")}" to "ids",
+            "/shows?ids=${(ids + past).joinToString(",")}" to "ids",
+            "/venues?ids=$a&near=$lat,$lng&radius_m=10" to "ids",
+            "/venues?ids=$a&neighborhood=pilsen" to "ids",
+            "/venues?ids=$a&has_upcoming_shows=true" to "ids",
+            "/shows?ids=$past&bbox=-88,41,-87,42" to "ids",
+            "/shows?ids=$past&from=2030-01-01" to "ids",
+            "/shows?ids=$past&venue_ids=$a" to "ids",
+            "/shows?ids=$past&limit=10" to "ids",
+            "/shows?ids=not-a-uuid" to "ids",
+        )) {
+            assertEquals(parameter, problem(url, 400)["parameter"].asString(), url)
+        }
+    }
+
+    @Test
+    fun `venue_ids lists shows of several venues with the usual window and status filters`() {
+        val a = venue("A", 100.0)
+        val b = venue("B", 200.0)
+        val c = venue("C", 300.0)
+        show(a, "A in", at("2030-03-01T02:00:00Z"))
+        show(a, "A after", at("2030-04-02T02:00:00Z"))
+        show(b, "B in", at("2030-03-02T02:00:00Z"))
+        show(b, "B cancelled", at("2030-03-03T02:00:00Z"), status = "cancelled")
+        show(c, "C in", at("2030-03-04T02:00:00Z"))
+        val window = "from=2030-02-28&to=2030-03-31"
+
+        val page = getJson("/shows?venue_ids=$a,$b&$window")
+        assertEquals(listOf("A in", "B in"), page["items"].list().map { it["name"].asString() })
+        assertEquals(listOf(a, b).map { it.toString() }, page["items"].list().map { it["venue"]["id"].asString() })
+        assertEquals(listOf("A in", "B in", "B cancelled"), names("/shows?venue_ids=$a&venue_ids=$b&$window&status=scheduled,cancelled"))
+        assertEquals(listOf("A in"), names("/shows?venue_ids=$a,$b&$window&near=$lat,$lng&radius_m=150"))
+        assertEquals(listOf("A in"), names("/shows?venue_ids=$a,$b&$window&limit=1"))
+        assertEquals(emptyList(), names("/shows?venue_ids=${UUID.randomUUID()}&$window"))
+        val ids = List(201) { UUID.randomUUID() }.joinToString(",")
+        assertEquals("venue_ids", problem("/shows?venue_ids=$ids", 400)["parameter"].asString())
+        assertEquals("venue_ids", problem("/shows?venue_ids=x", 400)["parameter"].asString())
     }
 }
