@@ -21,6 +21,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/metros/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A metro by slug */
+        get: operations["metro"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/metros/{slug}/neighborhoods": {
         parameters: {
             query?: never;
@@ -45,7 +62,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Places, filtered by category and one area; sorted by distance with near, else by name */
+        /** Places with their sources, filtered by category and one area; sorted by distance with near, else by name */
         get: operations["list"];
         put?: never;
         post?: never;
@@ -183,6 +200,12 @@ export interface components {
             slug: string;
             timezone: string;
         };
+        MetroDetail: {
+            center: components["schemas"]["LatLng"];
+            name: string;
+            slug: string;
+            timezone: string;
+        };
         NeighborhoodSummary: {
             geometry?: string | null;
             name: string;
@@ -234,6 +257,7 @@ export interface components {
             location: components["schemas"]["LatLng"];
             name: string;
             phone?: string | null;
+            sources: components["schemas"]["PlaceSource"][];
             website?: string | null;
         };
         Show: {
@@ -309,6 +333,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Metro"];
+                };
+            };
+        };
+    };
+    metro: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MetroDetail"];
                 };
             };
         };

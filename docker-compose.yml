@@ -161,6 +161,7 @@ services:
       CORE_API_URL: http://core-api:8080
       CORS_ORIGINS: ${BFF_CORS_ORIGINS:-}
       MARTIN_PUBLIC_URL: ${MARTIN_PUBLIC_URL:?set in .env}
+      MARTIN_BASEMAP: ${MARTIN_BASEMAP:-false}
       # Anything but production keeps introspection and Apollo Sandbox on.
       NODE_ENV: ${BFF_NODE_ENV:-development}
       LOG_LEVEL: ${BFF_LOG_LEVEL:-info}

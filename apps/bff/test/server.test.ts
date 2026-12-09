@@ -1,6 +1,4 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
-import { unwrapOrNull } from "../src/coreApi.js";
-import type { Resolvers } from "../src/generated/graphql.js";
 import { resolvers } from "../src/resolvers.js";
 import { FakeCoreApi, startBff, testConfig, type RunningBff } from "./helpers.js";
 
@@ -8,26 +6,11 @@ const core = new FakeCoreApi();
 let coreUrl: string;
 let bff: RunningBff;
 
-/** A stub `nearestMetro` that goes through the real core API client and error mapping. */
-const stubbed: Resolvers = {
-  ...resolvers,
-  Query: {
-    ...resolvers.Query,
-    nearestMetro: async (_parent, { point }, { coreApi, log }) => {
-      const metro = unwrapOrNull(
-        await coreApi.GET("/metros/nearest", { params: { query: { lat: point.lat, lng: point.lng } } }),
-        log,
-      );
-      return metro && { slug: metro.slug, name: metro.name, timezone: metro.timezone, center: metro.center, neighborhoods: [] };
-    },
-  },
-};
-
 const NEAREST = "{ nearestMetro(point: {lat: 41.88, lng: -87.63}) { slug name timezone center { lat lng } } }";
 
 beforeAll(async () => {
   coreUrl = await core.start();
-  bff = await startBff(testConfig({ coreApiUrl: coreUrl }), stubbed);
+  bff = await startBff(testConfig({ coreApiUrl: coreUrl }));
 });
 
 afterAll(async () => {
@@ -68,7 +51,7 @@ describe("/healthz", () => {
   });
 });
 
-describe("stub query through the core API client", () => {
+describe("queries through the core API client", () => {
   it("returns core API data and forwards the request id", async () => {
     core.routes.set("/metros/nearest", () => ({
       status: 200,
@@ -138,7 +121,7 @@ describe("stub query through the core API client", () => {
   });
 
   it("reports unimplemented fields as NOT_IMPLEMENTED", async () => {
-    const response = await bff.graphql("{ mapConfig { layers { id } } }");
+    const response = await bff.graphql("{ venues { nodes { id } } }");
     expect(response.body.errors?.[0]?.extensions?.code).toBe("NOT_IMPLEMENTED");
   });
 });
@@ -193,8 +176,10 @@ describe("guardrails", () => {
   });
 
   it("accepts first of 200", async () => {
+    core.routes.set("/places", () => ({ status: 200, body: { items: [], next_cursor: null } }));
     const response = await bff.graphql("query($n: Int) { places(first: $n) { nodes { id } } }", { n: 200 });
-    expect(response.body.errors?.[0]?.extensions?.code).toBe("NOT_IMPLEMENTED");
+    expect(response.body.errors).toBeUndefined();
+    expect(core.requests[0]?.query.get("limit")).toBe("200");
   });
 
   it("serves introspection and Sandbox outside production", async () => {

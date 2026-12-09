@@ -12,6 +12,12 @@ generates:
       useTypeImports: true
       enumsAsTypes: true
       contextType: ../context.js#Context
+      # Resolvers return core API objects; field resolvers map them to the schema.
+      mappers:
+        Metro: ../models.js#MetroModel
+        Neighborhood: ../models.js#NeighborhoodModel
+        Place: ../models.js#PlaceModel
+        Address: ../models.js#AddressModel
       scalars:
         DateTime: string
         Date: string

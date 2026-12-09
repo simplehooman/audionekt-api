@@ -37,6 +37,10 @@ bff "fetch('http://127.0.0.1:4000/healthz').then(async (r) => { const b = await 
 typename=$(bff "fetch('http://127.0.0.1:4000/graphql', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ query: '{ __typename }' }) }).then((r) => r.text()).then(console.log)")
 [[ "$typename" == '{"data":{"__typename":"Query"}}' ]] || fail "bff /graphql: $typename"
 echo "ok: bff /healthz ok and /graphql answers"
+# The BFF against the real core API: seeded Logan Square record stores, with their sources.
+places=$(bff "fetch('http://127.0.0.1:4000/graphql', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ query: '{ places(area: {neighborhood: {slug: \"logan-square\"}}, categories: [RECORD_STORE]) { nodes { name category sources { source } } } }' }) }).then((r) => r.json()).then((b) => { const n = b.data?.places?.nodes ?? []; if (b.errors || n.length === 0 || n.some((p) => p.category !== 'RECORD_STORE' || p.sources.length === 0)) { console.error(JSON.stringify(b)); process.exit(1); } console.log(n.map((p) => p.name).join(', ')); })") \
+  || fail "bff places in logan-square"
+echo "ok: bff lists Logan Square record stores: $places"
 
 sql() { docker compose exec -T postgres sh -c 'psql -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tA -v ON_ERROR_STOP=1' <<<"$1"; }
 

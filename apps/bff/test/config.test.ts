@@ -11,6 +11,7 @@ describe("loadConfig", () => {
       coreApiTimeoutMs: 5000,
       corsOrigins: [],
       martinPublicUrl: "http://localhost:3001",
+      martinBasemap: false,
       production: false,
       logLevel: "info",
     });
@@ -24,6 +25,7 @@ describe("loadConfig", () => {
       CORS_ORIGINS: " http://localhost:3000 , https://audionekt.example ,",
       NODE_ENV: "production",
       LOG_LEVEL: "warn",
+      MARTIN_BASEMAP: "true",
     });
     expect(config).toMatchObject({
       port: 4100,
@@ -31,6 +33,7 @@ describe("loadConfig", () => {
       corsOrigins: ["http://localhost:3000", "https://audionekt.example"],
       production: true,
       logLevel: "warn",
+      martinBasemap: true,
     });
   });
 
@@ -41,6 +44,7 @@ describe("loadConfig", () => {
     [{ ...base, PORT: "http" }, "PORT must be an integer"],
     [{ ...base, PORT: "70000" }, "PORT must be an integer"],
     [{ ...base, LOG_LEVEL: "loud" }, "LOG_LEVEL must be one of"],
+    [{ ...base, MARTIN_BASEMAP: "yes" }, "MARTIN_BASEMAP must be one of"],
   ])("rejects bad config %#", (env, message) => {
     expect(() => loadConfig(env)).toThrow(message);
   });
