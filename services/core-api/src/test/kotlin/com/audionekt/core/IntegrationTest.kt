@@ -16,7 +16,7 @@ import java.nio.file.Path
  * The container is built from `infra/postgres`, the same multi-arch image `task up` runs, and is
  * shared by every test class that reuses the same Spring context.
  */
-@SpringBootTest
+@SpringBootTest(properties = ["spring.flyway.placeholders.[tiles_db_password]=${IntegrationTest.TILES_DB_PASSWORD}"])
 @AutoConfigureMockMvc
 @Import(IntegrationTest.Containers::class)
 abstract class IntegrationTest {
@@ -28,6 +28,9 @@ abstract class IntegrationTest {
     }
 
     companion object {
+        /** The tiles_reader role's password in tests. */
+        const val TILES_DB_PASSWORD = "tiles-reader-test"
+
         val postgisImage: DockerImageName by lazy {
             val dir =
                 requireNotNull(System.getProperty("audionekt.postgis.dockerfile-dir")) {
