@@ -312,6 +312,9 @@ export interface components {
         DevLoginRequest: {
             handle: string;
         };
+        Features: {
+            "diy-shows": boolean;
+        };
         LatLng: {
             /** Format: double */
             lat: number;
@@ -324,6 +327,7 @@ export interface components {
             /** Format: date-time */
             created_at: string;
             display_name: string;
+            features: components["schemas"]["Features"];
             genres: string[];
             handle: string;
             /** Format: uuid */

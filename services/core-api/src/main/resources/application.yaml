@@ -50,6 +50,9 @@ audionekt:
     twitch:
       client-id: ${TWITCH_CLIENT_ID:}
       client-secret: ${TWITCH_CLIENT_SECRET:}
+  launchdarkly:
+    # Empty: offline, every flag off. Startup never waits on LaunchDarkly.
+    sdk-key: ${LAUNCHDARKLY_SDK_KEY:}
 
 management:
   endpoints:

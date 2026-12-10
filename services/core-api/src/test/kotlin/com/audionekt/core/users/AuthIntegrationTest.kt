@@ -1,5 +1,8 @@
 package com.audionekt.core.users
 
+import com.audionekt.core.FeatureFlags
+import com.audionekt.core.Flag
+import com.audionekt.core.FlagUser
 import com.audionekt.core.IntegrationTest
 import com.audionekt.core.users.api.UnauthorizedException
 import com.audionekt.core.users.api.UsersApi
@@ -25,6 +28,15 @@ import kotlin.test.assertTrue
 class AuthDefaultIntegrationTest : IntegrationTest() {
     @Autowired
     lateinit var mockMvc: MockMvc
+
+    @Autowired
+    lateinit var featureFlags: FeatureFlags
+
+    @Test
+    fun `without an SDK key LaunchDarkly is offline and every flag is off`() {
+        assertEquals(mapOf("diy-shows" to false), featureFlags.all(null))
+        assertFalse(featureFlags.isEnabled(Flag.DIY_SHOWS, FlagUser(UUID.randomUUID(), isAdmin = true)))
+    }
 
     @Test
     fun `unauthenticated GET me returns 401`() {
@@ -138,6 +150,7 @@ class AuthDevLoginIntegrationTest : IntegrationTest() {
                 status { isOk() }
                 jsonPath("$.handle") { value("maya") }
                 jsonPath("$.is_admin") { value(false) }
+                jsonPath("$.features['diy-shows']") { value(false) }
             }
 
         mockMvc
