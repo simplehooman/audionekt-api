@@ -37,6 +37,59 @@
         "required" : [ "created_at", "user" ],
         "type" : "object"
       },
+      "CreateShowRequest" : {
+        "properties" : {
+          "description" : {
+            "type" : [ "string", "null" ]
+          },
+          "ends_at" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "genre" : {
+            "type" : [ "string", "null" ]
+          },
+          "location" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/LatLng"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "name" : {
+            "type" : [ "string", "null" ]
+          },
+          "performers" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "reveal_exact_to" : {
+            "enum" : [ "nobody", "friends", "everyone" ],
+            "type" : [ "string", "null" ]
+          },
+          "starts_at" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "ticket_url" : {
+            "type" : [ "string", "null" ]
+          },
+          "venue_id" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "visibility" : {
+            "enum" : [ "public", "friends" ],
+            "type" : [ "string", "null" ]
+          },
+          "waiver_version" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
       "DevLoginRequest" : {
         "properties" : {
           "handle" : {
@@ -107,6 +160,98 @@
           }
         },
         "required" : [ "created_at", "id", "status", "user" ],
+        "type" : "object"
+      },
+      "HostedShow" : {
+        "properties" : {
+          "created_at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "description" : {
+            "type" : [ "string", "null" ]
+          },
+          "ends_at" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "genre" : {
+            "type" : [ "string", "null" ]
+          },
+          "host_user_id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "local_date" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "location_exact" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/LatLng"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "location_public" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/LatLng"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "performers" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "reveal_exact_to" : {
+            "type" : "string"
+          },
+          "starts_at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "ticket_url" : {
+            "type" : [ "string", "null" ]
+          },
+          "timezone" : {
+            "type" : "string"
+          },
+          "updated_at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "venue" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/VenueSummary"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "visibility" : {
+            "type" : "string"
+          },
+          "waiver_accepted_at" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "waiver_version" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "created_at", "host_user_id", "id", "local_date", "name", "performers", "reveal_exact_to", "starts_at", "status", "timezone", "updated_at", "visibility" ],
         "type" : "object"
       },
       "LatLng" : {
@@ -593,6 +738,59 @@
         },
         "type" : "object"
       },
+      "UpdateShowRequest" : {
+        "properties" : {
+          "description" : {
+            "type" : [ "string", "null" ]
+          },
+          "ends_at" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "genre" : {
+            "type" : [ "string", "null" ]
+          },
+          "location" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/LatLng"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "name" : {
+            "type" : [ "string", "null" ]
+          },
+          "performers" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "reveal_exact_to" : {
+            "enum" : [ "nobody", "friends", "everyone" ],
+            "type" : [ "string", "null" ]
+          },
+          "starts_at" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "ticket_url" : {
+            "type" : [ "string", "null" ]
+          },
+          "venue_id" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "visibility" : {
+            "enum" : [ "public", "friends" ],
+            "type" : [ "string", "null" ]
+          },
+          "waiver_version" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
       "UserLink" : {
         "properties" : {
           "label" : {
@@ -690,6 +888,18 @@
           }
         },
         "required" : [ "id", "location", "name" ],
+        "type" : "object"
+      },
+      "Waiver" : {
+        "properties" : {
+          "url" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "url", "version" ],
         "type" : "object"
       }
     }
@@ -1007,7 +1217,7 @@
     },
     "/friends/requests/{id}" : {
       "delete" : {
-        "operationId" : "cancel",
+        "operationId" : "cancel_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1151,7 +1361,7 @@
         "tags" : [ "auth" ]
       },
       "patch" : {
-        "operationId" : "update",
+        "operationId" : "update_1",
         "parameters" : [ {
           "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
           "in" : "header",
@@ -1550,6 +1760,63 @@
         },
         "summary" : "Shows in a window and area; sorted by start time, or by venue distance with near",
         "tags" : [ "events" ]
+      },
+      "post" : {
+        "description" : "At a known venue (venue_id) or at a private location (location, plus the current waiver_version). The response is the host's view, with both the exact and the public point.",
+        "operationId" : "create",
+        "parameters" : [ {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateShowRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HostedShow"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Post a show (diy-shows flag; 404 when off for the caller)",
+        "tags" : [ "events" ]
+      }
+    },
+    "/shows/waiver" : {
+      "get" : {
+        "operationId" : "waiver",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Waiver"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The waiver hosts accept for private-location shows. 404 when diy-shows is off for the caller",
+        "tags" : [ "events" ]
       }
     },
     "/shows/{id}" : {
@@ -1577,6 +1844,89 @@
           }
         },
         "summary" : "A show, whatever its status",
+        "tags" : [ "events" ]
+      },
+      "patch" : {
+        "description" : "The public point is regenerated only when the exact point moves more than 50 m (configurable), so repeated small edits can't be averaged to find the real spot.",
+        "operationId" : "update",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateShowRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HostedShow"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Edit your show (host only; diy-shows flag)",
+        "tags" : [ "events" ]
+      }
+    },
+    "/shows/{id}/cancel" : {
+      "post" : {
+        "operationId" : "cancel",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HostedShow"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cancel your show (host only; diy-shows flag)",
         "tags" : [ "events" ]
       }
     },

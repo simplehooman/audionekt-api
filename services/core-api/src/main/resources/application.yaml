@@ -53,6 +53,13 @@ audionekt:
   launchdarkly:
     # Empty: offline, every flag off. Startup never waits on LaunchDarkly.
     sdk-key: ${LAUNCHDARKLY_SDK_KEY:}
+  # User-created shows (diy-shows flag). Private locations get a public point jitter-min-m to
+  # jitter-max-m away, regenerated only when the exact point moves more than regenerate-after-m.
+  diy-shows:
+    jitter-min-m: 200
+    jitter-max-m: 400
+    regenerate-after-m: 50
+    waiver-version: v1
 
 management:
   endpoints:

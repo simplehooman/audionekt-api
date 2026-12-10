@@ -16,6 +16,13 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeParseException
 import java.util.UUID
 
+/**
+ * User-created shows stay out of the public show and venue reads until P3-7 adds the viewer
+ * rules (flag, visibility, blocks, location precision); until then only their host sees them,
+ * through the host endpoints.
+ */
+private const val PUBLIC_SOURCE = "s.source <> 'user'"
+
 val STATUSES = setOf("scheduled", "postponed", "rescheduled", "cancelled")
 
 data class VenueAddress(
@@ -101,7 +108,7 @@ class EventsRepository(
             params["upcoming_now"] = now
             val upcoming =
                 "EXISTS (SELECT 1 FROM shows s WHERE s.venue_id = v.id AND ${TimeWindow.notBefore("s", "upcoming_now")} " +
-                    "AND s.status <> 'cancelled')"
+                    "AND s.status <> 'cancelled' AND $PUBLIC_SOURCE)"
             where += if (it) upcoming else "NOT $upcoming"
         }
         if (area is Area.Near) {
@@ -160,7 +167,7 @@ class EventsRepository(
         limit: Int,
     ): Page<Show> {
         val params = mutableMapOf<String, Any>("limit" to limit + 1, "statuses" to filter.statuses)
-        val where = mutableListOf("s.status IN (:statuses)")
+        val where = mutableListOf("s.status IN (:statuses)", PUBLIC_SOURCE)
         where += filter.window.conditions("s", params)
         if (filter.genres.isNotEmpty()) {
             where += "lower(s.genre) IN (:genres)"
@@ -213,7 +220,7 @@ class EventsRepository(
         Ids.ordered(
             ids,
             jdbc
-                .sql("SELECT $showColumns FROM shows s JOIN venues v ON v.id = s.venue_id WHERE s.id IN (:ids)")
+                .sql("SELECT $showColumns FROM shows s JOIN venues v ON v.id = s.venue_id WHERE s.id IN (:ids) AND $PUBLIC_SOURCE")
                 .param("ids", ids)
                 .query { rs, _ -> show(rs, null) }
                 .list(),
@@ -221,7 +228,7 @@ class EventsRepository(
 
     fun show(id: UUID): Show? =
         jdbc
-            .sql("SELECT $showColumns FROM shows s JOIN venues v ON v.id = s.venue_id WHERE s.id = :id")
+            .sql("SELECT $showColumns FROM shows s JOIN venues v ON v.id = s.venue_id WHERE s.id = :id AND $PUBLIC_SOURCE")
             .param("id", id)
             .query { rs, _ -> show(rs, null) }
             .optional()
