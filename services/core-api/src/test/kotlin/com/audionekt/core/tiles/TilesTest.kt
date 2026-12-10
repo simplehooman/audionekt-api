@@ -235,6 +235,46 @@ class TilesTest : IntegrationTest() {
     }
 
     @Test
+    fun `venue counts ignore user-created shows`() {
+        val tomorrow =
+            LocalDate
+                .now(chicago)
+                .plusDays(1)
+                .atStartOfDay(chicago)
+                .toOffsetDateTime()
+                .plusHours(20)
+        val counted = venue("Counted")
+        show(counted, tomorrow)
+        val host =
+            jdbc
+                .sql("INSERT INTO users (handle, display_name) VALUES ('tiles_host', 'Host') RETURNING id")
+                .query(UUID::class.java)
+                .single()
+        try {
+            for (venue in listOf(counted, venue("User shows only", 100.0))) {
+                jdbc
+                    .sql(
+                        """
+                        INSERT INTO shows (source, host_user_id, venue_id, name, starts_at, local_date, timezone)
+                        VALUES ('user', :host, :venue, 'House show', :startsAt, :localDate, 'America/Chicago')
+                        """,
+                    ).param("host", host)
+                    .param("venue", venue)
+                    .param("startsAt", tomorrow)
+                    .param("localDate", tomorrow.atZoneSameInstant(chicago).toLocalDate())
+                    .update()
+            }
+            val default = venues()
+            assertEquals(setOf("Counted"), default.keys)
+            assertEquals(1, (default.getValue("Counted")["upcoming_show_count"] as Number).toInt())
+            assertEquals(0, (venues("""{"has_shows": "false"}""").getValue("User shows only")["upcoming_show_count"] as Number).toInt())
+        } finally {
+            jdbc.sql("DELETE FROM shows WHERE source = 'user'").update()
+            jdbc.sql("DELETE FROM users WHERE id = :id").param("id", host).update()
+        }
+    }
+
+    @Test
     fun `bad query_params are ignored`() {
         show(venue("Metro"), OffsetDateTime.now(ZoneOffset.UTC).plusDays(1))
         place("Studio", "recording_studio")
