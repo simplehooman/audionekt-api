@@ -4,6 +4,57 @@
  */
 
 export interface paths {
+    "/auth/dev-login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Local-only development login; creates or reuses a user and starts a session */
+        post: operations["devLogin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Invalidate the current session */
+        post: operations["logout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The currently signed-in user */
+        get: operations["me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/metros/nearest": {
         parameters: {
             query?: never;
@@ -186,11 +237,30 @@ export interface components {
             postal_code?: string | null;
             state?: string | null;
         };
+        DevLoginRequest: {
+            handle: string;
+        };
         LatLng: {
             /** Format: double */
             lat: number;
             /** Format: double */
             lng: number;
+        };
+        MeResponse: {
+            avatar_url?: string | null;
+            bio?: string | null;
+            /** Format: date-time */
+            created_at: string;
+            display_name: string;
+            genres: string[];
+            handle: string;
+            /** Format: uuid */
+            home_metro_id?: string | null;
+            /** Format: uuid */
+            id: string;
+            is_admin: boolean;
+            links: components["schemas"]["UserLink"][];
+            roles: string[];
         };
         Metro: {
             center: components["schemas"]["LatLng"];
@@ -280,6 +350,10 @@ export interface components {
             timezone: string;
             venue: components["schemas"]["VenueSummary"];
         };
+        UserLink: {
+            label: string;
+            url: string;
+        };
         Venue: {
             address: components["schemas"]["VenueAddress"];
             /** Format: double */
@@ -314,6 +388,74 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    devLogin: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DevLoginRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
+    logout: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    me: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
     nearestMetro: {
         parameters: {
             query: {

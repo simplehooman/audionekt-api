@@ -2,6 +2,8 @@ package com.audionekt.core
 
 import io.swagger.v3.oas.models.OpenAPI
 import io.swagger.v3.oas.models.info.Info
+import io.swagger.v3.oas.models.media.StringSchema
+import io.swagger.v3.oas.models.parameters.HeaderParameter
 import org.springdoc.core.customizers.OpenApiCustomizer
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -12,6 +14,29 @@ import tools.jackson.databind.PropertyNamingStrategies
 class OpenApiConfig {
     @Bean
     fun openApi(): OpenAPI = OpenAPI().info(Info().title("audionekt core API").version("v1"))
+
+    /**
+     * Every state-changing endpoint requires `X-Audionekt-Client: bff` (ADR-0006, enforced by
+     * `BffClientHeaderFilter`), so declare it on all POST/PUT/PATCH/DELETE operations.
+     */
+    @Bean
+    fun bffClientHeader(): OpenApiCustomizer =
+        OpenApiCustomizer { api ->
+            api.paths?.values?.forEach { item ->
+                listOfNotNull(item.post, item.put, item.patch, item.delete).forEach { op ->
+                    val alreadyDeclared = op.parameters?.any { it.`in` == "header" && it.name == "X-Audionekt-Client" } == true
+                    if (!alreadyDeclared) {
+                        op.addParametersItem(
+                            HeaderParameter()
+                                .name("X-Audionekt-Client")
+                                .description("Must be 'bff' for state-changing requests (ADR-0006)")
+                                .required(true)
+                                .schema(StringSchema()._enum(listOf("bff"))),
+                        )
+                    }
+                }
+            }
+        }
 
     /**
      * springdoc names schema properties after the Kotlin properties (camelCase), but the API writes
