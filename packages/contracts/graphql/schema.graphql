@@ -187,6 +187,12 @@ type Place {
   distanceM: Float
   "The open data sources the place came from. Their attribution must be shown with the place."
   sources: [PlaceSource!]!
+  "What the place's managers say about it. Outside `place(id)`, costs one core API call per place."
+  description: String
+  "When a manager's claim on the place was approved; null when unclaimed. Outside `place(id)`, costs one core API call per place."
+  claimedAt: DateTime
+  "Whether the viewer saved the place; false when signed out."
+  isSaved: Boolean!
 }
 
 """
@@ -219,6 +225,8 @@ type Venue {
   imageUrl: String
   "Metres from the `near` point of the query. Null unless the list was searched with `near`."
   distanceM: Float
+  "Whether the viewer saved the venue; false when signed out."
+  isSaved: Boolean!
   "Shows at this venue, soonest first."
   shows(
     "Time window; defaults to the next 90 days."
@@ -295,6 +303,8 @@ type Show {
   visibility: ShowVisibility
   "Metres from the `near` point of the query to `location`. Null unless the list was searched with `near`."
   distanceM: Float
+  "Whether the viewer saved the show; false when signed out."
+  isSaved: Boolean!
 }
 
 """
@@ -532,6 +542,155 @@ type BlockConnection {
 }
 
 """
+What a user can save.
+"""
+enum SavedItemType {
+  "A show."
+  SHOW
+  "A venue."
+  VENUE
+  "A place."
+  PLACE
+}
+
+"""
+A saved show, venue or place.
+"""
+union SavedItemTarget = Show | Venue | Place
+
+"""
+Something the viewer saved.
+"""
+type SavedItem {
+  "When it was saved."
+  savedAt: DateTime!
+  "The show, venue or place."
+  item: SavedItemTarget!
+}
+
+"""
+A page of saved items.
+"""
+type SavedItemConnection {
+  "Saved items on this page, newest first. Items the viewer may no longer see are left out, so a page can be short."
+  nodes: [SavedItem!]!
+  "Paging state."
+  pageInfo: PageInfo!
+}
+
+"""
+Where a place submission or claim is in moderation.
+"""
+enum ModerationStatus {
+  "Waiting for an admin."
+  PENDING
+  "Approved by an admin."
+  APPROVED
+  "Rejected by an admin, with a note."
+  REJECTED
+}
+
+"""
+A commercial or public place a user asked to add to the map.
+"""
+type PlaceSubmission {
+  "Stable identifier."
+  id: ID!
+  "Where it is in moderation."
+  status: ModerationStatus!
+  "Display name."
+  name: String!
+  "What kind of place it is."
+  category: PlaceCategory!
+  "Postal address, as submitted."
+  address: Address
+  "Where the place is."
+  location: LatLng!
+  "Website URL."
+  website: String
+  "Phone number."
+  phone: String
+  "Description, as submitted."
+  description: String
+  "Slug of the metro it is in, e.g. `chicago`."
+  metro: String!
+  "The place created on approval; null until then."
+  place: Place
+  "Who submitted it; null when hidden from the viewer."
+  submitter: User
+  "The admin's note, required on rejection."
+  reviewNote: String
+  "When an admin reviewed it."
+  reviewedAt: DateTime
+  "When it was submitted."
+  createdAt: DateTime!
+}
+
+"""
+A page of place submissions.
+"""
+type PlaceSubmissionConnection {
+  "Submissions on this page."
+  nodes: [PlaceSubmission!]!
+  "Paging state."
+  pageInfo: PageInfo!
+}
+
+"""
+A user's request to manage a place.
+"""
+type PlaceClaim {
+  "Stable identifier."
+  id: ID!
+  "Where it is in moderation."
+  status: ModerationStatus!
+  "The claimed place; null if it no longer exists."
+  place: Place
+  "The place's name when it was claimed."
+  placeName: String!
+  "Who claimed it; null when hidden from the viewer."
+  claimant: User
+  "Why the claimant manages the place, for the admin."
+  evidence: String!
+  "The admin's note, required on rejection."
+  reviewNote: String
+  "When an admin reviewed it."
+  reviewedAt: DateTime
+  "When it was claimed."
+  createdAt: DateTime!
+}
+
+"""
+A page of place claims.
+"""
+type PlaceClaimConnection {
+  "Claims on this page."
+  nodes: [PlaceClaim!]!
+  "Paging state."
+  pageInfo: PageInfo!
+}
+
+"""
+Pending submissions and claims. Admins only: for anyone else every field fails with `FORBIDDEN` (`UNAUTHENTICATED` signed out); the core API enforces it.
+"""
+type ModerationQueue {
+  "Pending place submissions, oldest first."
+  submissions(
+    "Page size, 1 to 200."
+    first: Int = 50
+    "`pageInfo.endCursor` of the previous page."
+    after: String
+  ): PlaceSubmissionConnection!
+  "Pending place claims, oldest first."
+  claims(
+    "Page size, 1 to 200."
+    first: Int = 50
+    "`pageInfo.endCursor` of the previous page."
+    after: String
+  ): PlaceClaimConnection!
+}
+
+"""
 Features turned on for the signed-in user. Flags are evaluated by the core API.
 """
 type ViewerFeatures {
@@ -602,6 +761,29 @@ type Viewer {
     "`pageInfo.endCursor` of the previous page."
     after: String
   ): ShowConnection!
+  "What the viewer saved, newest first."
+  saved(
+    "Only this kind; defaults to all."
+    type: SavedItemType
+    "Page size, 1 to 200."
+    first: Int = 50
+    "`pageInfo.endCursor` of the previous page."
+    after: String
+  ): SavedItemConnection!
+  "Places the viewer submitted, newest first."
+  submissions(
+    "Page size, 1 to 200."
+    first: Int = 50
+    "`pageInfo.endCursor` of the previous page."
+    after: String
+  ): PlaceSubmissionConnection!
+  "Places the viewer claimed, newest first."
+  claims(
+    "Page size, 1 to 200."
+    first: Int = 50
+    "`pageInfo.endCursor` of the previous page."
+    after: String
+  ): PlaceClaimConnection!
 }
 
 """
@@ -686,6 +868,8 @@ type Query {
   mapConfig: MapConfig!
   "The current DIY show waiver. Null when signed out or when user-created shows are off for the viewer."
   waiver: Waiver
+  "Pending submissions and claims, for admins."
+  moderationQueue: ModerationQueue!
 }
 
 """
@@ -717,7 +901,7 @@ type InvalidInputError implements UserError {
 }
 
 """
-The user or friend request doesn't exist, or isn't visible to the viewer.
+The user, friend request, show, place, submission or claim doesn't exist, or isn't visible to the viewer.
 """
 type NotFoundError implements UserError {
   "What went wrong, readable by a person."
@@ -852,6 +1036,124 @@ The result of `blockUser` or `unblockUser`: the other user.
 union BlockResult = User | NotFoundError
 
 """
+The place looks like one already on the map: same category, within 75 m, similar name.
+"""
+type DuplicatePlaceError implements UserError {
+  "What went wrong, readable by a person."
+  message: String!
+  "The place it seems to duplicate; null if hidden or gone."
+  existingPlace: Place
+}
+
+"""
+The viewer already manages the place or already has a pending claim on it.
+"""
+type ClaimConflictError implements UserError {
+  "What went wrong, readable by a person."
+  message: String!
+}
+
+"""
+The submission or claim was already reviewed, or can no longer be approved.
+"""
+type ReviewConflictError implements UserError {
+  "What went wrong, readable by a person."
+  message: String!
+}
+
+"""
+The result of `save` and `unsave`: the item, whose `isSaved` shows the new state.
+"""
+union SaveResult = Show | Venue | Place | NotFoundError
+
+"""
+The result of `submitPlace`.
+"""
+union SubmitPlaceResult = PlaceSubmission | InvalidInputError | DuplicatePlaceError
+
+"""
+The result of `claimPlace`.
+"""
+union ClaimPlaceResult = PlaceClaim | InvalidInputError | NotFoundError | ClaimConflictError
+
+"""
+The result of `updatePlace`.
+"""
+union UpdatePlaceResult = Place | InvalidInputError | NotFoundError
+
+"""
+The result of `approveSubmission` and `rejectSubmission`.
+"""
+union ReviewSubmissionResult = PlaceSubmission | InvalidInputError | NotFoundError | DuplicatePlaceError | ReviewConflictError
+
+"""
+The result of `approveClaim` and `rejectClaim`.
+"""
+union ReviewClaimResult = PlaceClaim | InvalidInputError | NotFoundError | ReviewConflictError
+
+"""
+A postal address.
+"""
+input AddressInput {
+  "Street address."
+  line1: String
+  "Unit, suite or floor."
+  line2: String
+  "City."
+  city: String
+  "State or region code, e.g. `IL`."
+  state: String
+  "Postal code."
+  postalCode: String
+  "ISO 3166-1 alpha-2 country code, e.g. `US`."
+  country: String
+}
+
+"""
+A commercial or public place to add to the map. Homes and home studios don't belong here.
+"""
+input SubmitPlaceInput {
+  "Display name."
+  name: String!
+  "What kind of place it is."
+  category: PlaceCategory!
+  "Where the place is; must be inside a metro."
+  location: LatLngInput!
+  "Postal address."
+  address: AddressInput
+  "An `https` website URL."
+  website: String
+  "Phone number."
+  phone: String
+  "Description, at most 2000 characters."
+  description: String
+  "Must be true: the place is a commercial or public location, not a home."
+  commercialOrPublic: Boolean!
+}
+
+"""
+Place changes. Omitted fields stay as they are; null clears `description`, `website`, `phone` and the address lines. Only admins may change `name`, `category` and `location`.
+"""
+input UpdatePlaceInput {
+  "Display name (admins only)."
+  name: String
+  "What kind of place it is (admins only)."
+  category: PlaceCategory
+  "Where the place is (admins only)."
+  location: LatLngInput
+  "Street address."
+  addressLine1: String
+  "Unit, suite or floor."
+  addressLine2: String
+  "Description, at most 2000 characters."
+  description: String
+  "An `https` website URL."
+  website: String
+  "Phone number."
+  phone: String
+}
+
+"""
 A link to show on the profile.
 """
 input UserLinkInput {
@@ -940,4 +1242,65 @@ type Mutation {
     "The show."
     id: ID!
   ): CancelShowResult!
+  "Save a show, venue or place. Saving twice is a no-op."
+  save(
+    "What kind of item."
+    type: SavedItemType!
+    "The item's id."
+    id: ID!
+  ): SaveResult!
+  "Unsave a show, venue or place. Unsaving something that isn't saved is a no-op."
+  unsave(
+    "What kind of item."
+    type: SavedItemType!
+    "The item's id."
+    id: ID!
+  ): SaveResult!
+  "Ask to add a commercial or public place to the map. An admin reviews it."
+  submitPlace(
+    "The place."
+    input: SubmitPlaceInput!
+  ): SubmitPlaceResult!
+  "Ask to manage a place. An admin reviews it."
+  claimPlace(
+    "The place."
+    placeId: ID!
+    "Why the viewer manages the place, e.g. their role there."
+    evidence: String!
+  ): ClaimPlaceResult!
+  "Edit a place the viewer manages (or any place, for admins). Others get `FORBIDDEN`."
+  updatePlace(
+    "The place."
+    id: ID!
+    "The changes."
+    input: UpdatePlaceInput!
+  ): UpdatePlaceResult!
+  "Admins only (`FORBIDDEN` otherwise): approve a submission, which adds the place to the map."
+  approveSubmission(
+    "`PlaceSubmission.id` from `moderationQueue.submissions`."
+    id: ID!
+    "Optional note for the submitter."
+    note: String
+  ): ReviewSubmissionResult!
+  "Admins only (`FORBIDDEN` otherwise): reject a submission."
+  rejectSubmission(
+    "`PlaceSubmission.id` from `moderationQueue.submissions`."
+    id: ID!
+    "Why, for the submitter."
+    note: String!
+  ): ReviewSubmissionResult!
+  "Admins only (`FORBIDDEN` otherwise): approve a claim, which makes the claimant a manager of the place."
+  approveClaim(
+    "`PlaceClaim.id` from `moderationQueue.claims`."
+    id: ID!
+    "Optional note for the claimant."
+    note: String
+  ): ReviewClaimResult!
+  "Admins only (`FORBIDDEN` otherwise): reject a claim."
+  rejectClaim(
+    "`PlaceClaim.id` from `moderationQueue.claims`."
+    id: ID!
+    "Why, for the claimant."
+    note: String!
+  ): ReviewClaimResult!
 }

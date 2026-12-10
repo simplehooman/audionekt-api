@@ -5,8 +5,10 @@ import type { Context } from "./context.js";
 import { unwrap, unwrapOrNull, type CoreApi } from "./coreApi.js";
 import type {
   LocationPrecision,
+  ModerationStatus,
   PlaceCategory,
   Resolvers,
+  SavedItemType,
   ShowStatus,
   ShowVisibility,
   TimeWindowInput,
@@ -18,12 +20,16 @@ import {
   type BlockModel,
   type FriendModel,
   type FriendRequestModel,
+  type PlaceClaimModel,
   type PlaceModel,
+  type PlaceSubmissionModel,
+  type SavedItemModel,
   type ShowModel,
   type UserModel,
   type VenueModel,
 } from "./models.js";
 import { DateScalar, DateTimeScalar, GeoJSONScalar } from "./scalars.js";
+import { placeMutations, placeResultTypes, savedItem } from "./places.js";
 import { asShow, showMutations, showResultTypes } from "./shows.js";
 import { socialMutations, socialResultTypes } from "./social.js";
 import { selectedFields, selects } from "./selection.js";
@@ -57,6 +63,13 @@ const profileFields = {
 /** The full profile behind [user], which may be the summary embedded in friends, requests and blocks. */
 async function fullProfile(user: UserModel, { loaders }: Context) {
   return "roles" in user ? user : await loaders.user.load(user.id);
+}
+
+const moderationStatus = ({ status }: { status: string }) => status.toUpperCase() as ModerationStatus;
+
+/** `description` and `claimed_at` are only on the detail; list rows need one lookup per place. */
+async function placeDetail(place: PlaceModel, { loaders }: Context) {
+  return "metro" in place ? place : await loaders.placeDetail.load(place.id);
 }
 
 function distance(row: { distance_m?: number | null } | object): number | null {
@@ -119,10 +132,49 @@ export const resolvers: Resolvers = {
     mapConfig: (_parent, _args, { config }) => mapConfig(config),
     // 404 when signed out or the diy-shows flag is off for the viewer.
     waiver: async (_parent, _args, { coreApi, log }) => unwrapOrNull(await coreApi.GET("/shows/waiver"), log),
+    moderationQueue: () => ({}),
   },
-  Mutation: { ...socialMutations, ...showMutations },
+  Mutation: { ...socialMutations, ...showMutations, ...placeMutations },
   ...socialResultTypes,
   ...showResultTypes,
+  ...placeResultTypes,
+  // The core API answers 403 to non-admins; that becomes a top-level FORBIDDEN.
+  ModerationQueue: {
+    submissions: async (_queue, { first, after }, { coreApi, log }) => {
+      if (first === 0) return emptyConnection<PlaceSubmissionModel>();
+      const query = page(first, after, 50);
+      return connection(unwrap(await coreApi.GET("/places/submissions/pending", { params: { query } }), log));
+    },
+    claims: async (_queue, { first, after }, { coreApi, log }) => {
+      if (first === 0) return emptyConnection<PlaceClaimModel>();
+      const query = page(first, after, 50);
+      return connection(unwrap(await coreApi.GET("/places/claims/pending", { params: { query } }), log));
+    },
+  },
+  SavedItem: {
+    savedAt: ({ saved_at }) => saved_at,
+  },
+  PlaceSubmission: {
+    status: moderationStatus,
+    category: ({ category }) => category.toUpperCase() as PlaceCategory,
+    description: ({ description }) => description ?? null,
+    website: ({ website }) => website ?? null,
+    phone: ({ phone }) => phone ?? null,
+    place: ({ place_id }, _args, { loaders }) => (place_id ? loaders.place.load(place_id) : null),
+    submitter: ({ submitter_id }, _args, { loaders }) => loaders.user.load(submitter_id),
+    reviewNote: ({ review_note }) => review_note ?? null,
+    reviewedAt: ({ reviewed_at }) => reviewed_at ?? null,
+    createdAt: ({ created_at }) => created_at,
+  },
+  PlaceClaim: {
+    status: moderationStatus,
+    place: ({ place_id }, _args, { loaders }) => loaders.place.load(place_id),
+    placeName: ({ place_name }) => place_name,
+    claimant: ({ claimant_id }, _args, { loaders }) => loaders.user.load(claimant_id),
+    reviewNote: ({ review_note }) => review_note ?? null,
+    reviewedAt: ({ reviewed_at }) => reviewed_at ?? null,
+    createdAt: ({ created_at }) => created_at,
+  },
   User: {
     ...profileFields,
     // Friends, requests and blocks embed a summary; the rest of the profile is one batched lookup.
@@ -168,6 +220,27 @@ export const resolvers: Resolvers = {
       const items = await Promise.all(hosted.items.map((show) => asShow(show, context)));
       return connection({ items, next_cursor: hosted.next_cursor ?? null });
     },
+    // Items are filled in through the batched show, venue and place loaders; ones gone since are left out.
+    saved: async (_viewer, { type, first, after }, context) => {
+      if (first === 0) return emptyConnection<SavedItemModel>();
+      const query = { ...(type ? { type: type.toLowerCase() as Lowercase<typeof type> } : {}), ...page(first, after, 50) };
+      const saved = unwrap(await context.coreApi.GET("/me/saved", { params: { query } }), context.log);
+      const items = await Promise.all(
+        saved.items.map(async ({ type: itemType, id, saved_at }) => {
+          const item = await savedItem(itemType.toUpperCase() as SavedItemType, id, context);
+          return item && { saved_at, item };
+        }),
+      );
+      return connection({ items: items.filter((item) => item !== null), next_cursor: saved.next_cursor ?? null });
+    },
+    submissions: async (_viewer, { first, after }, { coreApi, log }) => {
+      if (first === 0) return emptyConnection<PlaceSubmissionModel>();
+      return connection(unwrap(await coreApi.GET("/me/submissions", { params: { query: page(first, after, 50) } }), log));
+    },
+    claims: async (_viewer, { first, after }, { coreApi, log }) => {
+      if (first === 0) return emptyConnection<PlaceClaimModel>();
+      return connection(unwrap(await coreApi.GET("/me/claims", { params: { query: page(first, after, 50) } }), log));
+    },
   },
   Friend: {
     since: ({ since }) => since,
@@ -195,6 +268,15 @@ export const resolvers: Resolvers = {
   Place: {
     category: ({ category }) => category.toUpperCase() as PlaceCategory,
     distanceM: distance,
+    description: async (place, _args, context) => {
+      const detail = await placeDetail(place, context);
+      return detail && "metro" in detail ? (detail.description ?? null) : null;
+    },
+    claimedAt: async (place, _args, context) => {
+      const detail = await placeDetail(place, context);
+      return detail && "metro" in detail ? (detail.claimed_at ?? null) : null;
+    },
+    isSaved: ({ id }, _args, { loaders }) => loaders.isSaved.load({ type: "PLACE", id }),
   },
   Address: {
     postalCode: ({ postal_code }) => postal_code ?? null,
@@ -204,6 +286,7 @@ export const resolvers: Resolvers = {
     url: (venue) => ("url" in venue ? (venue.url ?? null) : null),
     imageUrl: (venue) => ("image_url" in venue ? (venue.image_url ?? null) : null),
     distanceM: distance,
+    isSaved: ({ id }, _args, { loaders }) => loaders.isSaved.load({ type: "VENUE", id }),
     // The default window is batched across every venue being resolved (one core API call);
     // any argument (window, statuses, after) means one call per venue.
     shows: async (venue, { window, statuses, first, after }, { coreApi, log, loaders }) => {
@@ -245,6 +328,7 @@ export const resolvers: Resolvers = {
     endsAt: ({ ends_at }) => ends_at ?? null,
     visibility: ({ host_user_id, visibility }) =>
       host_user_id == null ? "PUBLIC" : visibility ? (visibility.toUpperCase() as ShowVisibility) : null,
+    isSaved: ({ id }, _args, { loaders }) => loaders.isSaved.load({ type: "SHOW", id }),
   },
   PageInfo: {
     endCursor: ({ endCursor }) => (typeof endCursor === "function" ? endCursor() : endCursor),

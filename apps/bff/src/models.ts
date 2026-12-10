@@ -28,6 +28,19 @@ export type UserModel = ProfileModel | Schemas["UserSummary"];
 export type FriendModel = Schemas["Friend"];
 export type FriendRequestModel = Schemas["FriendRequest"];
 export type BlockModel = Schemas["BlockedUser"];
+/** A saved item with the show, venue or place filled in, tagged for `SavedItemTarget`. */
+export interface SavedItemModel {
+  saved_at: string;
+  item: TaggedItem;
+}
+export type TaggedItem =
+  | (ShowModel & { __typename: "Show" })
+  | (VenueModel & { __typename: "Venue" })
+  | (PlaceModel & { __typename: "Place" });
+export type PlaceSubmissionModel = Schemas["PlaceSubmission"];
+export type PlaceClaimModel = Schemas["PlaceClaim"];
+/** `moderationQueue` has nothing of its own; its fields call the core API, which checks the viewer is an admin. */
+export type ModerationQueueModel = Record<string, never>;
 /** The signed-in user (`GET /me`). */
 export type ViewerModel = Schemas["MeResponse"];
 /** `endCursor` may be a thunk, so batched `Venue.shows` only fetches a cursor when it is selected. */
