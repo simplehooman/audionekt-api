@@ -39,6 +39,9 @@ audionekt:
     # Secure cookie flag; true by default outside local, false only for local HTTP dev.
     cookie-secure: ${AUTH_COOKIE_SECURE:true}
     admin-identities: ${ADMIN_IDENTITIES:}
+  launchdarkly:
+    # Empty: offline, every flag off. Startup never waits on LaunchDarkly.
+    sdk-key: ${LAUNCHDARKLY_SDK_KEY:}
 
 management:
   endpoints:

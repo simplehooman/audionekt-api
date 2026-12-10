@@ -43,6 +43,7 @@ dependencies {
         implementation("org.flywaydb:flyway-database-postgresql:13.13.0")
     }
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-api:3.2.1")
+    implementation("com.launchdarkly:launchdarkly-java-server-sdk:7.20.0")
     implementation("tools.jackson.module:jackson-module-kotlin")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     runtimeOnly("org.postgresql:postgresql")
