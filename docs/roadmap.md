@@ -15,6 +15,7 @@ The API layer is built first and alone. No frontend work starts until the Brytem
 | 7. Gear | Marketplace listings, price-drop alerts | Search indexing (TBD) |
 | 8. Chat | Friend-to-friend messaging | Realtime service extended |
 | 9. Deploy and scale | First public deploy on AWS (k3s on EC2), the final step; Kafka as a learning step | k3s on EC2, Vercel, Cloudflare, Kafka |
+| 10. Service mesh (optional) | Learning step, never blocking: Istio in ambient mode on the local cluster first. mTLS between services; an AuthorizationPolicy so core-api accepts calls only from the BFF and realtime identities (health checks excepted, via a waypoint); traffic graph in Kiali; a canary rollout of the BFF. Then decide whether it earns its memory cost on the production node | Istio (ambient), Kiali |
 
 **Testing without a UI:** Apollo Sandbox for GraphQL, Postman collections for REST and auth flows, Maputnik to inspect Martin's tiles, and integration tests against the Compose stack.
 
