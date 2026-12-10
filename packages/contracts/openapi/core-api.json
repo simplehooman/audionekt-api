@@ -456,6 +456,16 @@
     "/auth/dev-login" : {
       "post" : {
         "operationId" : "devLogin",
+        "parameters" : [ {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -485,9 +495,19 @@
     "/auth/logout" : {
       "post" : {
         "operationId" : "logout",
+        "parameters" : [ {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
         "responses" : {
-          "200" : {
-            "description" : "OK"
+          "204" : {
+            "description" : "No Content"
           }
         },
         "summary" : "Invalidate the current session",
