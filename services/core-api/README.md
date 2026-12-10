@@ -100,7 +100,10 @@ Behind the `diy-shows` flag ([ADR-0008](../../docs/adr/0008-location-privacy-and
 
 - Validation: `name` 1–120, `description` ≤ 2000, `starts_at` in the future, `ends_at` after it, the point (or venue) inside a known metro, `visibility` `public|friends`, `reveal_exact_to` `nobody|friends|everyone`, `https` `ticket_url`.
 - A private location is stored as `location_exact` plus `location_public`, a random point 200–400 m away. It's regenerated only when the exact point moves more than 50 m (or drifts out of that band), so repeated edits can't be averaged. Tune with `audionekt.diy-shows.*`.
-- These responses are the host's view, with both points. Nobody else gets them: public reads (`/shows`, `/venues/{id}/shows`, `has_upcoming_shows`) and the `venues` tiles skip user shows until P3-7 adds the viewer rules. Tiles never include them.
+- These responses (and `GET /me/shows`, what I host, cancelled included, latest first) are the host's view, with both points. Nobody else gets them.
+- Public reads (`/shows`, `/shows/{id}`, `/shows?ids=`, `/venues/{id}/shows`) include user shows only when `diy-shows` is on for the viewer and they may see the show: `public` ones, or `friends` ones of a friend, never across a block either way.
+- Every show has `location` and `location_precision`. The point is the venue's (`exact`), or for a private location the exact point only for the host or when `reveal_exact_to` allows (`friends`, `everyone`); everyone else gets the public point (`approximate`). Area filters and distance sorting use that same point, so a filter can't find the exact spot.
+- Venue lists (`has_upcoming_shows`) and the `venues` tiles never count user shows.
 
 ```sh
 curl -X POST localhost:8080/shows -H 'X-Audionekt-Client: bff' -H 'Content-Type: application/json' -b "AUDIONEKT_SESSION=$HOST" \
