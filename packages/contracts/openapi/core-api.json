@@ -24,6 +24,15 @@
         },
         "type" : "object"
       },
+      "DevLoginRequest" : {
+        "properties" : {
+          "handle" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "handle" ],
+        "type" : "object"
+      },
       "LatLng" : {
         "properties" : {
           "lat" : {
@@ -36,6 +45,57 @@
           }
         },
         "required" : [ "lat", "lng" ],
+        "type" : "object"
+      },
+      "MeResponse" : {
+        "properties" : {
+          "avatar_url" : {
+            "type" : [ "string", "null" ]
+          },
+          "bio" : {
+            "type" : [ "string", "null" ]
+          },
+          "created_at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "display_name" : {
+            "type" : "string"
+          },
+          "genres" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "handle" : {
+            "type" : "string"
+          },
+          "home_metro_id" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "is_admin" : {
+            "type" : "boolean"
+          },
+          "links" : {
+            "items" : {
+              "$ref" : "#/components/schemas/UserLink"
+            },
+            "type" : "array"
+          },
+          "roles" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "created_at", "display_name", "genres", "handle", "id", "is_admin", "links", "roles" ],
         "type" : "object"
       },
       "Metro" : {
@@ -305,6 +365,18 @@
         "required" : [ "id", "local_date", "name", "performers", "starts_at", "status", "time_tba", "timezone", "venue" ],
         "type" : "object"
       },
+      "UserLink" : {
+        "properties" : {
+          "label" : {
+            "type" : "string"
+          },
+          "url" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "label", "url" ],
+        "type" : "object"
+      },
       "Venue" : {
         "properties" : {
           "address" : {
@@ -381,6 +453,66 @@
   },
   "openapi" : "3.1.0",
   "paths" : {
+    "/auth/dev-login" : {
+      "post" : {
+        "operationId" : "devLogin",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DevLoginRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Local-only development login; creates or reuses a user and starts a session",
+        "tags" : [ "auth" ]
+      }
+    },
+    "/auth/logout" : {
+      "post" : {
+        "operationId" : "logout",
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Invalidate the current session",
+        "tags" : [ "auth" ]
+      }
+    },
+    "/me" : {
+      "get" : {
+        "operationId" : "me",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The currently signed-in user",
+        "tags" : [ "auth" ]
+      }
+    },
     "/metros/nearest" : {
       "get" : {
         "operationId" : "nearestMetro",

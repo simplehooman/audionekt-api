@@ -16,10 +16,29 @@ spring:
     placeholders:
       # Password of the tiles_reader role Martin logs in as (V7). Brackets keep the underscores.
       "[tiles_db_password]": ${TILES_DB_PASSWORD}
+  session:
+    timeout: ${AUTH_SESSION_TIMEOUT:7d}
+    jdbc:
+      initialize-schema: never
 
 server:
   port: ${PORT:8080}
   shutdown: graceful
+  servlet:
+    session:
+      cookie:
+        name: AUDIONEKT_SESSION
+        http-only: true
+        same-site: lax
+        secure: ${AUTH_COOKIE_SECURE:true}
+
+audionekt:
+  auth:
+    # Local-only; off by default. App refuses to start if true with a production profile.
+    dev-login: ${AUTH_DEV_LOGIN:false}
+    # Secure cookie flag; true by default outside local, false only for local HTTP dev.
+    cookie-secure: ${AUTH_COOKIE_SECURE:true}
+    admin-identities: ${ADMIN_IDENTITIES:}
 
 management:
   endpoints:
