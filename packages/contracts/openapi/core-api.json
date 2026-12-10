@@ -422,6 +422,21 @@
         "required" : [ "items" ],
         "type" : "object"
       },
+      "PageHostedShow" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/HostedShow"
+            },
+            "type" : "array"
+          },
+          "next_cursor" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "items" ],
+        "type" : "object"
+      },
       "PageNeighborhoodSummary" : {
         "properties" : {
           "items" : {
@@ -637,11 +652,22 @@
       },
       "Show" : {
         "properties" : {
+          "description" : {
+            "type" : [ "string", "null" ]
+          },
           "distance_m" : {
             "format" : "double",
             "type" : [ "number", "null" ]
           },
+          "ends_at" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
           "genre" : {
+            "type" : [ "string", "null" ]
+          },
+          "host_user_id" : {
+            "format" : "uuid",
             "type" : [ "string", "null" ]
           },
           "id" : {
@@ -653,6 +679,12 @@
           },
           "local_date" : {
             "format" : "date",
+            "type" : "string"
+          },
+          "location" : {
+            "$ref" : "#/components/schemas/LatLng"
+          },
+          "location_precision" : {
             "type" : "string"
           },
           "name" : {
@@ -684,10 +716,14 @@
             "type" : "string"
           },
           "venue" : {
-            "$ref" : "#/components/schemas/VenueSummary"
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/VenueSummary"
+            }, {
+              "type" : "null"
+            } ]
           }
         },
-        "required" : [ "id", "local_date", "name", "performers", "starts_at", "status", "time_tba", "timezone", "venue" ],
+        "required" : [ "id", "local_date", "location", "location_precision", "name", "performers", "starts_at", "status", "time_tba", "timezone" ],
         "type" : "object"
       },
       "TargetUser" : {
@@ -1398,6 +1434,43 @@
         "tags" : [ "users" ]
       }
     },
+    "/me/shows" : {
+      "get" : {
+        "operationId" : "mine",
+        "parameters" : [ {
+          "description" : "1 to 200, default 50",
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "next_cursor of the previous page",
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageHostedShow"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Shows I host, cancelled ones included, latest start first (diy-shows flag; 404 when off)",
+        "tags" : [ "events" ]
+      }
+    },
     "/metros/nearest" : {
       "get" : {
         "operationId" : "nearestMetro",
@@ -1626,6 +1699,7 @@
     },
     "/shows" : {
       "get" : {
+        "description" : "User-created shows are included only when diy-shows is on for the caller and they may see the show: public ones, or friends-only ones of a friend, never across a block. A private location is the approximate public point (location_precision approximate) unless the caller hosts it or reveal_exact_to allows them; area filters and distance use that same point.",
         "operationId" : "shows",
         "parameters" : [ {
           "description" : "lat,lng; needs radius_m",
@@ -1758,7 +1832,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Shows in a window and area; sorted by start time, or by venue distance with near",
+        "summary" : "Shows in a window and area; sorted by start time, or by distance with near",
         "tags" : [ "events" ]
       },
       "post" : {
@@ -1821,6 +1895,7 @@
     },
     "/shows/{id}" : {
       "get" : {
+        "description" : "User-created shows are included only when diy-shows is on for the caller and they may see the show: public ones, or friends-only ones of a friend, never across a block. A private location is the approximate public point (location_precision approximate) unless the caller hosts it or reveal_exact_to allows them; area filters and distance use that same point.",
         "operationId" : "show",
         "parameters" : [ {
           "in" : "path",
@@ -1843,7 +1918,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "A show, whatever its status",
+        "summary" : "A show, whatever its status; 404 when the caller may not see it",
         "tags" : [ "events" ]
       },
       "patch" : {
@@ -2143,6 +2218,7 @@
     },
     "/venues/{id}/shows" : {
       "get" : {
+        "description" : "User-created shows are included only when diy-shows is on for the caller and they may see the show: public ones, or friends-only ones of a friend, never across a block. A private location is the approximate public point (location_precision approximate) unless the caller hosts it or reveal_exact_to allows them; area filters and distance use that same point.",
         "operationId" : "venueShows",
         "parameters" : [ {
           "in" : "path",

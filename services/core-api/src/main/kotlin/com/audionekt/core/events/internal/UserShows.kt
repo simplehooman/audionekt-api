@@ -4,11 +4,14 @@ import com.audionekt.core.FeatureFlags
 import com.audionekt.core.Flag
 import com.audionekt.core.FlagUser
 import com.audionekt.core.places.api.LatLng
+import com.audionekt.core.places.api.Limit
 import com.audionekt.core.places.api.NotFoundException
+import com.audionekt.core.places.api.Page
 import com.audionekt.core.places.api.PlacesApi
 import com.audionekt.core.users.api.CurrentUser
 import com.audionekt.core.users.api.UsersApi
 import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.boot.context.properties.ConfigurationProperties
@@ -24,6 +27,7 @@ import org.springframework.web.bind.annotation.PatchMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 import java.net.URI
@@ -151,6 +155,11 @@ class UserShowsService(
         requireFlag(users.currentUser())
         return Waiver(properties.waiverVersion, properties.waiverUrl)
     }
+
+    fun mine(
+        cursor: String?,
+        limit: Int,
+    ): Page<HostedShow> = repository.hostedBy(requireFlag(users.requireCurrentUser()).id, cursor, limit)
 
     @Transactional
     fun create(request: CreateShowRequest): HostedShow {
@@ -368,6 +377,13 @@ class UserShowsController(
     @GetMapping("/shows/waiver")
     @Operation(summary = "The waiver hosts accept for private-location shows. 404 when diy-shows is off for the caller")
     fun waiver(): Waiver = shows.waiver()
+
+    @GetMapping("/me/shows")
+    @Operation(summary = "Shows I host, cancelled ones included, latest start first (diy-shows flag; 404 when off)")
+    fun mine(
+        @Parameter(description = "1 to 200, default 50") @RequestParam(required = false) limit: Int?,
+        @Parameter(description = "next_cursor of the previous page") @RequestParam(required = false) cursor: String?,
+    ): Page<HostedShow> = shows.mine(cursor, Limit.of(limit))
 
     @PostMapping("/shows")
     @ResponseStatus(HttpStatus.CREATED)

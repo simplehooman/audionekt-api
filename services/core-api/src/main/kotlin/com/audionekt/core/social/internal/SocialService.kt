@@ -82,6 +82,10 @@ class SocialService(
         b: UUID,
     ): Boolean = repository.isBlockedEitherWay(a, b)
 
+    override fun friendIds(userId: UUID): Set<UUID> = repository.friendIds(userId)
+
+    override fun blockedEitherWay(userId: UUID): Set<UUID> = repository.blockedEitherWay(userId)
+
     /** A blocker is invisible to the user they blocked. */
     override fun hiddenFrom(
         viewerId: UUID,
