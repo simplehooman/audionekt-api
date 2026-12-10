@@ -110,6 +110,18 @@ curl -X POST localhost:8080/shows -H 'X-Audionekt-Client: bff' -H 'Content-Type:
   -d '{"name":"Basement show","starts_at":"2027-01-15T02:00:00Z","location":{"lat":41.9231,"lng":-87.7093},"waiver_version":"v1"}'
 ```
 
+## Saved items
+
+A signed-in user's watchlist of shows, venues and places (`saved_items`, owned by `users`).
+
+| Endpoint | Notes |
+| --- | --- |
+| `PUT /me/saved/{type}/{id}` | 204, idempotent. `type` is `show`, `venue` or `place`; 404 unless the item exists and you may see it (the same rules as `GET /shows/{id}`). |
+| `DELETE /me/saved/{type}/{id}` | 204, idempotent. |
+| `GET /me/saved?type=&limit=&cursor=` | Newest first, `{type, id, saved_at}` only; the BFF fills in details. |
+
+Visibility is re-checked on every read: a saved show you can no longer see (unfriended, blocked, `diy-shows` off) or an item that no longer exists is left out but stays saved, so a page can hold fewer than `limit` items. Follow `next_cursor` until it's null.
+
 ## Feature flags
 
 Flags are evaluated only here (ADR-0008), with LaunchDarkly's server-side Java SDK, through the `FeatureFlags` component in the root package `com.audionekt.core` (outside the five modules, so any module can use it). Every flag is a `Flag` entry with its LaunchDarkly key and is off by default. `GET /me` returns them as `features`, e.g. `"features": { "diy-shows": false }`.

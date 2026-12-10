@@ -220,6 +220,44 @@ export interface paths {
         patch: operations["update"];
         trace?: never;
     };
+    "/me/saved": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My saved items, newest first: types and ids only
+         * @description Items that no longer exist or that you may no longer see (e.g. a friends-only show after unfriending) are left out, so a page can hold fewer than limit items; follow next_cursor.
+         */
+        get: operations["list_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/saved/{type}/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save a show, venue or place (idempotent); 404 unless it exists and you may see it */
+        put: operations["save"];
+        post?: never;
+        /** Unsave an item (idempotent) */
+        delete: operations["unsave"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/shows": {
         parameters: {
             query?: never;
@@ -670,6 +708,10 @@ export interface components {
             items: components["schemas"]["PlaceSummary"][];
             next_cursor?: string | null;
         };
+        PageSavedItem: {
+            items: components["schemas"]["SavedItem"][];
+            next_cursor?: string | null;
+        };
         PageShow: {
             items: components["schemas"]["Show"][];
             next_cursor?: string | null;
@@ -726,6 +768,14 @@ export interface components {
         };
         PublicProfileList: {
             items: components["schemas"]["PublicProfile"][];
+        };
+        SavedItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            saved_at: string;
+            /** @enum {string} */
+            type: "show" | "venue" | "place";
         };
         Show: {
             description?: string | null;
@@ -1196,6 +1246,80 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["MeResponse"];
                 };
+            };
+        };
+    };
+    list_1: {
+        parameters: {
+            query?: {
+                type?: "show" | "venue" | "place";
+                /** @description 1 to 200, default 50 */
+                limit?: number;
+                /** @description next_cursor of the previous page */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageSavedItem"];
+                };
+            };
+        };
+    };
+    save: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path: {
+                type: "show" | "venue" | "place";
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    unsave: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path: {
+                type: "show" | "venue" | "place";
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

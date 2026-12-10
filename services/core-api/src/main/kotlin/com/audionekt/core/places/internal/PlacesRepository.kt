@@ -249,6 +249,13 @@ class PlacesRepository(
             .optional()
             .orElse(null)
 
+    fun existingPlaceIds(ids: Collection<UUID>): Set<UUID> =
+        jdbc
+            .sql("SELECT id FROM places WHERE id IN (:ids)")
+            .param("ids", ids)
+            .query { rs, _ -> rs.getObject("id", UUID::class.java) }
+            .set()
+
     fun metroExists(slug: String): Boolean =
         jdbc
             .sql("SELECT EXISTS (SELECT 1 FROM metros WHERE slug = :slug)")
