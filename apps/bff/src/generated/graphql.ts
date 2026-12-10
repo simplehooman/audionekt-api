@@ -87,6 +87,58 @@ export type BlockedError = UserError & {
   message: Scalars['String']['output'];
 };
 
+/** The result of `cancelShow`. */
+export type CancelShowResult = FeatureDisabled | NotFoundError | Show;
+
+/** A new show. Give exactly one of `venueId` and `location`. */
+export type CreateShowInput = {
+  /** Description, at most 2000 characters. */
+  description?: InputMaybe<Scalars['String']['input']>;
+  /** End; after the start. */
+  endsAt?: InputMaybe<Scalars['DateTime']['input']>;
+  /** Genre, at most 30 characters. */
+  genre?: InputMaybe<Scalars['String']['input']>;
+  /** A private location inside a known metro. Only the host (and `revealExactTo`) sees it exactly. */
+  location?: InputMaybe<LatLngInput>;
+  /** Title, 1 to 120 characters. */
+  name: Scalars['String']['input'];
+  /** Performer names: at most 20, each 1 to 100 characters. */
+  performers?: InputMaybe<Array<Scalars['String']['input']>>;
+  /** Who else sees a private location exactly; NOBODY by default. */
+  revealExactTo?: InputMaybe<ExactLocationAudience>;
+  /** Start; must be in the future. */
+  startsAt: Scalars['DateTime']['input'];
+  /** An `https` ticket or info link. */
+  ticketUrl?: InputMaybe<Scalars['String']['input']>;
+  /** A known venue. */
+  venueId?: InputMaybe<Scalars['ID']['input']>;
+  /** Who may see the show; PUBLIC by default. */
+  visibility?: InputMaybe<ShowVisibility>;
+  /** `Query.waiver.version`; required with `location`. */
+  waiverVersion?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** The result of `createShow`. */
+export type CreateShowResult = FeatureDisabled | InvalidInputError | Show;
+
+/** Who, besides the host, sees a private location's exact point. */
+export type ExactLocationAudience =
+  /** Everyone who can see the show. */
+  | 'EVERYONE'
+  /** The host's friends. */
+  | 'FRIENDS'
+  /** Nobody; everyone else gets the approximate point. */
+  | 'NOBODY';
+
+/** User-created shows are turned off for the viewer. */
+export type FeatureDisabled = UserError & {
+  __typename?: 'FeatureDisabled';
+  /** The feature flag, e.g. `diy-shows`. */
+  feature: Scalars['String']['output'];
+  /** What went wrong, readable by a person. */
+  message: Scalars['String']['output'];
+};
+
 /** One of the viewer's friends. */
 export type Friend = {
   __typename?: 'Friend';
@@ -183,6 +235,13 @@ export type LatLngInput = {
   lng: Scalars['Float']['input'];
 };
 
+/** How exact `Show.location` is. */
+export type LocationPrecision =
+  /** A private location's public point, 200 to 400 m from the real one. */
+  | 'APPROXIMATE'
+  /** The exact point: a venue, or a private location the viewer may see. */
+  | 'EXACT';
+
 /** What the map client needs to render the map. */
 export type MapConfig = {
   __typename?: 'MapConfig';
@@ -216,6 +275,10 @@ export type Mutation = {
   blockUser: BlockResult;
   /** Withdraw a friend request the viewer sent. */
   cancelFriendRequest: FriendshipResult;
+  /** Cancel a show the viewer hosts. It stays listed as CANCELLED. */
+  cancelShow: CancelShowResult;
+  /** Post a show at a venue or a private location (diy-shows flag). */
+  createShow: CreateShowResult;
   /** Decline a friend request the viewer received. */
   declineFriendRequest: FriendshipResult;
   /** Stop being friends with a user. */
@@ -226,6 +289,8 @@ export type Mutation = {
   unblockUser: BlockResult;
   /** Edit the viewer's profile. */
   updateProfile: UpdateProfileResult;
+  /** Edit a show the viewer hosts. */
+  updateShow: UpdateShowResult;
 };
 
 
@@ -244,6 +309,18 @@ export type MutationBlockUserArgs = {
 /** Changes made by the signed-in user. Signed out, every mutation fails with `UNAUTHENTICATED`. */
 export type MutationCancelFriendRequestArgs = {
   requestId: Scalars['ID']['input'];
+};
+
+
+/** Changes made by the signed-in user. Signed out, every mutation fails with `UNAUTHENTICATED`. */
+export type MutationCancelShowArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+/** Changes made by the signed-in user. Signed out, every mutation fails with `UNAUTHENTICATED`. */
+export type MutationCreateShowArgs = {
+  input: CreateShowInput;
 };
 
 
@@ -274,6 +351,13 @@ export type MutationUnblockUserArgs = {
 /** Changes made by the signed-in user. Signed out, every mutation fails with `UNAUTHENTICATED`. */
 export type MutationUpdateProfileArgs = {
   input: UpdateProfileInput;
+};
+
+
+/** Changes made by the signed-in user. Signed out, every mutation fails with `UNAUTHENTICATED`. */
+export type MutationUpdateShowArgs = {
+  id: Scalars['ID']['input'];
+  input: UpdateShowInput;
 };
 
 /** A circle around a point. */
@@ -400,6 +484,8 @@ export type Query = {
   venues: VenueConnection;
   /** The signed-in user, or null when signed out. */
   viewer?: Maybe<Viewer>;
+  /** The current DIY show waiver. Null when signed out or when user-created shows are off for the viewer. */
+  waiver?: Maybe<Waiver>;
 };
 
 
@@ -476,16 +562,31 @@ export type QueryVenuesArgs = {
 /** A live music event at a venue. Tickets are sold by the ticketing source, never by Audionekt. */
 export type Show = {
   __typename?: 'Show';
-  /** Metres from the `near` point of the query to the venue. Null unless the list was searched with `near`. */
+  /** The host's description; user-created shows only. */
+  description?: Maybe<Scalars['String']['output']>;
+  /** Metres from the `near` point of the query to `location`. Null unless the list was searched with `near`. */
   distanceM?: Maybe<Scalars['Float']['output']>;
+  /** When the show ends, if the host said; user-created shows only. */
+  endsAt?: Maybe<Scalars['DateTime']['output']>;
   /** Main genre, e.g. `Rock`. */
   genre?: Maybe<Scalars['String']['output']>;
+  /** Who posted a user-created show; null for listed shows. */
+  host?: Maybe<User>;
   /** Stable identifier. */
   id: Scalars['ID']['output'];
   /** Image URL. */
   imageUrl?: Maybe<Scalars['String']['output']>;
+  /** Whether a user posted this show, rather than a listing source. */
+  isUserCreated: Scalars['Boolean']['output'];
   /** The date of the show in its own time zone. */
   localDate: Scalars['Date']['output'];
+  /**
+   * Where to put the show on a map, as the core API decided for the viewer: the venue, a private
+   * location's exact point for the host (or whoever the host reveals it to), and otherwise a point 200 to 400 m away.
+   */
+  location: LatLng;
+  /** Whether `location` is the exact point. */
+  locationPrecision: LocationPrecision;
   /** Event name. */
   name: Scalars['String']['output'];
   /** Performer names in billing order. */
@@ -500,10 +601,19 @@ export type Show = {
   ticketUrl?: Maybe<Scalars['String']['output']>;
   /** Whether the start time has not been announced yet. */
   timeTba: Scalars['Boolean']['output'];
-  /** IANA time zone of the venue, e.g. `America/Chicago`. */
+  /** IANA time zone of the show, e.g. `America/Chicago`. */
   timezone: Scalars['String']['output'];
-  /** Where the show is. */
-  venue: Venue;
+  /** Where the show is. Null for a user-created show at a private location. */
+  venue?: Maybe<Venue>;
+  /** Who may see the show. PUBLIC for listed shows; for user-created shows only the host sees it, null for everyone else. */
+  visibility?: Maybe<ShowVisibility>;
+};
+
+/** The show is cancelled and can't be edited. */
+export type ShowCancelledError = UserError & {
+  __typename?: 'ShowCancelledError';
+  /** What went wrong, readable by a person. */
+  message: Scalars['String']['output'];
 };
 
 /** A page of shows. */
@@ -525,6 +635,13 @@ export type ShowStatus =
   | 'RESCHEDULED'
   /** Going ahead as listed. */
   | 'SCHEDULED';
+
+/** Who may see a show. */
+export type ShowVisibility =
+  /** The host's friends. */
+  | 'FRIENDS'
+  /** Everyone. */
+  | 'PUBLIC';
 
 /** A vector or raster tile source for the map. */
 export type TileSource = {
@@ -573,6 +690,40 @@ export type UpdateProfileInput = {
 
 /** The result of `updateProfile`. */
 export type UpdateProfileResult = HandleTakenError | InvalidInputError | Viewer;
+
+/**
+ * Show changes. Omitted fields stay as they are; an explicit null clears `description`, `endsAt`, `genre` and `ticketUrl`.
+ * Giving `venueId` or `location` moves the show.
+ */
+export type UpdateShowInput = {
+  /** New description. */
+  description?: InputMaybe<Scalars['String']['input']>;
+  /** New end. */
+  endsAt?: InputMaybe<Scalars['DateTime']['input']>;
+  /** New genre. */
+  genre?: InputMaybe<Scalars['String']['input']>;
+  /** Move to this private location; from a venue, this needs `waiverVersion`. */
+  location?: InputMaybe<LatLngInput>;
+  /** New title. */
+  name?: InputMaybe<Scalars['String']['input']>;
+  /** Replaces the performers. */
+  performers?: InputMaybe<Array<Scalars['String']['input']>>;
+  /** New exact-location audience. */
+  revealExactTo?: InputMaybe<ExactLocationAudience>;
+  /** New start; must be in the future. */
+  startsAt?: InputMaybe<Scalars['DateTime']['input']>;
+  /** New ticket link. */
+  ticketUrl?: InputMaybe<Scalars['String']['input']>;
+  /** Move to this venue. */
+  venueId?: InputMaybe<Scalars['ID']['input']>;
+  /** New visibility. */
+  visibility?: InputMaybe<ShowVisibility>;
+  /** `Query.waiver.version`, when moving a venue show to a private location. */
+  waiverVersion?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** The result of `updateShow`. */
+export type UpdateShowResult = FeatureDisabled | InvalidInputError | NotFoundError | Show | ShowCancelledError;
 
 /** A user's public profile. Users who blocked the viewer, or whom the viewer blocked, are not visible. */
 export type User = {
@@ -703,6 +854,8 @@ export type Viewer = {
   genres: Array<Scalars['String']['output']>;
   /** The user's handle. */
   handle: Scalars['String']['output'];
+  /** Shows the viewer hosts, cancelled ones included, latest start first. Empty when user-created shows are off for the viewer. */
+  hostedShows: ShowConnection;
   /** The user's id. */
   id: Scalars['ID']['output'];
   /** Pending friend requests other users sent the viewer, newest first. */
@@ -735,6 +888,13 @@ export type ViewerFriendsArgs = {
 
 
 /** The signed-in user: their own profile plus what only they can see. */
+export type ViewerHostedShowsArgs = {
+  after?: InputMaybe<Scalars['String']['input']>;
+  first?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
+/** The signed-in user: their own profile plus what only they can see. */
 export type ViewerIncomingRequestsArgs = {
   after?: InputMaybe<Scalars['String']['input']>;
   first?: InputMaybe<Scalars['Int']['input']>;
@@ -752,6 +912,15 @@ export type ViewerFeatures = {
   __typename?: 'ViewerFeatures';
   /** Whether the user may create DIY shows at private locations. */
   diyShows: Scalars['Boolean']['output'];
+};
+
+/** The waiver a host accepts before posting a show at a private location. */
+export type Waiver = {
+  __typename?: 'Waiver';
+  /** Where to read it. */
+  url: Scalars['String']['output'];
+  /** Version to pass as `waiverVersion`. */
+  version: Scalars['String']['output'];
 };
 
 
@@ -829,6 +998,16 @@ export type ResolversUnionTypes<_RefType extends Record<string, unknown>> = {
     | ( NotFoundError )
     | ( UserModel )
   ;
+  CancelShowResult:
+    | ( FeatureDisabled )
+    | ( NotFoundError )
+    | ( ShowModel )
+  ;
+  CreateShowResult:
+    | ( FeatureDisabled )
+    | ( InvalidInputError )
+    | ( ShowModel )
+  ;
   FriendshipResult:
     | ( BlockedError )
     | ( FriendshipConflictError )
@@ -840,16 +1019,25 @@ export type ResolversUnionTypes<_RefType extends Record<string, unknown>> = {
     | ( InvalidInputError )
     | ( ViewerModel )
   ;
+  UpdateShowResult:
+    | ( FeatureDisabled )
+    | ( InvalidInputError )
+    | ( NotFoundError )
+    | ( ShowModel )
+    | ( ShowCancelledError )
+  ;
 };
 
 /** Mapping of interface types */
 export type ResolversInterfaceTypes<_RefType extends Record<string, unknown>> = {
   UserError:
     | ( BlockedError )
+    | ( FeatureDisabled )
     | ( FriendshipConflictError )
     | ( HandleTakenError )
     | ( InvalidInputError )
     | ( NotFoundError )
+    | ( ShowCancelledError )
   ;
 };
 
@@ -863,8 +1051,13 @@ export type ResolversTypes = {
   BlockResult: ResolverTypeWrapper<ResolversUnionTypes<ResolversTypes>['BlockResult']>;
   BlockedError: ResolverTypeWrapper<BlockedError>;
   Boolean: ResolverTypeWrapper<Scalars['Boolean']['output']>;
+  CancelShowResult: ResolverTypeWrapper<ResolversUnionTypes<ResolversTypes>['CancelShowResult']>;
+  CreateShowInput: CreateShowInput;
+  CreateShowResult: ResolverTypeWrapper<ResolversUnionTypes<ResolversTypes>['CreateShowResult']>;
   Date: ResolverTypeWrapper<Scalars['Date']['output']>;
   DateTime: ResolverTypeWrapper<Scalars['DateTime']['output']>;
+  ExactLocationAudience: ExactLocationAudience;
+  FeatureDisabled: ResolverTypeWrapper<FeatureDisabled>;
   Float: ResolverTypeWrapper<Scalars['Float']['output']>;
   Friend: ResolverTypeWrapper<FriendModel>;
   FriendConnection: ResolverTypeWrapper<Omit<FriendConnection, 'nodes' | 'pageInfo'> & { nodes: Array<ResolversTypes['Friend']>, pageInfo: ResolversTypes['PageInfo'] }>;
@@ -880,6 +1073,7 @@ export type ResolversTypes = {
   InvalidInputError: ResolverTypeWrapper<InvalidInputError>;
   LatLng: ResolverTypeWrapper<LatLng>;
   LatLngInput: LatLngInput;
+  LocationPrecision: LocationPrecision;
   MapConfig: ResolverTypeWrapper<MapConfig>;
   Metro: ResolverTypeWrapper<MetroModel>;
   Mutation: ResolverTypeWrapper<Record<PropertyKey, never>>;
@@ -894,13 +1088,17 @@ export type ResolversTypes = {
   PlaceSource: ResolverTypeWrapper<PlaceSource>;
   Query: ResolverTypeWrapper<Record<PropertyKey, never>>;
   Show: ResolverTypeWrapper<ShowModel>;
+  ShowCancelledError: ResolverTypeWrapper<ShowCancelledError>;
   ShowConnection: ResolverTypeWrapper<Omit<ShowConnection, 'nodes' | 'pageInfo'> & { nodes: Array<ResolversTypes['Show']>, pageInfo: ResolversTypes['PageInfo'] }>;
   ShowStatus: ShowStatus;
+  ShowVisibility: ShowVisibility;
   String: ResolverTypeWrapper<Scalars['String']['output']>;
   TileSource: ResolverTypeWrapper<TileSource>;
   TimeWindowInput: TimeWindowInput;
   UpdateProfileInput: UpdateProfileInput;
   UpdateProfileResult: ResolverTypeWrapper<ResolversUnionTypes<ResolversTypes>['UpdateProfileResult']>;
+  UpdateShowInput: UpdateShowInput;
+  UpdateShowResult: ResolverTypeWrapper<ResolversUnionTypes<ResolversTypes>['UpdateShowResult']>;
   User: ResolverTypeWrapper<UserModel>;
   UserError: ResolverTypeWrapper<ResolversInterfaceTypes<ResolversTypes>['UserError']>;
   UserLink: ResolverTypeWrapper<UserLink>;
@@ -910,6 +1108,7 @@ export type ResolversTypes = {
   VenueConnection: ResolverTypeWrapper<Omit<VenueConnection, 'nodes' | 'pageInfo'> & { nodes: Array<ResolversTypes['Venue']>, pageInfo: ResolversTypes['PageInfo'] }>;
   Viewer: ResolverTypeWrapper<ViewerModel>;
   ViewerFeatures: ResolverTypeWrapper<ViewerFeatures>;
+  Waiver: ResolverTypeWrapper<Waiver>;
 };
 
 /** Mapping between all available schema types and the resolvers parents */
@@ -922,8 +1121,12 @@ export type ResolversParentTypes = {
   BlockResult: ResolversUnionTypes<ResolversParentTypes>['BlockResult'];
   BlockedError: BlockedError;
   Boolean: Scalars['Boolean']['output'];
+  CancelShowResult: ResolversUnionTypes<ResolversParentTypes>['CancelShowResult'];
+  CreateShowInput: CreateShowInput;
+  CreateShowResult: ResolversUnionTypes<ResolversParentTypes>['CreateShowResult'];
   Date: Scalars['Date']['output'];
   DateTime: Scalars['DateTime']['output'];
+  FeatureDisabled: FeatureDisabled;
   Float: Scalars['Float']['output'];
   Friend: FriendModel;
   FriendConnection: Omit<FriendConnection, 'nodes' | 'pageInfo'> & { nodes: Array<ResolversParentTypes['Friend']>, pageInfo: ResolversParentTypes['PageInfo'] };
@@ -951,12 +1154,15 @@ export type ResolversParentTypes = {
   PlaceSource: PlaceSource;
   Query: Record<PropertyKey, never>;
   Show: ShowModel;
+  ShowCancelledError: ShowCancelledError;
   ShowConnection: Omit<ShowConnection, 'nodes' | 'pageInfo'> & { nodes: Array<ResolversParentTypes['Show']>, pageInfo: ResolversParentTypes['PageInfo'] };
   String: Scalars['String']['output'];
   TileSource: TileSource;
   TimeWindowInput: TimeWindowInput;
   UpdateProfileInput: UpdateProfileInput;
   UpdateProfileResult: ResolversUnionTypes<ResolversParentTypes>['UpdateProfileResult'];
+  UpdateShowInput: UpdateShowInput;
+  UpdateShowResult: ResolversUnionTypes<ResolversParentTypes>['UpdateShowResult'];
   User: UserModel;
   UserError: ResolversInterfaceTypes<ResolversParentTypes>['UserError'];
   UserLink: UserLink;
@@ -965,6 +1171,7 @@ export type ResolversParentTypes = {
   VenueConnection: Omit<VenueConnection, 'nodes' | 'pageInfo'> & { nodes: Array<ResolversParentTypes['Venue']>, pageInfo: ResolversParentTypes['PageInfo'] };
   Viewer: ViewerModel;
   ViewerFeatures: ViewerFeatures;
+  Waiver: Waiver;
 };
 
 export type AddressResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Address'] = ResolversParentTypes['Address']> = {
@@ -995,6 +1202,14 @@ export type BlockedErrorResolvers<ContextType = Context, ParentType extends Reso
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
+export type CancelShowResultResolvers<ContextType = Context, ParentType extends ResolversParentTypes['CancelShowResult'] = ResolversParentTypes['CancelShowResult']> = {
+  __resolveType: TypeResolveFn<'FeatureDisabled' | 'NotFoundError' | 'Show', ParentType, ContextType>;
+};
+
+export type CreateShowResultResolvers<ContextType = Context, ParentType extends ResolversParentTypes['CreateShowResult'] = ResolversParentTypes['CreateShowResult']> = {
+  __resolveType: TypeResolveFn<'FeatureDisabled' | 'InvalidInputError' | 'Show', ParentType, ContextType>;
+};
+
 export interface DateScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['Date'], any> {
   name: 'Date';
 }
@@ -1002,6 +1217,12 @@ export interface DateScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes
 export interface DateTimeScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['DateTime'], any> {
   name: 'DateTime';
 }
+
+export type FeatureDisabledResolvers<ContextType = Context, ParentType extends ResolversParentTypes['FeatureDisabled'] = ResolversParentTypes['FeatureDisabled']> = {
+  feature?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  message?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
 
 export type FriendResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Friend'] = ResolversParentTypes['Friend']> = {
   since?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
@@ -1072,11 +1293,14 @@ export type MutationResolvers<ContextType = Context, ParentType extends Resolver
   acceptFriendRequest?: Resolver<ResolversTypes['FriendshipResult'], ParentType, ContextType, RequireFields<MutationAcceptFriendRequestArgs, 'requestId'>>;
   blockUser?: Resolver<ResolversTypes['BlockResult'], ParentType, ContextType, RequireFields<MutationBlockUserArgs, 'userId'>>;
   cancelFriendRequest?: Resolver<ResolversTypes['FriendshipResult'], ParentType, ContextType, RequireFields<MutationCancelFriendRequestArgs, 'requestId'>>;
+  cancelShow?: Resolver<ResolversTypes['CancelShowResult'], ParentType, ContextType, RequireFields<MutationCancelShowArgs, 'id'>>;
+  createShow?: Resolver<ResolversTypes['CreateShowResult'], ParentType, ContextType, RequireFields<MutationCreateShowArgs, 'input'>>;
   declineFriendRequest?: Resolver<ResolversTypes['FriendshipResult'], ParentType, ContextType, RequireFields<MutationDeclineFriendRequestArgs, 'requestId'>>;
   removeFriend?: Resolver<ResolversTypes['FriendshipResult'], ParentType, ContextType, RequireFields<MutationRemoveFriendArgs, 'userId'>>;
   sendFriendRequest?: Resolver<ResolversTypes['FriendshipResult'], ParentType, ContextType, RequireFields<MutationSendFriendRequestArgs, 'userId'>>;
   unblockUser?: Resolver<ResolversTypes['BlockResult'], ParentType, ContextType, RequireFields<MutationUnblockUserArgs, 'userId'>>;
   updateProfile?: Resolver<ResolversTypes['UpdateProfileResult'], ParentType, ContextType, RequireFields<MutationUpdateProfileArgs, 'input'>>;
+  updateShow?: Resolver<ResolversTypes['UpdateShowResult'], ParentType, ContextType, RequireFields<MutationUpdateShowArgs, 'id' | 'input'>>;
 };
 
 export type NeighborhoodResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Neighborhood'] = ResolversParentTypes['Neighborhood']> = {
@@ -1131,14 +1355,21 @@ export type QueryResolvers<ContextType = Context, ParentType extends ResolversPa
   venue?: Resolver<Maybe<ResolversTypes['Venue']>, ParentType, ContextType, RequireFields<QueryVenueArgs, 'id'>>;
   venues?: Resolver<ResolversTypes['VenueConnection'], ParentType, ContextType, RequireFields<QueryVenuesArgs, 'first'>>;
   viewer?: Resolver<Maybe<ResolversTypes['Viewer']>, ParentType, ContextType>;
+  waiver?: Resolver<Maybe<ResolversTypes['Waiver']>, ParentType, ContextType>;
 };
 
 export type ShowResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Show'] = ResolversParentTypes['Show']> = {
+  description?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   distanceM?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  endsAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
   genre?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  host?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   imageUrl?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  isUserCreated?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   localDate?: Resolver<ResolversTypes['Date'], ParentType, ContextType>;
+  location?: Resolver<ResolversTypes['LatLng'], ParentType, ContextType>;
+  locationPrecision?: Resolver<ResolversTypes['LocationPrecision'], ParentType, ContextType>;
   name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   performers?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
   startsAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
@@ -1147,7 +1378,14 @@ export type ShowResolvers<ContextType = Context, ParentType extends ResolversPar
   ticketUrl?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   timeTba?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   timezone?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  venue?: Resolver<ResolversTypes['Venue'], ParentType, ContextType>;
+  venue?: Resolver<Maybe<ResolversTypes['Venue']>, ParentType, ContextType>;
+  visibility?: Resolver<Maybe<ResolversTypes['ShowVisibility']>, ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
+export type ShowCancelledErrorResolvers<ContextType = Context, ParentType extends ResolversParentTypes['ShowCancelledError'] = ResolversParentTypes['ShowCancelledError']> = {
+  message?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
 export type ShowConnectionResolvers<ContextType = Context, ParentType extends ResolversParentTypes['ShowConnection'] = ResolversParentTypes['ShowConnection']> = {
@@ -1167,6 +1405,10 @@ export type UpdateProfileResultResolvers<ContextType = Context, ParentType exten
   __resolveType: TypeResolveFn<'HandleTakenError' | 'InvalidInputError' | 'Viewer', ParentType, ContextType>;
 };
 
+export type UpdateShowResultResolvers<ContextType = Context, ParentType extends ResolversParentTypes['UpdateShowResult'] = ResolversParentTypes['UpdateShowResult']> = {
+  __resolveType: TypeResolveFn<'FeatureDisabled' | 'InvalidInputError' | 'NotFoundError' | 'Show' | 'ShowCancelledError', ParentType, ContextType>;
+};
+
 export type UserResolvers<ContextType = Context, ParentType extends ResolversParentTypes['User'] = ResolversParentTypes['User']> = {
   avatarUrl?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   bio?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
@@ -1181,7 +1423,7 @@ export type UserResolvers<ContextType = Context, ParentType extends ResolversPar
 };
 
 export type UserErrorResolvers<ContextType = Context, ParentType extends ResolversParentTypes['UserError'] = ResolversParentTypes['UserError']> = {
-  __resolveType: TypeResolveFn<'BlockedError' | 'FriendshipConflictError' | 'HandleTakenError' | 'InvalidInputError' | 'NotFoundError', ParentType, ContextType>;
+  __resolveType: TypeResolveFn<'BlockedError' | 'FeatureDisabled' | 'FriendshipConflictError' | 'HandleTakenError' | 'InvalidInputError' | 'NotFoundError' | 'ShowCancelledError', ParentType, ContextType>;
 };
 
 export type UserLinkResolvers<ContextType = Context, ParentType extends ResolversParentTypes['UserLink'] = ResolversParentTypes['UserLink']> = {
@@ -1215,6 +1457,7 @@ export type ViewerResolvers<ContextType = Context, ParentType extends ResolversP
   friends?: Resolver<ResolversTypes['FriendConnection'], ParentType, ContextType, RequireFields<ViewerFriendsArgs, 'first'>>;
   genres?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
   handle?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  hostedShows?: Resolver<ResolversTypes['ShowConnection'], ParentType, ContextType, RequireFields<ViewerHostedShowsArgs, 'first'>>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   incomingRequests?: Resolver<ResolversTypes['FriendRequestConnection'], ParentType, ContextType, RequireFields<ViewerIncomingRequestsArgs, 'first'>>;
   isAdmin?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
@@ -1229,14 +1472,22 @@ export type ViewerFeaturesResolvers<ContextType = Context, ParentType extends Re
   diyShows?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
 };
 
+export type WaiverResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Waiver'] = ResolversParentTypes['Waiver']> = {
+  url?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  version?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+};
+
 export type Resolvers<ContextType = Context> = {
   Address?: AddressResolvers<ContextType>;
   Block?: BlockResolvers<ContextType>;
   BlockConnection?: BlockConnectionResolvers<ContextType>;
   BlockResult?: BlockResultResolvers<ContextType>;
   BlockedError?: BlockedErrorResolvers<ContextType>;
+  CancelShowResult?: CancelShowResultResolvers<ContextType>;
+  CreateShowResult?: CreateShowResultResolvers<ContextType>;
   Date?: GraphQLScalarType;
   DateTime?: GraphQLScalarType;
+  FeatureDisabled?: FeatureDisabledResolvers<ContextType>;
   Friend?: FriendResolvers<ContextType>;
   FriendConnection?: FriendConnectionResolvers<ContextType>;
   FriendRequest?: FriendRequestResolvers<ContextType>;
@@ -1258,9 +1509,11 @@ export type Resolvers<ContextType = Context> = {
   PlaceSource?: PlaceSourceResolvers<ContextType>;
   Query?: QueryResolvers<ContextType>;
   Show?: ShowResolvers<ContextType>;
+  ShowCancelledError?: ShowCancelledErrorResolvers<ContextType>;
   ShowConnection?: ShowConnectionResolvers<ContextType>;
   TileSource?: TileSourceResolvers<ContextType>;
   UpdateProfileResult?: UpdateProfileResultResolvers<ContextType>;
+  UpdateShowResult?: UpdateShowResultResolvers<ContextType>;
   User?: UserResolvers<ContextType>;
   UserError?: UserErrorResolvers<ContextType>;
   UserLink?: UserLinkResolvers<ContextType>;
@@ -1268,5 +1521,6 @@ export type Resolvers<ContextType = Context> = {
   VenueConnection?: VenueConnectionResolvers<ContextType>;
   Viewer?: ViewerResolvers<ContextType>;
   ViewerFeatures?: ViewerFeaturesResolvers<ContextType>;
+  Waiver?: WaiverResolvers<ContextType>;
 };
 

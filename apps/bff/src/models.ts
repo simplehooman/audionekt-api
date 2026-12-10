@@ -14,20 +14,13 @@ export type AddressModel = Schemas["Address"];
 /** A full venue, or the summary embedded in a show. */
 export type VenueModel = Schemas["Venue"] | Schemas["VenueSummary"];
 /**
- * A show at a venue. The core API also returns user-created shows at private locations, with no
- * venue; GraphQL serves those only from P3-13 (#91), so the BFF skips them until then.
+ * A show as the core API serves it to the viewer: at a venue, or user-created at a private location
+ * (`venue` null) with the `location` and `location_precision` the core API decided on. `visibility`
+ * is known only for the host's own shows (from `HostedShow`).
  */
-export type ShowModel = Schemas["Show"] & { venue: Schemas["VenueSummary"] };
-
-/** Whether [show] is at a venue, so GraphQL can serve it today. */
-export function atVenue(show: Schemas["Show"]): show is ShowModel {
-  return show.venue != null;
-}
-
-/** [page] without the shows GraphQL can't serve yet (see [ShowModel]). */
-export function showsAtVenues<P extends { items: Schemas["Show"][] }>(page: P): Omit<P, "items"> & { items: ShowModel[] } {
-  return { ...page, items: page.items.filter(atVenue) };
-}
+export type ShowModel = Schemas["Show"] & { visibility?: string };
+/** A show as its host sees it (`/me/shows` and the show mutations). */
+export type HostedShowModel = Schemas["HostedShow"];
 /** A user's full public profile. */
 export type ProfileModel = Schemas["PublicProfile"];
 /** A user's public profile, or the summary embedded in friends, requests and blocks. */

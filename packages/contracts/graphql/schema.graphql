@@ -258,7 +258,7 @@ type Show {
   startsAt: DateTime!
   "The date of the show in its own time zone."
   localDate: Date!
-  "IANA time zone of the venue, e.g. `America/Chicago`."
+  "IANA time zone of the show, e.g. `America/Chicago`."
   timezone: String!
   "Whether the start time has not been announced yet."
   timeTba: Boolean!
@@ -274,10 +274,69 @@ type Show {
   ticketUrl: String
   "Image URL."
   imageUrl: String
-  "Where the show is."
-  venue: Venue!
-  "Metres from the `near` point of the query to the venue. Null unless the list was searched with `near`."
+  "Where the show is. Null for a user-created show at a private location."
+  venue: Venue
+  """
+  Where to put the show on a map, as the core API decided for the viewer: the venue, a private
+  location's exact point for the host (or whoever the host reveals it to), and otherwise a point 200 to 400 m away.
+  """
+  location: LatLng!
+  "Whether `location` is the exact point."
+  locationPrecision: LocationPrecision!
+  "Who posted a user-created show; null for listed shows."
+  host: User
+  "Whether a user posted this show, rather than a listing source."
+  isUserCreated: Boolean!
+  "The host's description; user-created shows only."
+  description: String
+  "When the show ends, if the host said; user-created shows only."
+  endsAt: DateTime
+  "Who may see the show. PUBLIC for listed shows; for user-created shows only the host sees it, null for everyone else."
+  visibility: ShowVisibility
+  "Metres from the `near` point of the query to `location`. Null unless the list was searched with `near`."
   distanceM: Float
+}
+
+"""
+How exact `Show.location` is.
+"""
+enum LocationPrecision {
+  "The exact point: a venue, or a private location the viewer may see."
+  EXACT
+  "A private location's public point, 200 to 400 m from the real one."
+  APPROXIMATE
+}
+
+"""
+Who may see a show.
+"""
+enum ShowVisibility {
+  "Everyone."
+  PUBLIC
+  "The host's friends."
+  FRIENDS
+}
+
+"""
+Who, besides the host, sees a private location's exact point.
+"""
+enum ExactLocationAudience {
+  "Nobody; everyone else gets the approximate point."
+  NOBODY
+  "The host's friends."
+  FRIENDS
+  "Everyone who can see the show."
+  EVERYONE
+}
+
+"""
+The waiver a host accepts before posting a show at a private location.
+"""
+type Waiver {
+  "Version to pass as `waiverVersion`."
+  version: String!
+  "Where to read it."
+  url: String!
 }
 
 """
@@ -536,6 +595,13 @@ type Viewer {
     "`pageInfo.endCursor` of the previous page."
     after: String
   ): BlockConnection!
+  "Shows the viewer hosts, cancelled ones included, latest start first. Empty when user-created shows are off for the viewer."
+  hostedShows(
+    "Page size, 1 to 200."
+    first: Int = 50
+    "`pageInfo.endCursor` of the previous page."
+    after: String
+  ): ShowConnection!
 }
 
 """
@@ -618,6 +684,8 @@ type Query {
   ): Show
   "Tile sources and attributions for the map."
   mapConfig: MapConfig!
+  "The current DIY show waiver. Null when signed out or when user-created shows are off for the viewer."
+  waiver: Waiver
 }
 
 """
@@ -672,6 +740,100 @@ type FriendshipConflictError implements UserError {
   message: String!
   "Where the viewer stands with the user now."
   state: FriendshipState!
+}
+
+"""
+User-created shows are turned off for the viewer.
+"""
+type FeatureDisabled implements UserError {
+  "What went wrong, readable by a person."
+  message: String!
+  "The feature flag, e.g. `diy-shows`."
+  feature: String!
+}
+
+"""
+The show is cancelled and can't be edited.
+"""
+type ShowCancelledError implements UserError {
+  "What went wrong, readable by a person."
+  message: String!
+}
+
+"""
+The result of `createShow`.
+"""
+union CreateShowResult = Show | FeatureDisabled | InvalidInputError
+
+"""
+The result of `updateShow`.
+"""
+union UpdateShowResult = Show | FeatureDisabled | InvalidInputError | NotFoundError | ShowCancelledError
+
+"""
+The result of `cancelShow`.
+"""
+union CancelShowResult = Show | FeatureDisabled | NotFoundError
+
+"""
+A new show. Give exactly one of `venueId` and `location`.
+"""
+input CreateShowInput {
+  "Title, 1 to 120 characters."
+  name: String!
+  "Description, at most 2000 characters."
+  description: String
+  "Start; must be in the future."
+  startsAt: DateTime!
+  "End; after the start."
+  endsAt: DateTime
+  "A known venue."
+  venueId: ID
+  "A private location inside a known metro. Only the host (and `revealExactTo`) sees it exactly."
+  location: LatLngInput
+  "Who may see the show; PUBLIC by default."
+  visibility: ShowVisibility
+  "Who else sees a private location exactly; NOBODY by default."
+  revealExactTo: ExactLocationAudience
+  "`Query.waiver.version`; required with `location`."
+  waiverVersion: String
+  "Genre, at most 30 characters."
+  genre: String
+  "Performer names: at most 20, each 1 to 100 characters."
+  performers: [String!]
+  "An `https` ticket or info link."
+  ticketUrl: String
+}
+
+"""
+Show changes. Omitted fields stay as they are; an explicit null clears `description`, `endsAt`, `genre` and `ticketUrl`.
+Giving `venueId` or `location` moves the show.
+"""
+input UpdateShowInput {
+  "New title."
+  name: String
+  "New description."
+  description: String
+  "New start; must be in the future."
+  startsAt: DateTime
+  "New end."
+  endsAt: DateTime
+  "Move to this venue."
+  venueId: ID
+  "Move to this private location; from a venue, this needs `waiverVersion`."
+  location: LatLngInput
+  "New visibility."
+  visibility: ShowVisibility
+  "New exact-location audience."
+  revealExactTo: ExactLocationAudience
+  "`Query.waiver.version`, when moving a venue show to a private location."
+  waiverVersion: String
+  "New genre."
+  genre: String
+  "Replaces the performers."
+  performers: [String!]
+  "New ticket link."
+  ticketUrl: String
 }
 
 """
@@ -761,4 +923,21 @@ type Mutation {
     "The user to unblock."
     userId: ID!
   ): BlockResult!
+  "Post a show at a venue or a private location (diy-shows flag)."
+  createShow(
+    "The show."
+    input: CreateShowInput!
+  ): CreateShowResult!
+  "Edit a show the viewer hosts."
+  updateShow(
+    "The show."
+    id: ID!
+    "The changes."
+    input: UpdateShowInput!
+  ): UpdateShowResult!
+  "Cancel a show the viewer hosts. It stays listed as CANCELLED."
+  cancelShow(
+    "The show."
+    id: ID!
+  ): CancelShowResult!
 }

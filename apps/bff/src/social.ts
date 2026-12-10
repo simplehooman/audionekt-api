@@ -1,36 +1,18 @@
-import { BFF_CLIENT, toGraphQLError, type CoreApiResult } from "./coreApi.js";
+import { BFF_CLIENT } from "./coreApi.js";
 import type { Context } from "./context.js";
 import type {
   BlockedError,
   FriendshipConflictError,
   FriendshipState,
   HandleTakenError,
-  InvalidInputError,
   MutationResolvers,
-  NotFoundError,
 } from "./generated/graphql.js";
 import { friendshipOf, UUID } from "./loaders.js";
 import type { FriendRequestModel, UserModel } from "./models.js";
-
-type Typed<T extends { __typename?: string }> = T & { __typename: NonNullable<T["__typename"]> };
-
-function notFound(message: string): Typed<NotFoundError> {
-  return { __typename: "NotFoundError", message };
-}
+import { detail, invalidInput, notFound, resolveResult, unexpected, type Typed } from "./userErrors.js";
 
 function conflict(message: string, state: FriendshipState): Typed<FriendshipConflictError> {
   return { __typename: "FriendshipConflictError", message, state };
-}
-
-/** The core API's problem+json `detail`, if any. */
-function detail(result: CoreApiResult<unknown>): string | undefined {
-  const body = result.error;
-  return typeof body === "object" && body !== null && "detail" in body && typeof body.detail === "string" ? body.detail : undefined;
-}
-
-/** A failure the mutation doesn't expect: a top-level GraphQL error. */
-function unexpected(result: CoreApiResult<unknown>, { log }: Context): never {
-  throw toGraphQLError(result.response, result.error, log);
 }
 
 /** The mutation changed where the viewer stands with [user]; later fields in this request see it. */
@@ -55,9 +37,7 @@ async function pendingRequest(requestId: string, incoming: boolean, { loaders }:
   return [...(requests?.values() ?? [])].find((request) => request.id.toLowerCase() === requestId.toLowerCase());
 }
 
-const SNAKE_TO_INPUT: Record<string, string> = { display_name: "displayName" };
-
-export const mutations: MutationResolvers = {
+export const socialMutations: MutationResolvers = {
   updateProfile: async (_parent, { input }, context) => {
     const result = await context.coreApi.PATCH("/me", {
       params: { header: BFF_CLIENT },
@@ -83,12 +63,7 @@ export const mutations: MutationResolvers = {
       };
       return taken;
     }
-    if (result.response.status === 400) {
-      const body = result.error as { field?: unknown } | undefined;
-      const field = typeof body?.field === "string" ? (SNAKE_TO_INPUT[body.field] ?? body.field) : null;
-      const invalid: Typed<InvalidInputError> = { __typename: "InvalidInputError", message: detail(result) ?? "Invalid input", field };
-      return invalid;
-    }
+    if (result.response.status === 400) return invalidInput(result);
     return unexpected(result, context);
   },
 
@@ -178,13 +153,7 @@ export const mutations: MutationResolvers = {
   },
 };
 
-/** Result unions: errors carry `__typename`; anything else is the changed object. */
-function resolveResult<D extends string>(fallback: D) {
-  return <T extends string>(value: object): T | D =>
-    "__typename" in value && typeof value.__typename === "string" ? (value.__typename as T) : fallback;
-}
-
-export const resultTypes = {
+export const socialResultTypes = {
   UpdateProfileResult: { __resolveType: resolveResult("Viewer")<"HandleTakenError" | "InvalidInputError"> },
   FriendshipResult: { __resolveType: resolveResult("User")<"NotFoundError" | "BlockedError" | "FriendshipConflictError"> },
   BlockResult: { __resolveType: resolveResult("User")<"NotFoundError"> },

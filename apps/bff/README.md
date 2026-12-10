@@ -116,6 +116,12 @@ Resolvers return core API objects (`src/models.ts`, wired up as codegen `mappers
 | `updateProfile` | `PATCH /me` |
 | `sendFriendRequest`, `acceptFriendRequest`, `declineFriendRequest`, `cancelFriendRequest`, `removeFriend` | `POST /friends/requests`, `POST /friends/requests/{id}/accept`, `POST …/decline`, `DELETE /friends/requests/{id}`, `DELETE /friends/{userId}` |
 | `blockUser`, `unblockUser` | `POST /blocks`, `DELETE /blocks/{userId}` |
+| `Show.location`, `locationPrecision` | Passed through from the core API, which picks the exact or jittered point per viewer. Never derived or rounded here |
+| `Show.host` | Batched `GET /users?ids=` (DataLoader); null for ingested shows |
+| `Show.visibility` | `PUBLIC` for ingested shows; the host's setting on shows from `Viewer.hostedShows` and the show mutations; otherwise null |
+| `waiver` | `GET /shows/waiver`; null when the `diy-shows` flag is off for the viewer |
+| `Viewer.hostedShows` | `GET /me/shows`, then batched `GET /shows?ids=` for the viewer's view of each; empty when the flag is off |
+| `createShow`, `updateShow`, `cancelShow` | `POST /shows`, `PATCH /shows/{id}`, `POST /shows/{id}/cancel`, then `GET /shows?ids=` for the returned show |
 
 - **Areas:** `AreaInput` is `@oneOf`, so GraphQL rejects more than one kind. `near` becomes `near=lat,lng&radius_m`, `bbox` becomes `bbox=minLng,minLat,maxLng,maxLat`, and `neighborhood` becomes `neighborhood` (plus `metro`).
 - **Paging:** `first` becomes `limit` and `after` becomes `cursor`. The core API's `next_cursor` becomes `pageInfo.endCursor`, and `hasNextPage` is whether it is set. `first: 0` returns an empty page without calling the core API.
@@ -124,6 +130,7 @@ Resolvers return core API objects (`src/models.ts`, wired up as codegen `mappers
 - **Batched paging:** batched `Venue.shows` knows `hasNextPage` from the batch. Its `endCursor` needs one more call for that venue, made only when `endCursor` is selected and another page exists.
 - **Friendship is batched.** The core API has no per-user friendship lookup, so the first `User.friendship` in a request loads the viewer's friends and pending requests (200 per page) and every other user is answered from that. After a mutation the changed user's state is primed and the rest reloaded.
 - **Mutation errors:** expected failures are result-union members implementing `UserError`: `HandleTakenError` (`409` on `PATCH /me`), `InvalidInputError` (`400`, with the input field), `NotFoundError` (`404`, a malformed id, or a request id that isn't the viewer's to decline or cancel), `BlockedError` and `FriendshipConflictError` (a `409`, told apart by the viewer's current relationships). Signed out (`401`) and everything else stay top-level errors.
+- **Show mutations** check `GET /me` first: with the `diy-shows` flag off they return `FeatureDisabled` without calling the show endpoints. A missing or outdated waiver and bad input are `InvalidInputError`, someone else's or an unknown show is `NotFoundError`, and editing a cancelled show is `ShowCancelledError`.
 - **Scalars:** `DateTime` is passed through with its offset (e.g. `2030-01-15T20:00:00-06:00`); `Date` is `YYYY-MM-DD`, a show's local date.
 - **Logging:** every core API call is logged at `info` as `core API call` with method, path and query, status and duration, under the request's `requestId`.
 - **Map config:** TileJSON URLs are `MARTIN_PUBLIC_URL/<source>`. Zoom ranges and attribution match the `tiles.*` functions: `venues` and `places` are zoom 10–16, `© OpenStreetMap contributors, Overture Maps Foundation`. `neighborhoods` is zoom 8–16, `City of Chicago`. `basemap` is zoom 0–15, `Protomaps, © OpenStreetMap contributors`.

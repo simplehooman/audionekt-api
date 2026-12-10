@@ -262,22 +262,35 @@ describe("shows", () => {
     expect(missing.body).toEqual({ data: { show: null } });
   });
 
-  it("skips user-created shows at private locations until GraphQL serves them", async () => {
+  it("serves user-created shows at private locations with the location the core API decided", async () => {
     const privateShow = show("p1", V1, {
       venue: null,
       host_user_id: "00000000-0000-4000-8000-00000000000a",
-      location: { lat: 41.92, lng: -87.71 },
+      location: { lat: 41.923456, lng: -87.712345 },
       location_precision: "approximate",
     });
     core.routes.set("/shows", () => ({ status: 200, body: { items: [show("s1", V1), privateShow, show("s2", V2)], next_cursor: null } }));
     core.routes.set("/shows/p1", () => ({ status: 200, body: privateShow }));
     core.routes.set("/venues", () => ({ status: 200, body: { items: venues, next_cursor: null } }));
 
-    const listed = await bff.graphql("{ shows { nodes { id venue { id } } } }");
-    expect(listed.body).toEqual({ data: { shows: { nodes: [{ id: "s1", venue: { id: V1 } }, { id: "s2", venue: { id: V2 } }] } } });
+    const listed = await bff.graphql("{ shows { nodes { id venue { id } location { lat lng } locationPrecision isUserCreated } } }");
+    expect(listed.body).toEqual({
+      data: {
+        shows: {
+          nodes: [
+            { id: "s1", venue: { id: V1 }, location: { lat: 41.9, lng: -87.7 }, locationPrecision: "EXACT", isUserCreated: false },
+            { id: "p1", venue: null, location: { lat: 41.923456, lng: -87.712345 }, locationPrecision: "APPROXIMATE", isUserCreated: true },
+            { id: "s2", venue: { id: V2 }, location: { lat: 41.9, lng: -87.7 }, locationPrecision: "EXACT", isUserCreated: false },
+          ],
+        },
+      },
+    });
+    // A venue's shows are the ones at that venue; the private show isn't at one.
     const byVenue = await bff.graphql("{ venues { nodes { id shows { nodes { id } } } } }");
     expect(byVenue.body.errors).toBeUndefined();
     expect(JSON.stringify(byVenue.body)).not.toContain("p1");
-    expect((await bff.graphql('{ show(id: "p1") { id } }')).body).toEqual({ data: { show: null } });
+    expect((await bff.graphql('{ show(id: "p1") { id venue { id } locationPrecision } }')).body).toEqual({
+      data: { show: { id: "p1", venue: null, locationPrecision: "APPROXIMATE" } },
+    });
   });
 });
