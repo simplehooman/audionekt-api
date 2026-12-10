@@ -1,12 +1,16 @@
 package com.audionekt.core.events.internal
 
+import com.audionekt.core.places.api.Cursor
+import com.audionekt.core.places.api.InvalidParameterException
 import com.audionekt.core.places.api.LatLng
+import com.audionekt.core.places.api.Page
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
 import java.sql.ResultSet
 import java.sql.Types
 import java.time.LocalDate
 import java.time.OffsetDateTime
+import java.time.format.DateTimeParseException
 import java.util.UUID
 
 /**
@@ -105,6 +109,35 @@ class UserShowsRepository(
             .query { rs, _ -> hosted(rs) }
             .optional()
             .orElse(null)
+
+    /** Shows [hostUserId] hosts, cancelled ones included, latest start first. */
+    fun hostedBy(
+        hostUserId: UUID,
+        cursor: String?,
+        limit: Int,
+    ): Page<HostedShow> {
+        val params = mutableMapOf<String, Any>("host" to hostUserId, "limit" to limit + 1)
+        var after = ""
+        Cursor.decode(cursor, "starts_at")?.let {
+            after = "AND (s.starts_at, s.id) < (:cursor_starts_at, :cursor_id)"
+            params["cursor_starts_at"] =
+                try {
+                    OffsetDateTime.parse(it.key)
+                } catch (_: DateTimeParseException) {
+                    throw InvalidParameterException("cursor", "invalid cursor")
+                }
+            params["cursor_id"] = it.id
+        }
+        val rows =
+            jdbc
+                .sql(
+                    "SELECT $columns FROM shows s LEFT JOIN venues v ON v.id = s.venue_id " +
+                        "WHERE s.source = 'user' AND s.host_user_id = :host $after ORDER BY s.starts_at DESC, s.id DESC LIMIT :limit",
+                ).params(params)
+                .query { rs, _ -> hosted(rs) }
+                .list()
+        return Cursor.page(rows, limit) { Cursor("starts_at", it.startsAt.toString(), it.id) }
+    }
 
     fun venueLocation(id: UUID): LatLng? =
         jdbc

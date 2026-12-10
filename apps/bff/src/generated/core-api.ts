@@ -220,6 +220,23 @@ export interface paths {
         patch: operations["update"];
         trace?: never;
     };
+    "/me/shows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Shows I host, cancelled ones included, latest start first (diy-shows flag; 404 when off) */
+        get: operations["mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/metros/nearest": {
         parameters: {
             query?: never;
@@ -312,7 +329,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Shows in a window and area; sorted by start time, or by venue distance with near */
+        /**
+         * Shows in a window and area; sorted by start time, or by distance with near
+         * @description User-created shows are included only when diy-shows is on for the caller and they may see the show: public ones, or friends-only ones of a friend, never across a block. A private location is the approximate public point (location_precision approximate) unless the caller hosts it or reveal_exact_to allows them; area filters and distance use that same point.
+         */
         get: operations["shows"];
         put?: never;
         /**
@@ -350,7 +370,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** A show, whatever its status */
+        /**
+         * A show, whatever its status; 404 when the caller may not see it
+         * @description User-created shows are included only when diy-shows is on for the caller and they may see the show: public ones, or friends-only ones of a friend, never across a block. A private location is the approximate public point (location_precision approximate) unless the caller hosts it or reveal_exact_to allows them; area filters and distance use that same point.
+         */
         get: operations["show"];
         put?: never;
         post?: never;
@@ -473,7 +496,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** A venue's shows in a window, by start time; cancelled shows excluded unless asked for */
+        /**
+         * A venue's shows in a window, by start time; cancelled shows excluded unless asked for
+         * @description User-created shows are included only when diy-shows is on for the caller and they may see the show: public ones, or friends-only ones of a friend, never across a block. A private location is the approximate public point (location_precision approximate) unless the caller hosts it or reveal_exact_to allows them; area filters and distance use that same point.
+         */
         get: operations["venueShows"];
         put?: never;
         post?: never;
@@ -632,6 +658,10 @@ export interface components {
             items: components["schemas"]["FriendRequest"][];
             next_cursor?: string | null;
         };
+        PageHostedShow: {
+            items: components["schemas"]["HostedShow"][];
+            next_cursor?: string | null;
+        };
         PageNeighborhoodSummary: {
             items: components["schemas"]["NeighborhoodSummary"][];
             next_cursor?: string | null;
@@ -698,14 +728,21 @@ export interface components {
             items: components["schemas"]["PublicProfile"][];
         };
         Show: {
+            description?: string | null;
             /** Format: double */
             distance_m?: number | null;
+            /** Format: date-time */
+            ends_at?: string | null;
             genre?: string | null;
+            /** Format: uuid */
+            host_user_id?: string | null;
             /** Format: uuid */
             id: string;
             image_url?: string | null;
             /** Format: date */
             local_date: string;
+            location: components["schemas"]["LatLng"];
+            location_precision: string;
             name: string;
             performers: string[];
             /** Format: date-time */
@@ -715,7 +752,7 @@ export interface components {
             ticket_url?: string | null;
             time_tba: boolean;
             timezone: string;
-            venue: components["schemas"]["VenueSummary"];
+            venue?: components["schemas"]["VenueSummary"] | null;
         };
         TargetUser: {
             /** Format: uuid */
@@ -1158,6 +1195,31 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
+    mine: {
+        parameters: {
+            query?: {
+                /** @description 1 to 200, default 50 */
+                limit?: number;
+                /** @description next_cursor of the previous page */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageHostedShow"];
                 };
             };
         };
