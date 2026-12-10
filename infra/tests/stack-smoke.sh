@@ -45,6 +45,22 @@ echo "ok: bff lists Logan Square record stores: $places"
 shows=$(bff "fetch('http://127.0.0.1:4000/graphql', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ query: '{ shows(area: {near: {point: {lat: 41.8781, lng: -87.6298}, radiusM: 5000}}) { nodes { name startsAt venue { name address { line1 } } } } venues(hasUpcomingShows: true) { nodes { shows { nodes { name } } } } }' }) }).then((r) => r.json()).then((b) => { const s = b.data?.shows?.nodes ?? []; const v = b.data?.venues?.nodes ?? []; if (b.errors || s.length === 0 || s.some((x) => !x.venue.name) || v.length === 0 || v.some((x) => x.shows.nodes.length === 0)) { console.error(JSON.stringify(b)); process.exit(1); } console.log(s.length + ' shows near the Loop, ' + v.length + ' venues with shows'); })") \
   || fail "bff shows and venues"
 echo "ok: bff: $shows"
+# Sign-in through the BFF: dev login via the /auth proxy, then viewer with the session cookie.
+# Needs AUTH_DEV_LOGIN=true in .env (CI sets it); skipped otherwise.
+viewer=$(bff "(async () => {
+  const base = 'http://127.0.0.1:4000';
+  const login = await fetch(base + '/auth/dev-login', { method: 'POST', headers: { 'content-type': 'application/json', 'x-audionekt-client': 'bff' }, body: JSON.stringify({ handle: 'smoke' }) });
+  if (login.status === 404) { console.log('skipped (AUTH_DEV_LOGIN is off)'); return; }
+  if (!login.ok) { console.error('dev login', login.status, await login.text()); process.exit(1); }
+  const cookie = login.headers.getSetCookie().map((c) => c.split(';')[0]).filter((c) => c.startsWith('AUDIONEKT_SESSION=')).join('; ');
+  if (!cookie) { console.error('dev login set no session cookie'); process.exit(1); }
+  const viewer = (headers) => fetch(base + '/graphql', { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify({ query: '{ viewer { handle features { diyShows } } }' }) }).then((r) => r.json());
+  const signedIn = await viewer({ cookie });
+  const signedOut = await viewer({});
+  if (signedIn.errors || signedIn.data?.viewer?.handle !== 'smoke' || signedOut.errors || signedOut.data?.viewer !== null) { console.error(JSON.stringify({ signedIn, signedOut })); process.exit(1); }
+  console.log('viewer is @' + signedIn.data.viewer.handle + ' signed in, null signed out');
+})()") || fail "bff dev login and viewer"
+echo "ok: bff sign-in: $viewer"
 
 sql() { docker compose exec -T postgres sh -c 'psql -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tA -v ON_ERROR_STOP=1' <<<"$1"; }
 

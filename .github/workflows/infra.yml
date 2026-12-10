@@ -55,6 +55,9 @@ jobs:
     if: needs.changes.outputs.stack == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # The smoke test signs in through the BFF with dev login.
+      AUTH_DEV_LOGIN: "true"
     steps:
       - uses: actions/checkout@v7
       - uses: go-task/setup-task@v2

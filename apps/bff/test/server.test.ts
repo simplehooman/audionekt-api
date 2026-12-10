@@ -184,7 +184,9 @@ describe("guardrails", () => {
     expect(introspection.body.data).toEqual({ __schema: { queryType: { name: "Query" } } });
     const sandbox = await fetch(`${bff.url}/graphql`, { headers: { accept: "text/html" } });
     expect(sandbox.status).toBe(200);
-    expect(await sandbox.text()).toContain("embeddable-sandbox");
+    const html = await sandbox.text();
+    expect(html).toContain("embeddable-sandbox");
+    expect(html).toContain('"includeCookies":true');
   });
 
   it("disables introspection and Sandbox in production", async () => {

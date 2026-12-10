@@ -2,7 +2,9 @@ import DataLoader from "dataloader";
 import { unwrap, type CoreApi } from "./coreApi.js";
 import { MAX_FIRST } from "./limits.js";
 import type { Logger } from "./logger.js";
-import { atVenue, type ShowModel, type VenueModel } from "./models.js";
+import { atVenue, type ShowModel, type UserModel, type VenueModel } from "./models.js";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** A venue's shows in the default window, wanted `first` at a time. */
 export interface ShowsKey {
@@ -22,6 +24,11 @@ export interface Loaders {
    * callers can tell whether another page follows.
    */
   showsByVenue: DataLoader<ShowsKey, ShowModel[], string>;
+  /**
+   * Public profiles by id, via `GET /users?ids=`, as the viewer may see them; null for an unknown,
+   * malformed or hidden id.
+   */
+  user: DataLoader<string, UserModel | null>;
 }
 
 export function createLoaders(coreApi: CoreApi, log: Logger): Loaders {
@@ -50,6 +57,16 @@ export function createLoaders(coreApi: CoreApi, log: Logger): Loaders {
         return keys.map((key) => byVenue.get(key.venueId) ?? []);
       },
       { cacheKeyFn: (key) => `${key.venueId}:${key.first}`, maxBatchSize: MAX_FIRST },
+    ),
+    user: new DataLoader(
+      async (ids) => {
+        const valid = [...new Set(ids.filter((id) => UUID.test(id)).map((id) => id.toLowerCase()))];
+        if (valid.length === 0) return ids.map(() => null);
+        const page = unwrap(await coreApi.GET("/users", { params: { query: { ids: valid } } }), log);
+        const byId = new Map(page.items.map((user) => [user.id.toLowerCase(), user]));
+        return ids.map((id) => byId.get(id.toLowerCase()) ?? null);
+      },
+      { maxBatchSize: MAX_FIRST },
     ),
   };
 }

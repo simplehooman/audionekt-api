@@ -16,6 +16,8 @@ export interface Config {
   production: boolean;
   /** Pino log level (for example, `info` or `debug`). */
   logLevel: string;
+  /** Requests per minute per client IP to /auth/* and GraphQL mutations (in memory, per process). */
+  rateLimitPerMinute: number;
 }
 
 const LOG_LEVELS = ["trace", "debug", "info", "warn", "error", "fatal", "silent"];
@@ -33,6 +35,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     martinBasemap: oneOf(env, "MARTIN_BASEMAP", "false", ["true", "false"]) === "true",
     production: env.NODE_ENV === "production",
     logLevel: oneOf(env, "LOG_LEVEL", "info", LOG_LEVELS),
+    rateLimitPerMinute: integer(env, "RATE_LIMIT_PER_MINUTE", 60, 1, 100000),
   };
 }
 
