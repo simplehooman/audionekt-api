@@ -2,7 +2,7 @@ import DataLoader from "dataloader";
 import { unwrap, type CoreApi } from "./coreApi.js";
 import { MAX_FIRST } from "./limits.js";
 import type { Logger } from "./logger.js";
-import type { ShowModel, VenueModel } from "./models.js";
+import { atVenue, type ShowModel, type VenueModel } from "./models.js";
 
 /** A venue's shows in the default window, wanted `first` at a time. */
 export interface ShowsKey {
@@ -41,7 +41,7 @@ export function createLoaders(coreApi: CoreApi, log: Logger): Loaders {
         do {
           const query = { venue_ids: venueIds, limit: MAX_FIRST, ...(cursor ? { cursor } : {}) };
           const page = unwrap(await coreApi.GET("/shows", { params: { query } }), log);
-          for (const show of page.items) byVenue.get(show.venue.id)?.push(show);
+          for (const show of page.items.filter(atVenue)) byVenue.get(show.venue.id)?.push(show);
           cursor = page.next_cursor ?? undefined;
         } while (cursor !== undefined && [...byVenue.values()].some((shows) => shows.length < wanted));
         return keys.map((key) => byVenue.get(key.venueId) ?? []);

@@ -5,7 +5,7 @@ import { unwrap, unwrapOrNull, type CoreApi } from "./coreApi.js";
 import type { PlaceCategory, Resolvers, ShowStatus, TimeWindowInput } from "./generated/graphql.js";
 import type { Logger } from "./logger.js";
 import { mapConfig } from "./mapConfig.js";
-import type { PlaceModel, ShowModel, VenueModel } from "./models.js";
+import { atVenue, showsAtVenues, type PlaceModel, type ShowModel, type VenueModel } from "./models.js";
 import { DateScalar, DateTimeScalar, GeoJSONScalar } from "./scalars.js";
 import { selectedFields, selects } from "./selection.js";
 
@@ -26,7 +26,7 @@ function page(first: number | null | undefined, after: string | null | undefined
 
 /** One page of a venue's shows with explicit arguments: one core API call per venue. */
 async function venueShows(coreApi: CoreApi, log: Logger, query: Record<string, unknown> & { limit: number }) {
-  return connection(unwrap(await coreApi.GET("/shows", { params: { query } }), log));
+  return connection(showsAtVenues(unwrap(await coreApi.GET("/shows", { params: { query } }), log)));
 }
 
 function distance(row: { distance_m?: number | null } | object): number | null {
@@ -73,10 +73,12 @@ export const resolvers: Resolvers = {
         ...statusQuery(statuses),
         ...page(first, after, 50),
       };
-      return connection(unwrap(await coreApi.GET("/shows", { params: { query } }), log));
+      return connection(showsAtVenues(unwrap(await coreApi.GET("/shows", { params: { query } }), log)));
     },
-    show: async (_parent, { id }, { coreApi, log }) =>
-      unwrapOrNull(await coreApi.GET("/shows/{id}", { params: { path: { id } } }), log),
+    show: async (_parent, { id }, { coreApi, log }) => {
+      const show = unwrapOrNull(await coreApi.GET("/shows/{id}", { params: { path: { id } } }), log);
+      return show && atVenue(show) ? show : null;
+    },
     mapConfig: (_parent, _args, { config }) => mapConfig(config),
   },
   Metro: {
