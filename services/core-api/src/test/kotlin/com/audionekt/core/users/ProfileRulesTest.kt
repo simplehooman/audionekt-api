@@ -26,4 +26,23 @@ class ProfileRulesTest {
     fun `genres are normalized and deduplicated`() {
         assertEquals(listOf("hip hop", "house"), ProfileRules.genres(listOf(" Hip   Hop ", "HOUSE", "hip hop")))
     }
+
+    @Test
+    fun `handle candidates from provider usernames are always valid handles`() {
+        assertEquals(listOf("cool_dude", "cool_dude2", "cool_dude3"), ProfileRules.handleCandidates("Cool.Dude").take(3).toList())
+        assertEquals("a_user", ProfileRules.handleCandidates("a").first())
+        assertEquals("user2", ProfileRules.handleCandidates("...").first())
+        assertEquals("admin2", ProfileRules.handleCandidates("Admin").first())
+        val long = "x".repeat(40)
+        ProfileRules.handleCandidates(long).take(12).forEach { assertEquals(it, ProfileRules.handle(it)) }
+        assertEquals("x".repeat(28) + "10", ProfileRules.handleCandidates(long).elementAt(9))
+    }
+
+    @Test
+    fun `provider display names are trimmed to the limit or fall back`() {
+        assertEquals("fallback", ProfileRules.displayNameFrom("   ", "fallback"))
+        assertEquals("fallback", ProfileRules.displayNameFrom(null, "fallback"))
+        assertEquals("A B", ProfileRules.displayNameFrom(" A   B ", "x"))
+        assertEquals(ProfileRules.DISPLAY_NAME_MAX, ProfileRules.displayNameFrom("y".repeat(80), "x").length)
+    }
 }

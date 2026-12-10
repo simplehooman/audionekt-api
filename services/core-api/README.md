@@ -46,3 +46,18 @@ Shared list conventions (the events endpoints use the same ones):
 curl 'localhost:8080/places?category=record_store&neighborhood=logan-square'
 curl 'localhost:8080/shows?near=41.8781,-87.6298&radius_m=5000'
 ```
+
+## Sign-in
+
+Discord and Twitch through Spring Security's OAuth2 client ([ADR-0006](../../docs/adr/0006-identity.md)). The browser only talks to the BFF, which proxies `/auth/*` here.
+
+- `GET /auth/login/{discord|twitch}` redirects to the provider. Started while signed in, it links that provider to the current user instead.
+- The provider returns to `{PUBLIC_BASE_URL}/auth/callback/{provider}`, which signs in (creating the user on first login, with a de-duplicated handle from the provider username) and redirects to `AUTH_SUCCESS_REDIRECT`. Failures add `auth_error`: `identity_in_use` (that account already belongs to another user; nothing is merged), `access_denied` (cancelled at the provider) or `login_failed`.
+- Later logins match on `(provider, provider_user_id)` and refresh the provider username and avatar.
+- Scopes: Discord `identify connections`; Twitch none. Verified Discord connections (type, name, visibility) go in `user_connections`; nothing exposes them yet. Provider tokens are used once to read the profile and not stored.
+- A provider with no client id or secret is disabled: `/auth/login/{provider}` returns 404.
+
+Setting up the apps (owner check):
+1. Discord: create an application at <https://discord.com/developers/applications>; under OAuth2 add the redirect `http://localhost:4000/auth/callback/discord` and copy the client id and secret into `.env` as `DISCORD_CLIENT_ID` / `DISCORD_CLIENT_SECRET`.
+2. Twitch: register an application at <https://dev.twitch.tv/console/apps> with the redirect `http://localhost:4000/auth/callback/twitch`, and set `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET`.
+3. `task up`, open `http://localhost:4000/auth/login/discord` (once the BFF proxies `/auth/*`), then `GET /me` with the session cookie.

@@ -119,6 +119,62 @@ class UsersService(
         )
     }
 
+    /**
+     * Signs in with a provider identity. A known identity signs in its user and refreshes the
+     * provider username and avatar. An unknown one creates a user, or, when [signedInUserId] is
+     * set, links to that user. An identity owned by someone else is never merged.
+     */
+    @Transactional
+    fun oauthLogin(
+        profile: ProviderProfile,
+        signedInUserId: UUID?,
+    ): UserRecord {
+        val existing = repository.findIdentity(profile.provider, profile.providerUserId)
+        val signedIn = signedInUserId?.let { repository.findById(it) }
+        val identity: IdentityRecord
+        var user: UserRecord
+        when {
+            signedIn != null -> {
+                if (existing != null && existing.userId != signedIn.id) throw IdentityInUseException(profile.provider)
+                identity = existing ?: repository.createIdentity(signedIn.id, profile.provider, profile.providerUserId, profile.username)
+                repository.updateIdentityUsername(identity.id, profile.username)
+                user = signedIn
+                if (user.avatarUrl == null && profile.avatarUrl != null) {
+                    repository.updateAvatar(user.id, profile.avatarUrl)
+                    user = user.copy(avatarUrl = profile.avatarUrl)
+                }
+            }
+
+            existing != null -> {
+                identity = existing
+                repository.updateIdentityUsername(identity.id, profile.username)
+                repository.updateAvatar(identity.userId, profile.avatarUrl)
+                user = checkNotNull(repository.findById(identity.userId))
+            }
+
+            else -> {
+                val handle = ProfileRules.handleCandidates(profile.username).first { !repository.handleExists(it) }
+                user =
+                    repository.createWithIdentity(
+                        handle = handle,
+                        displayName = ProfileRules.displayNameFrom(profile.displayName, handle),
+                        provider = profile.provider,
+                        providerUserId = profile.providerUserId,
+                        providerUsername = profile.username,
+                        isAdmin = false,
+                        avatarUrl = profile.avatarUrl,
+                    )
+                identity = checkNotNull(repository.findIdentity(profile.provider, profile.providerUserId))
+            }
+        }
+        profile.connections?.let { repository.replaceConnections(identity, it) }
+        if (!user.isAdmin && authProperties.isAdminIdentity(profile.provider, profile.providerUserId)) {
+            repository.markAdmin(user.id)
+            user = user.copy(isAdmin = true)
+        }
+        return user
+    }
+
     companion object {
         const val DEV_PROVIDER = "dev"
     }

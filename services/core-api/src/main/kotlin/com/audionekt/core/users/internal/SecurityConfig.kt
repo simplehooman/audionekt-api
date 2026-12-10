@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.core.userdetails.UserDetailsService
 import org.springframework.security.core.userdetails.UsernameNotFoundException
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.authentication.HttpStatusEntryPoint
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter
@@ -42,6 +43,10 @@ class SecurityConfig {
         http: HttpSecurity,
         securityContextRepository: SecurityContextRepository,
         objectMapper: ObjectMapper,
+        clientRegistrationRepository: ClientRegistrationRepository,
+        oauthUserService: OAuthLoginUserService,
+        sessionSignIn: SessionSignIn,
+        oauthProperties: OAuthProperties,
     ): SecurityFilterChain =
         http
             // No CORS headers: browsers talk only to the BFF (ADR-0006).
@@ -53,7 +58,21 @@ class SecurityConfig {
             .logout { it.disable() }
             .requestCache { it.disable() }
             .securityContext { it.securityContextRepository(securityContextRepository) }
-            .exceptionHandling {
+            .oauth2Login { login ->
+                login
+                    .clientRegistrationRepository(clientRegistrationRepository)
+                    .authorizedClientRepository(NoAuthorizedClients)
+                    // A custom login page turns off Spring's generated one; nothing serves it.
+                    .loginPage(EnabledProviders.LOGIN_BASE_URI)
+                    .authorizationEndpoint {
+                        it
+                            .baseUri(EnabledProviders.LOGIN_BASE_URI)
+                            .authorizationRequestResolver(EnabledProvidersAuthorizationRequestResolver(clientRegistrationRepository))
+                    }.redirectionEndpoint { it.baseUri("${EnabledProviders.CALLBACK_BASE_URI}/*") }
+                    .userInfoEndpoint { it.userService(oauthUserService) }
+                    .successHandler(OAuthLoginSuccessHandler(sessionSignIn, oauthProperties))
+                    .failureHandler(OAuthLoginFailureHandler(oauthProperties))
+            }.exceptionHandling {
                 it.authenticationEntryPoint(HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
             }.addFilterBefore(
                 BffClientHeaderFilter(objectMapper),
@@ -63,6 +82,8 @@ class SecurityConfig {
                     .requestMatchers("/actuator/**", "/v3/api-docs", "/v3/api-docs/**")
                     .permitAll()
                     .requestMatchers(HttpMethod.GET, "/places/**", "/metros/**", "/venues/**", "/shows/**", "/users", "/users/**")
+                    .permitAll()
+                    .requestMatchers(HttpMethod.GET, "/auth/login/*", "/auth/callback/*")
                     .permitAll()
                     .requestMatchers(HttpMethod.POST, "/auth/dev-login", "/auth/logout")
                     .permitAll()

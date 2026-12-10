@@ -586,6 +586,27 @@
         "tags" : [ "auth" ]
       }
     },
+    "/auth/login/{provider}" : {
+      "get" : {
+        "description" : "The provider redirects back to /auth/callback/{provider}, which signs the user in (or links the provider when already signed in) and redirects to AUTH_SUCCESS_REDIRECT, with an auth_error query parameter on failure. 404 when the provider is not configured.",
+        "operationId" : "login",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "provider",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "302" : {
+            "description" : "Found"
+          }
+        },
+        "summary" : "Start signing in with Discord or Twitch; redirects to the provider",
+        "tags" : [ "auth" ]
+      }
+    },
     "/auth/logout" : {
       "post" : {
         "operationId" : "logout",
