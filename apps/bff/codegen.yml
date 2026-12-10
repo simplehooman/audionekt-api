@@ -23,6 +23,9 @@ generates:
         PageInfo: ../models.js#PageInfoModel
         User: ../models.js#UserModel
         Viewer: ../models.js#ViewerModel
+        Friend: ../models.js#FriendModel
+        FriendRequest: ../models.js#FriendRequestModel
+        Block: ../models.js#BlockModel
       scalars:
         DateTime: string
         Date: string

@@ -10,6 +10,9 @@ export type CoreApi = Client<paths>;
 export const SESSION_COOKIE = "AUDIONEKT_SESSION";
 const SESSION_VALUE = /^[\w+/=.~-]{1,1024}$/;
 
+/** Header params for state-changing calls. The client sends this header anyway; the generated types require it. */
+export const BFF_CLIENT = { "X-Audionekt-Client": "bff" } as const;
+
 /** The session cookie's value from a `Cookie` header, or undefined. */
 export function sessionFrom(cookieHeader: string | undefined): string | undefined {
   for (const pair of cookieHeader?.split(";") ?? []) {
@@ -57,7 +60,7 @@ export function createCoreApi(options: {
 }
 
 /** Result object returned by `openapi-fetch` calls against the core API. */
-interface CoreApiResult<T> {
+export interface CoreApiResult<T> {
   /** Parsed response body when the request succeeded. */
   data?: T;
   /** Parsed error payload when the request failed. */

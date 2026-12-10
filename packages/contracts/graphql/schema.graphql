@@ -392,6 +392,84 @@ type User {
   genres: [String!]!
   "Links shown on the profile."
   links: [UserLink!]!
+  "Where the viewer stands with this user; NONE for yourself. Null when signed out."
+  friendship: FriendshipState
+}
+
+"""
+Where the viewer stands with another user.
+"""
+enum FriendshipState {
+  "Not friends, and no pending request either way."
+  NONE
+  "The viewer sent a friend request that is still pending."
+  REQUESTED_BY_ME
+  "This user sent the viewer a friend request that is still pending."
+  REQUESTED_BY_THEM
+  "Friends."
+  FRIENDS
+}
+
+"""
+One of the viewer's friends.
+"""
+type Friend {
+  "The friend."
+  user: User!
+  "When the friend request was accepted."
+  since: DateTime!
+}
+
+"""
+A page of friends.
+"""
+type FriendConnection {
+  "The friends on this page, most recent first."
+  nodes: [Friend!]!
+  "Paging state."
+  pageInfo: PageInfo!
+}
+
+"""
+A pending friend request, to or from the viewer.
+"""
+type FriendRequest {
+  "Request id; pass it to `acceptFriendRequest`, `declineFriendRequest` or `cancelFriendRequest`."
+  id: ID!
+  "The other user: the sender for incoming requests, the addressee for outgoing ones."
+  user: User!
+  "When the request was sent."
+  createdAt: DateTime!
+}
+
+"""
+A page of friend requests.
+"""
+type FriendRequestConnection {
+  "The requests on this page, newest first."
+  nodes: [FriendRequest!]!
+  "Paging state."
+  pageInfo: PageInfo!
+}
+
+"""
+A user the viewer blocked.
+"""
+type Block {
+  "The blocked user."
+  user: User!
+  "When the viewer blocked them."
+  blockedAt: DateTime!
+}
+
+"""
+A page of blocked users.
+"""
+type BlockConnection {
+  "The blocked users on this page, most recent first."
+  nodes: [Block!]!
+  "Paging state."
+  pageInfo: PageInfo!
 }
 
 """
@@ -430,6 +508,34 @@ type Viewer {
   features: ViewerFeatures!
   "The same user as everyone else sees them."
   user: User!
+  "The viewer's friends, most recently accepted first."
+  friends(
+    "Page size, 1 to 200."
+    first: Int = 50
+    "`pageInfo.endCursor` of the previous page."
+    after: String
+  ): FriendConnection!
+  "Pending friend requests other users sent the viewer, newest first."
+  incomingRequests(
+    "Page size, 1 to 200."
+    first: Int = 50
+    "`pageInfo.endCursor` of the previous page."
+    after: String
+  ): FriendRequestConnection!
+  "Pending friend requests the viewer sent, newest first."
+  outgoingRequests(
+    "Page size, 1 to 200."
+    first: Int = 50
+    "`pageInfo.endCursor` of the previous page."
+    after: String
+  ): FriendRequestConnection!
+  "Users the viewer blocked, most recent first. To them, the viewer doesn't exist."
+  blocks(
+    "Page size, 1 to 200."
+    first: Int = 50
+    "`pageInfo.endCursor` of the previous page."
+    after: String
+  ): BlockConnection!
 }
 
 """
@@ -512,4 +618,147 @@ type Query {
   ): Show
   "Tile sources and attributions for the map."
   mapConfig: MapConfig!
+}
+
+"""
+An expected failure of a mutation, returned as data rather than as a GraphQL error.
+"""
+interface UserError {
+  "What went wrong, readable by a person."
+  message: String!
+}
+
+"""
+The handle belongs to someone else.
+"""
+type HandleTakenError implements UserError {
+  "What went wrong, readable by a person."
+  message: String!
+  "The handle that is taken."
+  handle: String!
+}
+
+"""
+An input field is invalid.
+"""
+type InvalidInputError implements UserError {
+  "What went wrong, readable by a person."
+  message: String!
+  "The input field at fault, e.g. `handle`, or null when it's not one field."
+  field: String
+}
+
+"""
+The user or friend request doesn't exist, or isn't visible to the viewer.
+"""
+type NotFoundError implements UserError {
+  "What went wrong, readable by a person."
+  message: String!
+}
+
+"""
+The viewer blocked this user; unblock them first.
+"""
+type BlockedError implements UserError {
+  "What went wrong, readable by a person."
+  message: String!
+}
+
+"""
+The friendship is already in a state that doesn't allow this, e.g. already friends or already requested.
+"""
+type FriendshipConflictError implements UserError {
+  "What went wrong, readable by a person."
+  message: String!
+  "Where the viewer stands with the user now."
+  state: FriendshipState!
+}
+
+"""
+The result of `updateProfile`.
+"""
+union UpdateProfileResult = Viewer | HandleTakenError | InvalidInputError
+
+"""
+The result of a friendship mutation: the other user, whose `friendship` shows the new state.
+"""
+union FriendshipResult = User | NotFoundError | BlockedError | FriendshipConflictError
+
+"""
+The result of `blockUser` or `unblockUser`: the other user.
+"""
+union BlockResult = User | NotFoundError
+
+"""
+A link to show on the profile.
+"""
+input UserLinkInput {
+  "What the link is, e.g. `Bandcamp`."
+  label: String!
+  "An `https` URL."
+  url: String!
+}
+
+"""
+Profile changes. Omitted fields stay as they are; list fields replace the whole list.
+"""
+input UpdateProfileInput {
+  "New handle: 3 to 30 of `a-z`, `0-9` and `_`, unique case-insensitively."
+  handle: String
+  "New display name, 1 to 50 characters."
+  displayName: String
+  "New bio, at most 500 characters. Null or blank clears it."
+  bio: String
+  "What the user does in music."
+  roles: [UserRole!]
+  "At most 10 genres, lower-cased."
+  genres: [String!]
+  "At most 8 links."
+  links: [UserLinkInput!]
+}
+
+"""
+Changes made by the signed-in user. Signed out, every mutation fails with `UNAUTHENTICATED`.
+"""
+type Mutation {
+  "Edit the viewer's profile."
+  updateProfile(
+    "The changes."
+    input: UpdateProfileInput!
+  ): UpdateProfileResult!
+  "Ask a user to be friends. If they already asked the viewer, this accepts their request."
+  sendFriendRequest(
+    "The user to ask."
+    userId: ID!
+  ): FriendshipResult!
+  "Accept a friend request the viewer received."
+  acceptFriendRequest(
+    "`FriendRequest.id` from `viewer.incomingRequests`."
+    requestId: ID!
+  ): FriendshipResult!
+  "Decline a friend request the viewer received."
+  declineFriendRequest(
+    "`FriendRequest.id` from `viewer.incomingRequests`."
+    requestId: ID!
+  ): FriendshipResult!
+  "Withdraw a friend request the viewer sent."
+  cancelFriendRequest(
+    "`FriendRequest.id` from `viewer.outgoingRequests`."
+    requestId: ID!
+  ): FriendshipResult!
+  "Stop being friends with a user."
+  removeFriend(
+    "The friend."
+    userId: ID!
+  ): FriendshipResult!
+  "Block a user: ends any friendship or pending request, either way, and hides the viewer from them."
+  blockUser(
+    "The user to block."
+    userId: ID!
+  ): BlockResult!
+  "Unblock a user. Unblocking someone who isn't blocked is a no-op."
+  unblockUser(
+    "The user to unblock."
+    userId: ID!
+  ): BlockResult!
 }

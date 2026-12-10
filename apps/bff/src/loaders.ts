@@ -1,10 +1,45 @@
 import DataLoader from "dataloader";
-import { unwrap, type CoreApi } from "./coreApi.js";
+import { unwrap, type CoreApi, type CoreApiResult } from "./coreApi.js";
+import type { FriendshipState } from "./generated/graphql.js";
 import { MAX_FIRST } from "./limits.js";
 import type { Logger } from "./logger.js";
-import { atVenue, type ShowModel, type UserModel, type VenueModel } from "./models.js";
+import { atVenue, type FriendRequestModel, type ProfileModel, type ShowModel, type VenueModel } from "./models.js";
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** The viewer's friends and pending requests, keyed by the other user's id. */
+export interface Relationships {
+  friends: Set<string>;
+  incoming: Map<string, FriendRequestModel>;
+  outgoing: Map<string, FriendRequestModel>;
+}
+
+export function friendshipOf(relationships: Relationships, userId: string): FriendshipState {
+  const id = userId.toLowerCase();
+  if (relationships.friends.has(id)) return "FRIENDS";
+  if (relationships.outgoing.has(id)) return "REQUESTED_BY_ME";
+  if (relationships.incoming.has(id)) return "REQUESTED_BY_THEM";
+  return "NONE";
+}
+
+type Page<T> = { items: T[]; next_cursor?: string | null };
+
+/** Every page of a viewer list, 200 at a time; null when signed out. */
+async function everyPage<T>(
+  load: (query: { limit: number; cursor?: string }) => Promise<CoreApiResult<Page<T>>>,
+  log: Logger,
+): Promise<T[] | null> {
+  const items: T[] = [];
+  let cursor: string | undefined;
+  do {
+    const result = await load({ limit: MAX_FIRST, ...(cursor ? { cursor } : {}) });
+    if (result.response.status === 401) return null;
+    const page = unwrap(result, log);
+    items.push(...page.items);
+    cursor = page.next_cursor ?? undefined;
+  } while (cursor !== undefined);
+  return items;
+}
 
 /** A venue's shows in the default window, wanted `first` at a time. */
 export interface ShowsKey {
@@ -28,11 +63,36 @@ export interface Loaders {
    * Public profiles by id, via `GET /users?ids=`, as the viewer may see them; null for an unknown,
    * malformed or hidden id.
    */
-  user: DataLoader<string, UserModel | null>;
+  user: DataLoader<string, ProfileModel | null>;
+  /**
+   * The viewer's friends and pending requests, fetched once per request (`GET /friends` and
+   * `GET /friends/requests` both ways, every page); null when signed out. The core API has no
+   * batch friendship lookup, so this costs the same however many users a query lists.
+   */
+  relationships(): Promise<Relationships | null>;
+  /** Forget `relationships` after a mutation changed them. */
+  resetRelationships(): void;
+  /** `User.friendship` by user id, from `relationships`; null when signed out. */
+  friendship: DataLoader<string, FriendshipState | null>;
 }
 
 export function createLoaders(coreApi: CoreApi, log: Logger): Loaders {
-  return {
+  let relationships: Promise<Relationships | null> | undefined;
+  const loadRelationships = async (): Promise<Relationships | null> => {
+    const [friends, incoming, outgoing] = await Promise.all([
+      everyPage((query) => coreApi.GET("/friends", { params: { query } }), log),
+      everyPage((query) => coreApi.GET("/friends/requests", { params: { query: { ...query, direction: "incoming" } } }), log),
+      everyPage((query) => coreApi.GET("/friends/requests", { params: { query: { ...query, direction: "outgoing" } } }), log),
+    ]);
+    if (friends === null || incoming === null || outgoing === null) return null;
+    const byUser = (requests: FriendRequestModel[]) => new Map(requests.map((request) => [request.user.id.toLowerCase(), request]));
+    return {
+      friends: new Set(friends.map((friend) => friend.user.id.toLowerCase())),
+      incoming: byUser(incoming),
+      outgoing: byUser(outgoing),
+    };
+  };
+  const loaders: Loaders = {
     venue: new DataLoader(
       async (ids) => {
         const page = unwrap(await coreApi.GET("/venues", { params: { query: { ids: [...ids] } } }), log);
@@ -68,5 +128,15 @@ export function createLoaders(coreApi: CoreApi, log: Logger): Loaders {
       },
       { maxBatchSize: MAX_FIRST },
     ),
+    relationships: () => (relationships ??= loadRelationships()),
+    resetRelationships: () => {
+      relationships = undefined;
+      loaders.friendship.clearAll();
+    },
+    friendship: new DataLoader(async (ids) => {
+      const known = await loaders.relationships();
+      return ids.map((id) => (known === null ? null : friendshipOf(known, id)));
+    }),
   };
+  return loaders;
 }

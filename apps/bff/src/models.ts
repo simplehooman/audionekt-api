@@ -28,8 +28,13 @@ export function atVenue(show: Schemas["Show"]): show is ShowModel {
 export function showsAtVenues<P extends { items: Schemas["Show"][] }>(page: P): Omit<P, "items"> & { items: ShowModel[] } {
   return { ...page, items: page.items.filter(atVenue) };
 }
-/** A user's public profile. */
-export type UserModel = Schemas["PublicProfile"];
+/** A user's full public profile. */
+export type ProfileModel = Schemas["PublicProfile"];
+/** A user's public profile, or the summary embedded in friends, requests and blocks. */
+export type UserModel = ProfileModel | Schemas["UserSummary"];
+export type FriendModel = Schemas["Friend"];
+export type FriendRequestModel = Schemas["FriendRequest"];
+export type BlockModel = Schemas["BlockedUser"];
 /** The signed-in user (`GET /me`). */
 export type ViewerModel = Schemas["MeResponse"];
 /** `endCursor` may be a thunk, so batched `Venue.shows` only fetches a cursor when it is selected. */
