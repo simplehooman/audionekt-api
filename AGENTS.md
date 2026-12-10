@@ -63,6 +63,7 @@ CI (`.github/workflows/core-api.yml`) runs `core-api / lint`, `core-api / build 
   - location privacy (fuzzing, disclosure rules)
   - features behind a legal feature flag (DIY shows, gear sales, storefronts)
 - Use current stable versions. Every container image must have a native arm64 build.
+- Document every hand-written type (and its properties/fields) in the language's doc format: KDoc in Kotlin (`services/core-api/AGENTS.md`), JSDoc in TypeScript (`apps/bff/AGENTS.md`), and godoc in Go (`services/ingestion/AGENTS.md`).
 - If a ticket conflicts with an ADR, stop and ask instead of guessing.
 
 ## Phases and follow-ups

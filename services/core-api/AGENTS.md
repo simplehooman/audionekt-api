@@ -2,12 +2,12 @@
 
 Extends the root [AGENTS.md](../../AGENTS.md) for Kotlin code under `services/core-api`.
 
-## KDoc on data classes
+## KDoc on types
 
-Document every Kotlin `data class` in `services/core-api` (public module API types, request/response DTOs, `@ConfigurationProperties`, session principals, and internal row records) with:
+Document every Kotlin type in `services/core-api` (`data class`, `class`, `interface`, `sealed class`, `sealed interface`, `enum class`, `value class`, `object`) with:
 
-- A concise class-level KDoc explaining what the type represents.
-- A concise one-line KDoc on each primary constructor property.
+- A concise class- or type-level KDoc explaining what the type represents.
+- A concise one-line KDoc on each primary constructor property, public property, and enum entry.
 
 Example:
 
