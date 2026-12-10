@@ -104,19 +104,19 @@ class AuthController(
         securityContextRepository.saveContext(context, request, response)
         return user.toMeResponse()
     }
-
-    private fun UserRecord.toMeResponse(): MeResponse =
-        MeResponse(
-            id = id,
-            handle = handle,
-            displayName = displayName,
-            bio = bio,
-            avatarUrl = avatarUrl,
-            genres = genres,
-            roles = roles,
-            links = links,
-            homeMetroId = homeMetroId,
-            isAdmin = isAdmin,
-            createdAt = createdAt,
-        )
 }
+
+internal fun UserRecord.toMeResponse(): MeResponse =
+    MeResponse(
+        id = id,
+        handle = handle,
+        displayName = displayName,
+        bio = bio,
+        avatarUrl = avatarUrl,
+        genres = genres,
+        roles = roles,
+        links = links,
+        homeMetroId = homeMetroId,
+        isAdmin = isAdmin,
+        createdAt = createdAt,
+    )

@@ -4,6 +4,8 @@ import com.audionekt.core.users.api.CurrentUser
 import com.audionekt.core.users.api.UnauthorizedException
 import com.audionekt.core.users.api.UserSummary
 import com.audionekt.core.users.api.UsersApi
+import org.springframework.dao.DataIntegrityViolationException
+import org.springframework.dao.DuplicateKeyException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ProblemDetail
 import org.springframework.security.core.context.SecurityContextHolder
@@ -35,6 +37,47 @@ class UsersService(
                 ?: throw UnauthorizedException()
         return repository.findById(principal.userId) ?: throw UnauthorizedException()
     }
+
+    /**
+     * Applies [changes] to the signed-in user's profile. `home_metro_id` is checked by the
+     * `users.home_metro_id` foreign key rather than a call into places, so places can depend on
+     * users without a module cycle.
+     */
+    @Transactional
+    fun updateProfile(changes: UpdateProfileRequest): UserRecord {
+        val current = requireCurrentUserRecord()
+        val handle = changes.handle?.let(ProfileRules::handle) ?: current.handle
+        if (!handle.equals(current.handle, ignoreCase = true) && repository.handleTakenByOther(handle, current.id)) {
+            throw handleConflict(handle)
+        }
+        val updated =
+            current.copy(
+                handle = handle,
+                displayName = changes.displayName?.let(ProfileRules::displayName) ?: current.displayName,
+                bio = if (changes.bio == null) current.bio else ProfileRules.bio(changes.bio.orElse(null)),
+                genres = changes.genres?.let(ProfileRules::genres) ?: current.genres,
+                roles = changes.roles?.let(ProfileRules::roles) ?: current.roles,
+                links = changes.links?.let(ProfileRules::links) ?: current.links,
+                homeMetroId = if (changes.homeMetroId == null) current.homeMetroId else changes.homeMetroId.orElse(null),
+            )
+        return try {
+            repository.updateProfile(updated)
+        } catch (e: DuplicateKeyException) {
+            throw handleConflict(handle)
+        } catch (e: DataIntegrityViolationException) {
+            if (updated.homeMetroId != null && updated.homeMetroId != current.homeMetroId) {
+                throw InvalidFieldException("home_metro_id", "no metro ${updated.homeMetroId}")
+            }
+            throw e
+        }
+    }
+
+    private fun handleConflict(handle: String) =
+        ErrorResponseException(
+            HttpStatus.CONFLICT,
+            ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "handle '$handle' is already in use"),
+            null,
+        )
 
     @Transactional
     fun devLogin(rawHandle: String): UserRecord {

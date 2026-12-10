@@ -52,7 +52,8 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /** Edit the signed-in user's profile */
+        patch: operations["update"];
         trace?: never;
     };
     "/metros/nearest": {
@@ -131,7 +132,7 @@ export interface paths {
             cookie?: never;
         };
         /** A place with its sources, licenses and attribution */
-        get: operations["get"];
+        get: operations["get_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -166,6 +167,57 @@ export interface paths {
         };
         /** A show, whatever its status */
         get: operations["show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Public profiles for up to 200 ids, in request order, skipping unknown ids */
+        get: operations["batch"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/by-handle/{handle}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A user's public profile by handle, case-insensitively */
+        get: operations["byHandle"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A user's public profile */
+        get: operations["get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -330,6 +382,22 @@ export interface components {
             sources: components["schemas"]["PlaceSource"][];
             website?: string | null;
         };
+        PublicProfile: {
+            avatar_url?: string | null;
+            bio?: string | null;
+            display_name: string;
+            genres: string[];
+            handle: string;
+            /** Format: uuid */
+            home_metro_id?: string | null;
+            /** Format: uuid */
+            id: string;
+            links: components["schemas"]["UserLink"][];
+            roles: string[];
+        };
+        PublicProfileList: {
+            items: components["schemas"]["PublicProfile"][];
+        };
         Show: {
             /** Format: double */
             distance_m?: number | null;
@@ -349,6 +417,16 @@ export interface components {
             time_tba: boolean;
             timezone: string;
             venue: components["schemas"]["VenueSummary"];
+        };
+        UpdateProfileRequest: {
+            bio?: string | null;
+            display_name?: string | null;
+            genres?: string[] | null;
+            handle?: string | null;
+            /** Format: uuid */
+            home_metro_id?: string | null;
+            links?: components["schemas"]["UserLink"][] | null;
+            roles?: ("band" | "composer" | "dj" | "engineer" | "instrumentalist" | "producer" | "promoter" | "rapper" | "songwriter" | "vocalist")[] | null;
         };
         UserLink: {
             label: string;
@@ -444,6 +522,33 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
+    update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProfileRequest"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {
@@ -564,7 +669,7 @@ export interface operations {
             };
         };
     };
-    get: {
+    get_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -651,6 +756,73 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Show"];
+                };
+            };
+        };
+    };
+    batch: {
+        parameters: {
+            query: {
+                /** @description Comma-separated user ids, at most 200 */
+                ids: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PublicProfileList"];
+                };
+            };
+        };
+    };
+    byHandle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handle: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PublicProfile"];
+                };
+            };
+        };
+    };
+    get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PublicProfile"];
                 };
             };
         };

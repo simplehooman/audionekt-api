@@ -73,11 +73,81 @@ class UsersRepository(
             .optional()
             .orElse(null)
 
+    fun findByHandle(handle: String): UserRecord? =
+        jdbc
+            .sql(
+                """
+                SELECT id, handle, display_name, bio, avatar_url, genres, roles, links, home_metro_id, is_admin, created_at
+                FROM users
+                WHERE lower(handle) = lower(:handle)
+                """,
+            ).param("handle", handle)
+            .query { rs, _ -> mapUser(rs) }
+            .optional()
+            .orElse(null)
+
+    /** Users with [ids] in that order, skipping unknown ids. */
+    fun findByIds(ids: List<UUID>): List<UserRecord> {
+        if (ids.isEmpty()) return emptyList()
+        val byId =
+            jdbc
+                .sql(
+                    """
+                    SELECT id, handle, display_name, bio, avatar_url, genres, roles, links, home_metro_id, is_admin, created_at
+                    FROM users
+                    WHERE id IN (:ids)
+                    """,
+                ).param("ids", ids)
+                .query { rs, _ -> mapUser(rs) }
+                .list()
+                .associateBy { it.id }
+        return ids.mapNotNull { byId[it] }
+    }
+
     fun handleExists(handle: String): Boolean =
         jdbc
             .sql("SELECT EXISTS (SELECT 1 FROM users WHERE lower(handle) = lower(:handle))")
             .param("handle", handle)
             .query(Boolean::class.java)
+            .single()
+
+    fun handleTakenByOther(
+        handle: String,
+        userId: UUID,
+    ): Boolean =
+        jdbc
+            .sql("SELECT EXISTS (SELECT 1 FROM users WHERE lower(handle) = lower(:handle) AND id <> :id)")
+            .param("handle", handle)
+            .param("id", userId)
+            .query(Boolean::class.java)
+            .single()
+
+    /** Overwrites every editable profile column of [user] and returns the stored row. */
+    fun updateProfile(user: UserRecord): UserRecord =
+        jdbc
+            .sql(
+                """
+                UPDATE users
+                SET handle = :handle,
+                    display_name = :display_name,
+                    bio = :bio,
+                    genres = ARRAY(SELECT e FROM jsonb_array_elements_text(CAST(:genres AS jsonb)) WITH ORDINALITY AS t (e, n) ORDER BY n),
+                    roles = ARRAY(SELECT e FROM jsonb_array_elements_text(CAST(:roles AS jsonb)) WITH ORDINALITY AS t (e, n) ORDER BY n),
+                    links = CAST(:links AS jsonb),
+                    home_metro_id = :home_metro_id,
+                    updated_at = now()
+                WHERE id = :id
+                RETURNING id, handle, display_name, bio, avatar_url, genres, roles, links, home_metro_id, is_admin, created_at
+                """,
+            ).param("id", user.id)
+            .param("handle", user.handle)
+            .param("display_name", user.displayName)
+            .param("bio", user.bio)
+            .param("genres", objectMapper.writeValueAsString(user.genres))
+            .param("roles", objectMapper.writeValueAsString(user.roles))
+            .param("links", objectMapper.writeValueAsString(user.links))
+            .param("home_metro_id", user.homeMetroId)
+            .query { rs, _ -> mapUser(rs) }
             .single()
 
     fun createWithIdentity(

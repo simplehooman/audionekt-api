@@ -310,6 +310,62 @@
         "required" : [ "address", "category", "id", "location", "name", "sources" ],
         "type" : "object"
       },
+      "PublicProfile" : {
+        "properties" : {
+          "avatar_url" : {
+            "type" : [ "string", "null" ]
+          },
+          "bio" : {
+            "type" : [ "string", "null" ]
+          },
+          "display_name" : {
+            "type" : "string"
+          },
+          "genres" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "handle" : {
+            "type" : "string"
+          },
+          "home_metro_id" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "links" : {
+            "items" : {
+              "$ref" : "#/components/schemas/UserLink"
+            },
+            "type" : "array"
+          },
+          "roles" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "display_name", "genres", "handle", "id", "links", "roles" ],
+        "type" : "object"
+      },
+      "PublicProfileList" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PublicProfile"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "items" ],
+        "type" : "object"
+      },
       "Show" : {
         "properties" : {
           "distance_m" : {
@@ -363,6 +419,44 @@
           }
         },
         "required" : [ "id", "local_date", "name", "performers", "starts_at", "status", "time_tba", "timezone", "venue" ],
+        "type" : "object"
+      },
+      "UpdateProfileRequest" : {
+        "properties" : {
+          "bio" : {
+            "maxLength" : 500,
+            "type" : [ "string", "null" ]
+          },
+          "display_name" : {
+            "type" : [ "string", "null" ]
+          },
+          "genres" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "handle" : {
+            "type" : [ "string", "null" ]
+          },
+          "home_metro_id" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "links" : {
+            "items" : {
+              "$ref" : "#/components/schemas/UserLink"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "roles" : {
+            "items" : {
+              "enum" : [ "band", "composer", "dj", "engineer", "instrumentalist", "producer", "promoter", "rapper", "songwriter", "vocalist" ],
+              "type" : "string"
+            },
+            "type" : [ "array", "null" ]
+          }
+        },
         "type" : "object"
       },
       "UserLink" : {
@@ -531,6 +625,43 @@
         },
         "summary" : "The currently signed-in user",
         "tags" : [ "auth" ]
+      },
+      "patch" : {
+        "operationId" : "update",
+        "parameters" : [ {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateProfileRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Edit the signed-in user's profile",
+        "tags" : [ "users" ]
       }
     },
     "/metros/nearest" : {
@@ -733,7 +864,7 @@
     },
     "/places/{id}" : {
       "get" : {
-        "operationId" : "get",
+        "operationId" : "get_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -923,6 +1054,92 @@
         },
         "summary" : "A show, whatever its status",
         "tags" : [ "events" ]
+      }
+    },
+    "/users" : {
+      "get" : {
+        "operationId" : "batch",
+        "parameters" : [ {
+          "description" : "Comma-separated user ids, at most 200",
+          "in" : "query",
+          "name" : "ids",
+          "required" : true,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PublicProfileList"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Public profiles for up to 200 ids, in request order, skipping unknown ids",
+        "tags" : [ "users" ]
+      }
+    },
+    "/users/by-handle/{handle}" : {
+      "get" : {
+        "operationId" : "byHandle",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "handle",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PublicProfile"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A user's public profile by handle, case-insensitively",
+        "tags" : [ "users" ]
+      }
+    },
+    "/users/{id}" : {
+      "get" : {
+        "operationId" : "get",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PublicProfile"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A user's public profile",
+        "tags" : [ "users" ]
       }
     },
     "/venues" : {

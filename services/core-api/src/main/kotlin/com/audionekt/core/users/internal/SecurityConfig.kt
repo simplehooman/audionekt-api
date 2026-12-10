@@ -62,7 +62,7 @@ class SecurityConfig {
                 auth
                     .requestMatchers("/actuator/**", "/v3/api-docs", "/v3/api-docs/**")
                     .permitAll()
-                    .requestMatchers(HttpMethod.GET, "/places/**", "/metros/**", "/venues/**", "/shows/**")
+                    .requestMatchers(HttpMethod.GET, "/places/**", "/metros/**", "/venues/**", "/shows/**", "/users", "/users/**")
                     .permitAll()
                     .requestMatchers(HttpMethod.POST, "/auth/dev-login", "/auth/logout")
                     .permitAll()
