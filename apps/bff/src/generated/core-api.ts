@@ -145,7 +145,7 @@ export interface paths {
         put?: never;
         post?: never;
         /** Cancel a friend request you sent */
-        delete: operations["cancel_1"];
+        delete: operations["cancel"];
         options?: never;
         head?: never;
         patch?: never;
@@ -217,7 +217,7 @@ export interface paths {
         options?: never;
         head?: never;
         /** Edit the signed-in user's profile */
-        patch: operations["update_1"];
+        patch: operations["update"];
         trace?: never;
     };
     "/metros/nearest": {
@@ -319,7 +319,7 @@ export interface paths {
          * Post a show (diy-shows flag; 404 when off for the caller)
          * @description At a known venue (venue_id) or at a private location (location, plus the current waiver_version). The response is the host's view, with both the exact and the public point.
          */
-        post: operations["create"];
+        post: operations["createShow"];
         delete?: never;
         options?: never;
         head?: never;
@@ -361,7 +361,7 @@ export interface paths {
          * Edit your show (host only; diy-shows flag)
          * @description The public point is regenerated only when the exact point moves more than 50 m (configurable), so repeated small edits can't be averaged to find the real spot.
          */
-        patch: operations["update"];
+        patch: operations["updateShow"];
         trace?: never;
     };
     "/shows/{id}/cancel": {
@@ -374,7 +374,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Cancel your show (host only; diy-shows flag) */
-        post: operations["cancel"];
+        post: operations["cancelShow"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1021,7 +1021,7 @@ export interface operations {
             };
         };
     };
-    cancel_1: {
+    cancel: {
         parameters: {
             query?: never;
             header: {
@@ -1135,7 +1135,7 @@ export interface operations {
             };
         };
     };
-    update_1: {
+    update: {
         parameters: {
             query?: never;
             header: {
@@ -1339,7 +1339,7 @@ export interface operations {
             };
         };
     };
-    create: {
+    createShow: {
         parameters: {
             query?: never;
             header: {
@@ -1408,7 +1408,7 @@ export interface operations {
             };
         };
     };
-    update: {
+    updateShow: {
         parameters: {
             query?: never;
             header: {
@@ -1437,7 +1437,7 @@ export interface operations {
             };
         };
     };
-    cancel: {
+    cancelShow: {
         parameters: {
             query?: never;
             header: {

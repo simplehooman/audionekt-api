@@ -1217,7 +1217,7 @@
     },
     "/friends/requests/{id}" : {
       "delete" : {
-        "operationId" : "cancel_1",
+        "operationId" : "cancel",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1361,7 +1361,7 @@
         "tags" : [ "auth" ]
       },
       "patch" : {
-        "operationId" : "update_1",
+        "operationId" : "update",
         "parameters" : [ {
           "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
           "in" : "header",
@@ -1763,7 +1763,7 @@
       },
       "post" : {
         "description" : "At a known venue (venue_id) or at a private location (location, plus the current waiver_version). The response is the host's view, with both the exact and the public point.",
-        "operationId" : "create",
+        "operationId" : "createShow",
         "parameters" : [ {
           "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
           "in" : "header",
@@ -1848,7 +1848,7 @@
       },
       "patch" : {
         "description" : "The public point is regenerated only when the exact point moves more than 50 m (configurable), so repeated small edits can't be averaged to find the real spot.",
-        "operationId" : "update",
+        "operationId" : "updateShow",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1895,7 +1895,7 @@
     },
     "/shows/{id}/cancel" : {
       "post" : {
-        "operationId" : "cancel",
+        "operationId" : "cancelShow",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",

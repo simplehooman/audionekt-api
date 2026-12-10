@@ -377,7 +377,7 @@ class UserShowsController(
             "At a known venue (venue_id) or at a private location (location, plus the current waiver_version). " +
                 "The response is the host's view, with both the exact and the public point.",
     )
-    fun create(
+    fun createShow(
         @RequestBody body: CreateShowRequest,
     ): HostedShow = shows.create(body)
 
@@ -388,14 +388,14 @@ class UserShowsController(
             "The public point is regenerated only when the exact point moves more than 50 m (configurable), " +
                 "so repeated small edits can't be averaged to find the real spot.",
     )
-    fun update(
+    fun updateShow(
         @PathVariable id: UUID,
         @RequestBody body: UpdateShowRequest,
     ): HostedShow = shows.update(id, body)
 
     @PostMapping("/shows/{id}/cancel")
     @Operation(summary = "Cancel your show (host only; diy-shows flag)")
-    fun cancel(
+    fun cancelShow(
         @PathVariable id: UUID,
     ): HostedShow = shows.cancel(id)
 }
