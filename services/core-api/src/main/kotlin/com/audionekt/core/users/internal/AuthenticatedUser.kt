@@ -9,6 +9,7 @@ import java.util.UUID
  * Stores only the stable user id so profile and admin changes take effect immediately from Postgres.
  */
 data class AuthenticatedUser(
+    /** Stable UUID of the authenticated user in the `users` table. */
     val userId: UUID,
 ) : Principal,
     Serializable {

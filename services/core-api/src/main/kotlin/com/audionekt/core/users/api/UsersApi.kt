@@ -23,21 +23,33 @@ interface UsersApi {
     fun findSummaries(userIds: Collection<UUID>): Map<UUID, UserSummary>
 }
 
+/** Minimal identity of the currently signed-in user, exposed to other modules. */
 data class CurrentUser(
+    /** Stable user UUID. */
     val id: UUID,
+    /** Case-insensitively unique public handle. */
     val handle: String,
+    /** Whether the user holds admin privileges. */
     val isAdmin: Boolean,
 )
 
+/** Public profile card for a user, safe to embed in cross-module responses. */
 data class UserSummary(
+    /** Stable user UUID. */
     val id: UUID,
+    /** Case-insensitively unique public handle. */
     val handle: String,
+    /** User-chosen display name shown in the UI. */
     val displayName: String,
+    /** Optional URL to the user's avatar image. */
     val avatarUrl: String?,
 )
 
+/** External link shown on a user's profile (e.g. Bandcamp, Instagram, website). */
 data class UserLink(
+    /** Short human-readable label for the link. */
     val label: String,
+    /** Target URL for the link. */
     val url: String,
 )
 

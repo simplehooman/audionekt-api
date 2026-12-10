@@ -20,21 +20,35 @@ import org.springframework.web.bind.annotation.RestController
 import java.time.OffsetDateTime
 import java.util.UUID
 
+/** Wire representation of the currently signed-in user returned by `GET /me` and `POST /auth/dev-login`. */
 data class MeResponse(
+    /** Stable user UUID. */
     val id: UUID,
+    /** Case-insensitively unique public handle. */
     val handle: String,
+    /** User-chosen display name shown in the UI. */
     val displayName: String,
+    /** Optional short bio written by the user. */
     val bio: String?,
+    /** Optional URL to the user's avatar image. */
     val avatarUrl: String?,
+    /** Self-selected music genres associated with the user. */
     val genres: List<String>,
+    /** Self-selected music-scene roles (e.g. drummer, promoter, engineer). */
     val roles: List<String>,
+    /** External links shown on the user's profile. */
     val links: List<UserLink>,
+    /** Optional metro UUID representing the user's home scene. */
     val homeMetroId: UUID?,
+    /** Whether the user holds admin privileges. */
     val isAdmin: Boolean,
+    /** Timestamp when the user account was created. */
     val createdAt: OffsetDateTime,
 )
 
+/** Request body for `POST /auth/dev-login`. */
 data class DevLoginRequest(
+    /** Handle to create or reuse for the local dev identity. */
     val handle: String,
 )
 

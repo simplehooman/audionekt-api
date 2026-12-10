@@ -10,17 +10,29 @@ import java.sql.ResultSet
 import java.time.OffsetDateTime
 import java.util.UUID
 
+/** Full row projection from the `users` table used internally by the users module. */
 data class UserRecord(
+    /** Stable user UUID. */
     val id: UUID,
+    /** Case-insensitively unique public handle. */
     val handle: String,
+    /** User-chosen display name shown in the UI. */
     val displayName: String,
+    /** Optional short bio written by the user. */
     val bio: String?,
+    /** Optional URL to the user's avatar image. */
     val avatarUrl: String?,
+    /** Self-selected music genres associated with the user. */
     val genres: List<String>,
+    /** Self-selected music-scene roles (e.g. drummer, promoter, engineer). */
     val roles: List<String>,
+    /** External links shown on the user's profile, deserialized from `jsonb`. */
     val links: List<UserLink>,
+    /** Optional metro UUID representing the user's home scene. */
     val homeMetroId: UUID?,
+    /** Whether the user holds admin privileges. */
     val isAdmin: Boolean,
+    /** Timestamp when the user row was created. */
     val createdAt: OffsetDateTime,
 )
 

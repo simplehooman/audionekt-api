@@ -4,6 +4,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties
 import org.springframework.core.env.Environment
 import org.springframework.stereotype.Component
 
+/** Authentication and session configuration bound from `audionekt.auth.*`. */
 @ConfigurationProperties("audionekt.auth")
 data class AuthProperties(
     /** Local-only dev login (`POST /auth/dev-login`). Off by default; forbidden with a production profile. */
