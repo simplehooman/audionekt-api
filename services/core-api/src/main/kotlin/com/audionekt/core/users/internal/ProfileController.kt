@@ -1,11 +1,13 @@
 package com.audionekt.core.users.internal
 
 import com.audionekt.core.users.api.UserLink
+import com.audionekt.core.users.api.UserVisibility
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.media.ArraySchema
 import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.tags.Tag
+import org.springframework.beans.factory.ObjectProvider
 import org.springframework.http.HttpStatus
 import org.springframework.http.ProblemDetail
 import org.springframework.web.ErrorResponseException
@@ -86,31 +88,44 @@ data class UpdateProfileRequest(
 class ProfileController(
     private val users: UsersService,
     private val repository: UsersRepository,
+    private val visibility: ObjectProvider<UserVisibility>,
 ) {
     @GetMapping("/users/{id}")
     @Operation(summary = "A user's public profile")
     fun get(
         @PathVariable id: UUID,
-    ): PublicProfile = repository.findById(id)?.toPublicProfile() ?: throw notFound("no user $id")
+    ): PublicProfile =
+        repository.findById(id)?.takeIf { visible(listOf(it)).isNotEmpty() }?.toPublicProfile() ?: throw notFound("no user $id")
 
     @GetMapping("/users/by-handle/{handle}")
     @Operation(summary = "A user's public profile by handle, case-insensitively")
     fun byHandle(
         @PathVariable handle: String,
-    ): PublicProfile = repository.findByHandle(handle)?.toPublicProfile() ?: throw notFound("no user '$handle'")
+    ): PublicProfile =
+        repository.findByHandle(handle)?.takeIf { visible(listOf(it)).isNotEmpty() }?.toPublicProfile()
+            ?: throw notFound("no user '$handle'")
 
     @GetMapping("/users")
     @Operation(summary = "Public profiles for up to 200 ids, in request order, skipping unknown ids")
     fun batch(
         @Parameter(description = "Comma-separated user ids, at most 200")
         @RequestParam ids: List<String>,
-    ): PublicProfileList = PublicProfileList(repository.findByIds(parseIds(ids)).map { it.toPublicProfile() })
+    ): PublicProfileList = PublicProfileList(visible(repository.findByIds(parseIds(ids))).map { it.toPublicProfile() })
 
     @PatchMapping("/me")
     @Operation(summary = "Edit the signed-in user's profile")
     fun update(
         @RequestBody body: UpdateProfileRequest,
     ): MeResponse = users.meResponse(users.updateProfile(body))
+
+    /** [records] minus anyone hidden from the signed-in viewer (e.g. users who blocked them). */
+    private fun visible(records: List<UserRecord>): List<UserRecord> {
+        val viewer = users.currentUser()?.id ?: return records
+        val ids = records.map { it.id }.filter { it != viewer }
+        if (ids.isEmpty()) return records
+        val hidden = visibility.orderedStream().toList().flatMapTo(HashSet()) { it.hiddenFrom(viewer, ids) }
+        return records.filter { it.id !in hidden }
+    }
 
     private fun parseIds(values: List<String>): List<UUID> {
         val raw = values.flatMap { it.split(',') }.map { it.trim() }.filter { it.isNotEmpty() }
