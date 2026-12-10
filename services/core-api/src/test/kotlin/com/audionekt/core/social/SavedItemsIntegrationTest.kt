@@ -1,4 +1,4 @@
-package com.audionekt.core.users
+package com.audionekt.core.social
 
 import com.audionekt.core.FeatureFlagsIntegrationTest
 import com.audionekt.core.Flag

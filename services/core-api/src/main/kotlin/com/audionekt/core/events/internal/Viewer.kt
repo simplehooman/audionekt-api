@@ -3,10 +3,10 @@ package com.audionekt.core.events.internal
 import com.audionekt.core.FeatureFlags
 import com.audionekt.core.Flag
 import com.audionekt.core.FlagUser
+import com.audionekt.core.social.api.SavedItemType
+import com.audionekt.core.social.api.SavedItemVisibility
 import com.audionekt.core.social.api.SocialApi
 import com.audionekt.core.users.api.CurrentUser
-import com.audionekt.core.users.api.SavedItemType
-import com.audionekt.core.users.api.SavedItemVisibility
 import com.audionekt.core.users.api.UsersApi
 import org.springframework.stereotype.Component
 import java.util.UUID

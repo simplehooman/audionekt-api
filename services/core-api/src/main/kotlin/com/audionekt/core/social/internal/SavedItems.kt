@@ -1,13 +1,13 @@
-package com.audionekt.core.users.internal
+package com.audionekt.core.social.internal
 
 import com.audionekt.core.places.api.Cursor
 import com.audionekt.core.places.api.InvalidParameterException
 import com.audionekt.core.places.api.Limit
 import com.audionekt.core.places.api.Page
 import com.audionekt.core.places.api.PlacesApi
+import com.audionekt.core.social.api.SavedItemType
+import com.audionekt.core.social.api.SavedItemVisibility
 import com.audionekt.core.users.api.CurrentUser
-import com.audionekt.core.users.api.SavedItemType
-import com.audionekt.core.users.api.SavedItemVisibility
 import com.audionekt.core.users.api.UsersApi
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
@@ -182,7 +182,7 @@ class SavedItemsService(
 }
 
 @RestController
-@Tag(name = "users")
+@Tag(name = "social")
 class SavedItemsController(
     private val saved: SavedItemsService,
 ) {

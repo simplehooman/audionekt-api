@@ -112,7 +112,7 @@ curl -X POST localhost:8080/shows -H 'X-Audionekt-Client: bff' -H 'Content-Type:
 
 ## Saved items
 
-A signed-in user's watchlist of shows, venues and places (`saved_items`, owned by `users`).
+A signed-in user's watchlist of shows, venues and places (`saved_items`, owned by `social`).
 
 | Endpoint | Notes |
 | --- | --- |

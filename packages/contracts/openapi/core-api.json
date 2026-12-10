@@ -1510,7 +1510,7 @@
           }
         },
         "summary" : "My saved items, newest first: types and ids only",
-        "tags" : [ "users" ]
+        "tags" : [ "social" ]
       }
     },
     "/me/saved/{type}/{id}" : {
@@ -1548,7 +1548,7 @@
           }
         },
         "summary" : "Unsave an item (idempotent)",
-        "tags" : [ "users" ]
+        "tags" : [ "social" ]
       },
       "put" : {
         "operationId" : "save",
@@ -1584,7 +1584,7 @@
           }
         },
         "summary" : "Save a show, venue or place (idempotent); 404 unless it exists and you may see it",
-        "tags" : [ "users" ]
+        "tags" : [ "social" ]
       }
     },
     "/me/shows" : {
