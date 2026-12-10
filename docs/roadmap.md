@@ -18,6 +18,17 @@ The API layer is built first and alone. No frontend work starts until the Brytem
 
 **Testing without a UI:** Apollo Sandbox for GraphQL, Postman collections for REST and auth flows, Maputnik to inspect Martin's tiles, and integration tests against the Compose stack.
 
+## Open risks
+
+**Show-data API access (recorded 2026-12-09):** Ticketmaster and SeatGeek developer access were both requested in December 2026 and are pending manual review, so neither key is guaranteed. Until a key is approved, seeded shows come from fixtures only.
+
+**Checkpoint at the start of Phase 5:** if neither Ticketmaster nor SeatGeek has been approved, the owner decides on a pivot for show data. Options:
+
+- Shows posted by users at known venues (built in Phase 3, P3-6/P3-7).
+- Venue claims, so venues post their own calendars.
+- Venues sourced from OSM and Overture, which require no API key.
+- Other event sources.
+
 ## Building with Devin
 
 Devin builds autonomously. The owner sets architecture and drafts tickets with Claude, hands them to Devin, and reviews only the human-owned lanes; CI decides everything else.

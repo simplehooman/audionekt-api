@@ -55,7 +55,7 @@ CI (`.github/workflows/core-api.yml`) runs `core-api / lint`, `core-api / build 
 ## Ticket rules
 
 - One ticket = one PR. Reference the issue with `Closes #<n>`.
-- A ticket touches one service. Never span two services in one PR.
+- A ticket touches one service. Never span two services in one PR. A BFF ticket updates `packages/contracts/graphql/schema.graphql` for the slice it implements.
 - Every PR adds or updates tests (see "Running and testing"). CI must be green before merge.
 - PRs that touch any of the following get the `human-review` label and are never auto-merged:
   - database migrations
