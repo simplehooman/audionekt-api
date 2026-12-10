@@ -46,3 +46,19 @@ Shared list conventions (the events endpoints use the same ones):
 curl 'localhost:8080/places?category=record_store&neighborhood=logan-square'
 curl 'localhost:8080/shows?near=41.8781,-87.6298&radius_m=5000'
 ```
+
+## Feature flags
+
+Flags are evaluated only here (ADR-0008), with LaunchDarkly's server-side Java SDK, through the `FeatureFlags` component in the root package `com.audionekt.core` (outside the five modules, so any module can use it). Every flag is a `Flag` entry with its LaunchDarkly key and is off by default. `GET /me` returns them as `features`, e.g. `"features": { "diy-shows": false }`.
+
+- `LAUNCHDARKLY_SDK_KEY` empty (the default): the SDK runs offline and every flag is off.
+- With a key, the SDK streams flags in the background. Startup never waits for LaunchDarkly; until it connects, flags are off.
+- A flag is evaluated for a `user` context keyed by the user's id, with an `is_admin` attribute, or for an anonymous context. Nothing else about the user is sent.
+- Tests feed flags from LaunchDarkly's `TestData` source (see `FeatureFlagsIntegrationTest`); nothing calls LaunchDarkly.
+
+Setting it up (free Developer plan):
+1. Sign up at [launchdarkly.com](https://launchdarkly.com), create a project (e.g. `audionekt`), and keep its default `Production` and `Test` environments.
+2. In the project, create a **boolean** flag with key `diy-shows`. Leave "SDKs using Client-side ID" off: only the server SDK evaluates it. Set the default (off) variation to `false`.
+3. Target only yourself: in the flag's environment, turn targeting **on**, add an individual target for context kind `user` with your user id from `GET /me` (`id`) serving `true`, and leave the default rule serving `false`. Alternatively, add a rule "`is_admin` is `true`" serving `true` to cover every admin from `ADMIN_IDENTITIES`.
+4. Copy the environment's **SDK key** (Project settings → Environments → SDK key, starts with `sdk-`) into `.env` as `LAUNCHDARKLY_SDK_KEY` and restart the core API (`task up`).
+5. `GET /me` now shows `"diy-shows": true` for you and `false` for everyone else.

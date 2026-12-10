@@ -1,5 +1,8 @@
 package com.audionekt.core.users.internal
 
+import com.audionekt.core.FeatureFlags
+import com.audionekt.core.Flag
+import com.audionekt.core.FlagUser
 import com.audionekt.core.users.api.CurrentUser
 import com.audionekt.core.users.api.UnauthorizedException
 import com.audionekt.core.users.api.UserSummary
@@ -18,6 +21,7 @@ import java.util.UUID
 class UsersService(
     private val repository: UsersRepository,
     private val authProperties: AuthProperties,
+    private val featureFlags: FeatureFlags,
 ) : UsersApi {
     override fun currentUser(): CurrentUser? {
         val principal = SecurityContextHolder.getContext().authentication?.principal as? AuthenticatedUser ?: return null
@@ -77,6 +81,23 @@ class UsersService(
             HttpStatus.CONFLICT,
             ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "handle '$handle' is already in use"),
             null,
+        )
+
+    /** [user] as returned by `/me`, with feature flags evaluated for them. */
+    fun meResponse(user: UserRecord): MeResponse =
+        MeResponse(
+            id = user.id,
+            handle = user.handle,
+            displayName = user.displayName,
+            bio = user.bio,
+            avatarUrl = user.avatarUrl,
+            genres = user.genres,
+            roles = user.roles,
+            links = user.links,
+            homeMetroId = user.homeMetroId,
+            isAdmin = user.isAdmin,
+            createdAt = user.createdAt,
+            features = Features(diyShows = featureFlags.isEnabled(Flag.DIY_SHOWS, FlagUser(user.id, user.isAdmin))),
         )
 
     @Transactional

@@ -1,6 +1,7 @@
 package com.audionekt.core.users.internal
 
 import com.audionekt.core.users.api.UserLink
+import com.fasterxml.jackson.annotation.JsonProperty
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.servlet.http.HttpServletRequest
@@ -44,6 +45,16 @@ data class MeResponse(
     val isAdmin: Boolean,
     /** Timestamp when the user account was created. */
     val createdAt: OffsetDateTime,
+    /** Feature flags evaluated for this user, so clients know what to show. */
+    val features: Features,
+)
+
+/** Feature flags as they appear on `GET /me`, keyed by LaunchDarkly flag key. */
+data class Features(
+    /** User-created (DIY) shows (`diy-shows`). */
+    @param:JsonProperty("diy-shows")
+    @get:JsonProperty("diy-shows")
+    val diyShows: Boolean,
 )
 
 /** Request body for `POST /auth/dev-login`. */
@@ -61,7 +72,7 @@ class AuthController(
 ) {
     @GetMapping("/me")
     @Operation(summary = "The currently signed-in user")
-    fun me(): MeResponse = users.requireCurrentUserRecord().toMeResponse()
+    fun me(): MeResponse = users.meResponse(users.requireCurrentUserRecord())
 
     @PostMapping("/auth/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -102,21 +113,6 @@ class AuthController(
         // Force session creation before saving the SecurityContext into Spring Session JDBC.
         request.getSession(true)
         securityContextRepository.saveContext(context, request, response)
-        return user.toMeResponse()
+        return users.meResponse(user)
     }
 }
-
-internal fun UserRecord.toMeResponse(): MeResponse =
-    MeResponse(
-        id = id,
-        handle = handle,
-        displayName = displayName,
-        bio = bio,
-        avatarUrl = avatarUrl,
-        genres = genres,
-        roles = roles,
-        links = links,
-        homeMetroId = homeMetroId,
-        isAdmin = isAdmin,
-        createdAt = createdAt,
-    )

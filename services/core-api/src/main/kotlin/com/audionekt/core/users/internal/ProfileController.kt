@@ -110,7 +110,7 @@ class ProfileController(
     @Operation(summary = "Edit the signed-in user's profile")
     fun update(
         @RequestBody body: UpdateProfileRequest,
-    ): MeResponse = users.updateProfile(body).toMeResponse()
+    ): MeResponse = users.meResponse(users.updateProfile(body))
 
     private fun parseIds(values: List<String>): List<UUID> {
         val raw = values.flatMap { it.split(',') }.map { it.trim() }.filter { it.isNotEmpty() }

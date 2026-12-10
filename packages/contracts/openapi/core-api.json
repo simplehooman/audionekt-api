@@ -33,6 +33,15 @@
         "required" : [ "handle" ],
         "type" : "object"
       },
+      "Features" : {
+        "properties" : {
+          "diy-shows" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "diy-shows" ],
+        "type" : "object"
+      },
       "LatLng" : {
         "properties" : {
           "lat" : {
@@ -61,6 +70,9 @@
           },
           "display_name" : {
             "type" : "string"
+          },
+          "features" : {
+            "$ref" : "#/components/schemas/Features"
           },
           "genres" : {
             "items" : {
@@ -95,7 +107,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "created_at", "display_name", "genres", "handle", "id", "is_admin", "links", "roles" ],
+        "required" : [ "created_at", "display_name", "features", "genres", "handle", "id", "is_admin", "links", "roles" ],
         "type" : "object"
       },
       "Metro" : {
