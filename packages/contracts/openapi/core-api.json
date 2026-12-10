@@ -452,6 +452,36 @@
         "required" : [ "items" ],
         "type" : "object"
       },
+      "PagePlaceClaim" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PlaceClaim"
+            },
+            "type" : "array"
+          },
+          "next_cursor" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "items" ],
+        "type" : "object"
+      },
+      "PagePlaceSubmission" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PlaceSubmission"
+            },
+            "type" : "array"
+          },
+          "next_cursor" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "items" ],
+        "type" : "object"
+      },
       "PagePlaceSummary" : {
         "properties" : {
           "items" : {
@@ -512,6 +542,53 @@
         "required" : [ "items" ],
         "type" : "object"
       },
+      "PlaceClaim" : {
+        "properties" : {
+          "claimant_id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "created_at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "evidence" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "place_id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "place_name" : {
+            "type" : "string"
+          },
+          "review_note" : {
+            "type" : [ "string", "null" ]
+          },
+          "reviewed_at" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "status" : {
+            "enum" : [ "pending", "approved", "rejected" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "claimant_id", "created_at", "evidence", "id", "place_id", "place_name", "status" ],
+        "type" : "object"
+      },
+      "PlaceClaimRequest" : {
+        "properties" : {
+          "evidence" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
       "PlaceDetail" : {
         "properties" : {
           "address" : {
@@ -519,6 +596,13 @@
           },
           "category" : {
             "type" : "string"
+          },
+          "claimed_at" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "description" : {
+            "type" : [ "string", "null" ]
           },
           "id" : {
             "format" : "uuid",
@@ -571,6 +655,101 @@
         "required" : [ "attribution", "last_synced_at", "license", "source", "source_id" ],
         "type" : "object"
       },
+      "PlaceSubmission" : {
+        "properties" : {
+          "address" : {
+            "$ref" : "#/components/schemas/Address"
+          },
+          "category" : {
+            "type" : "string"
+          },
+          "created_at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "description" : {
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "location" : {
+            "$ref" : "#/components/schemas/LatLng"
+          },
+          "metro" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : [ "string", "null" ]
+          },
+          "place_id" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "review_note" : {
+            "type" : [ "string", "null" ]
+          },
+          "reviewed_at" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "status" : {
+            "enum" : [ "pending", "approved", "rejected" ],
+            "type" : "string"
+          },
+          "submitter_id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "website" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "address", "category", "created_at", "id", "location", "metro", "name", "status", "submitter_id" ],
+        "type" : "object"
+      },
+      "PlaceSubmissionRequest" : {
+        "properties" : {
+          "address" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/Address"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "category" : {
+            "enum" : [ "recording_studio", "rehearsal_space", "record_store", "instrument_store" ],
+            "type" : [ "string", "null" ]
+          },
+          "commercial_or_public" : {
+            "type" : [ "boolean", "null" ]
+          },
+          "description" : {
+            "type" : [ "string", "null" ]
+          },
+          "location" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/LatLng"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "name" : {
+            "type" : [ "string", "null" ]
+          },
+          "phone" : {
+            "type" : [ "string", "null" ]
+          },
+          "website" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
       "PlaceSummary" : {
         "properties" : {
           "address" : {
@@ -607,6 +786,40 @@
           }
         },
         "required" : [ "address", "category", "id", "location", "name", "sources" ],
+        "type" : "object"
+      },
+      "PlaceUpdateRequest" : {
+        "properties" : {
+          "address_line1" : {
+            "type" : [ "string", "null" ]
+          },
+          "address_line2" : {
+            "type" : [ "string", "null" ]
+          },
+          "category" : {
+            "enum" : [ "recording_studio", "rehearsal_space", "record_store", "instrument_store" ],
+            "type" : [ "string", "null" ]
+          },
+          "description" : {
+            "type" : [ "string", "null" ]
+          },
+          "location" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/LatLng"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "name" : {
+            "type" : [ "string", "null" ]
+          },
+          "phone" : {
+            "type" : [ "string", "null" ]
+          },
+          "website" : {
+            "type" : [ "string", "null" ]
+          }
+        },
         "type" : "object"
       },
       "PublicProfile" : {
@@ -663,6 +876,14 @@
           }
         },
         "required" : [ "items" ],
+        "type" : "object"
+      },
+      "ReviewRequest" : {
+        "properties" : {
+          "note" : {
+            "type" : [ "string", "null" ]
+          }
+        },
         "type" : "object"
       },
       "SavedItem" : {
@@ -1430,7 +1651,7 @@
         "tags" : [ "auth" ]
       },
       "patch" : {
-        "operationId" : "update",
+        "operationId" : "update_1",
         "parameters" : [ {
           "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
           "in" : "header",
@@ -1465,6 +1686,43 @@
         },
         "summary" : "Edit the signed-in user's profile",
         "tags" : [ "users" ]
+      }
+    },
+    "/me/claims" : {
+      "get" : {
+        "operationId" : "myClaims",
+        "parameters" : [ {
+          "description" : "1 to 200, default 50",
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "next_cursor of the previous page",
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PagePlaceClaim"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "My place claims, newest first",
+        "tags" : [ "places" ]
       }
     },
     "/me/saved" : {
@@ -1622,6 +1880,43 @@
         },
         "summary" : "Shows I host, cancelled ones included, latest start first (diy-shows flag; 404 when off)",
         "tags" : [ "events" ]
+      }
+    },
+    "/me/submissions" : {
+      "get" : {
+        "operationId" : "mySubmissions",
+        "parameters" : [ {
+          "description" : "1 to 200, default 50",
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "next_cursor of the previous page",
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PagePlaceSubmission"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "My place submissions, newest first",
+        "tags" : [ "places" ]
       }
     },
     "/metros/nearest" : {
@@ -1822,9 +2117,309 @@
         "tags" : [ "places" ]
       }
     },
+    "/places/claims/pending" : {
+      "get" : {
+        "operationId" : "pendingClaims",
+        "parameters" : [ {
+          "description" : "1 to 200, default 50",
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "next_cursor of the previous page",
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PagePlaceClaim"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Admin: pending claims, oldest first",
+        "tags" : [ "places" ]
+      }
+    },
+    "/places/claims/{id}/approve" : {
+      "post" : {
+        "operationId" : "approveClaim",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReviewRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlaceClaim"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Admin: approve a claim, making the claimant a manager",
+        "tags" : [ "places" ]
+      }
+    },
+    "/places/claims/{id}/reject" : {
+      "post" : {
+        "operationId" : "rejectClaim",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReviewRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlaceClaim"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Admin: reject a claim with a note",
+        "tags" : [ "places" ]
+      }
+    },
+    "/places/submissions" : {
+      "post" : {
+        "description" : "Commercial or public locations only (commercial_or_public must be true). A likely duplicate of an existing place (same category, within 75 m, similar name) is a 409 with existing_place_id.",
+        "operationId" : "submit",
+        "parameters" : [ {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PlaceSubmissionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlaceSubmission"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Submit a missing place for review",
+        "tags" : [ "places" ]
+      }
+    },
+    "/places/submissions/pending" : {
+      "get" : {
+        "operationId" : "pendingSubmissions",
+        "parameters" : [ {
+          "description" : "1 to 200, default 50",
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "next_cursor of the previous page",
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PagePlaceSubmission"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Admin: pending submissions, oldest first",
+        "tags" : [ "places" ]
+      }
+    },
+    "/places/submissions/{id}/approve" : {
+      "post" : {
+        "operationId" : "approveSubmission",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReviewRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlaceSubmission"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Admin: approve a submission, creating the place (409 if it now duplicates one)",
+        "tags" : [ "places" ]
+      }
+    },
+    "/places/submissions/{id}/reject" : {
+      "post" : {
+        "operationId" : "rejectSubmission",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReviewRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlaceSubmission"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Admin: reject a submission with a note",
+        "tags" : [ "places" ]
+      }
+    },
     "/places/{id}" : {
       "get" : {
-        "operationId" : "get_1",
+        "operationId" : "get",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1847,6 +2442,98 @@
           }
         },
         "summary" : "A place with its sources, licenses and attribution",
+        "tags" : [ "places" ]
+      },
+      "patch" : {
+        "operationId" : "update",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PlaceUpdateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlaceDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Edit a place: managers change description, website, phone and address lines; admins also name, category and location",
+        "tags" : [ "places" ]
+      }
+    },
+    "/places/{id}/claims" : {
+      "post" : {
+        "operationId" : "claim",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PlaceClaimRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlaceClaim"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Claim a place you run; one pending claim per place (409)",
         "tags" : [ "places" ]
       }
     },
@@ -2218,7 +2905,7 @@
     },
     "/users/{id}" : {
       "get" : {
-        "operationId" : "get",
+        "operationId" : "get_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",

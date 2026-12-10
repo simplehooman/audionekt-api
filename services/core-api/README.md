@@ -122,6 +122,21 @@ A signed-in user's watchlist of shows, venues and places (`saved_items`, owned b
 
 Visibility is re-checked on every read: a saved show you can no longer see (unfriended, blocked, `diy-shows` off) or an item that no longer exists is left out but stays saved, so a page can hold fewer than `limit` items. Follow `next_cursor` until it's null.
 
+## Place submissions and claims
+
+Users grow the places layer ([ADR-0007](../../docs/adr/0007-data-ingestion.md)); admins (`ADMIN_IDENTITIES`) moderate.
+
+| Endpoint | Who | Notes |
+| --- | --- | --- |
+| `POST /places/submissions` | signed in | 201 `pending`. `commercial_or_public` must be `true`: no homes. A likely duplicate (same metro and category, within 75 m, `pg_trgm` similarity ≥ 0.6, the ingestion matcher's rules; `audionekt.places.match.*`) is a 409 with `existing_place_id`. |
+| `POST /places/{id}/claims` | signed in | 201 `pending`, with `evidence`. One pending claim per user per place; managers can't claim again (409). |
+| `GET /places/submissions/pending`, `GET /places/claims/pending` | admin | Oldest first. |
+| `POST /places/submissions/{id}/approve` | admin | Creates the place with a `place_sources` row `source = 'user'`; 409 if a place now duplicates it. |
+| `POST /places/claims/{id}/approve` | admin | Adds the claimant to `place_managers` and sets `claimed_at`. |
+| `POST /places/{submissions,claims}/{id}/reject` | admin | `note` required. Only `pending` ones can be reviewed (409). |
+| `PATCH /places/{id}` | managers, admins | Managers: `description`, `website`, `phone`, `address_line1`, `address_line2` (null clears). `name`, `category`, `location`: admins only (403). |
+| `GET /me/submissions`, `GET /me/claims` | signed in | Mine, newest first, with `status` and the `review_note`. |
+
 ## Feature flags
 
 Flags are evaluated only here (ADR-0008), with LaunchDarkly's server-side Java SDK, through the `FeatureFlags` component in the root package `com.audionekt.core` (outside the five modules, so any module can use it). Every flag is a `Flag` entry with its LaunchDarkly key and is off by default. `GET /me` returns them as `features`, e.g. `"features": { "diy-shows": false }`.

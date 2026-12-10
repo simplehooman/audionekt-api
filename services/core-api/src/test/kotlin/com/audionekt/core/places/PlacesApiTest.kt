@@ -37,7 +37,7 @@ class PlacesApiTest : IntegrationTest() {
 
     @AfterEach
     fun cleanUp() {
-        jdbc.sql("TRUNCATE place_sources, places, neighborhoods").update()
+        jdbc.sql("TRUNCATE place_sources, places, neighborhoods CASCADE").update()
     }
 
     private fun getJson(url: String): JsonNode {

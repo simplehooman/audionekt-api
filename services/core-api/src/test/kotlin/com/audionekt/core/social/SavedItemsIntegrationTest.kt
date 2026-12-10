@@ -56,7 +56,7 @@ class SavedItemsIntegrationTest : IntegrationTest() {
         flag(true)
         jdbc.sql("DELETE FROM spring_session").update()
         jdbc.sql("DELETE FROM users").update()
-        jdbc.sql("TRUNCATE shows, venues, place_sources, places").update()
+        jdbc.sql("TRUNCATE shows, venues, place_sources, places CASCADE").update()
     }
 
     @AfterEach

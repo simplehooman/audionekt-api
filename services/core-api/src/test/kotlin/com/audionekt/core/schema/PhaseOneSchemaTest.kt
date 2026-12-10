@@ -19,7 +19,7 @@ class PhaseOneSchemaTest : IntegrationTest() {
 
     @AfterEach
     fun cleanUp() {
-        jdbc.sql("TRUNCATE shows, venues, place_sources, places, neighborhoods, ingestion_runs").update()
+        jdbc.sql("TRUNCATE shows, venues, place_sources, places, neighborhoods, ingestion_runs CASCADE").update()
     }
 
     private val chicagoId: UUID by lazy {
