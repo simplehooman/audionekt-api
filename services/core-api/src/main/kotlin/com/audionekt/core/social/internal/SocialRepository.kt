@@ -180,6 +180,28 @@ class SocialRepository(
             .query(Boolean::class.java)
             .single()
 
+    fun friendIds(userId: UUID): Set<UUID> =
+        jdbc
+            .sql(
+                """
+                SELECT CASE WHEN requester_id = :user THEN addressee_id ELSE requester_id END AS id
+                FROM friendships WHERE status = 'accepted' AND (requester_id = :user OR addressee_id = :user)
+                """,
+            ).param("user", userId)
+            .query { rs, _ -> rs.getObject("id", UUID::class.java) }
+            .set()
+
+    fun blockedEitherWay(userId: UUID): Set<UUID> =
+        jdbc
+            .sql(
+                """
+                SELECT blocked_id AS id FROM blocks WHERE blocker_id = :user
+                UNION SELECT blocker_id FROM blocks WHERE blocked_id = :user
+                """,
+            ).param("user", userId)
+            .query { rs, _ -> rs.getObject("id", UUID::class.java) }
+            .set()
+
     fun hasBlocked(
         blockerId: UUID,
         blockedId: UUID,

@@ -156,11 +156,48 @@ class UserShowsIntegrationTest : IntegrationTest() {
                 }.json()
         val id = created["id"].asString()
 
-        // Reads with viewer rules come in P3-7; until then user shows aren't served publicly.
+        mockMvc.get("/shows/$id").andExpect {
+            status { isOk() }
+            jsonPath("$.location.lat") { value(41.9002) }
+            jsonPath("$.location_precision") { value("exact") }
+            jsonPath("$.venue.id") { value(venueId.toString()) }
+            jsonPath("$.host_user_id") { value(created["host_user_id"].asString()) }
+        }
+        mockMvc.get("/venues/$venueId/shows").andExpect { jsonPath("$.items.length()") { value(1) } }
+        // Venue lists and tiles count listed shows only.
+        mockMvc.get("/venues?has_upcoming_shows=true").andExpect { jsonPath("$.items.length()") { value(0) } }
+
+        flag(false)
         mockMvc.get("/shows/$id").andExpect { status { isNotFound() } }
         mockMvc.get("/shows?ids=$id").andExpect { jsonPath("$.items.length()") { value(0) } }
         mockMvc.get("/venues/$venueId/shows").andExpect { jsonPath("$.items.length()") { value(0) } }
-        mockMvc.get("/venues?has_upcoming_shows=true").andExpect { jsonPath("$.items.length()") { value(0) } }
+    }
+
+    @Test
+    fun `me shows lists what I host, cancelled included, newest first`() {
+        val host = login("host")
+        val other = login("other")
+        val ids =
+            (0..2).map {
+                host
+                    .send("POST", "/shows", privateShow().replace("$start", "${start.plusDays(it.toLong())}"))
+                    .json()["id"]
+                    .asString()
+            }
+        other.send("POST", "/shows", privateShow())
+        host.send("POST", "/shows/${ids[0]}/cancel")
+
+        val first = host.send("GET", "/me/shows?limit=2").json()
+        assertEquals(listOf(ids[2], ids[1]), first["items"].toList().map { it["id"].asString() })
+        assertTrue(first["items"][0]["location_exact"].isObject)
+        val second = host.send("GET", "/me/shows?limit=2&cursor=${first["next_cursor"].asString()}").json()
+        assertEquals(listOf(ids[0]), second["items"].toList().map { it["id"].asString() })
+        assertEquals("cancelled", second["items"][0]["status"].asString())
+        assertTrue(second["next_cursor"].isNull)
+
+        mockMvc.get("/me/shows").andExpect { status { isUnauthorized() } }
+        flag(false)
+        host.send("GET", "/me/shows").andExpect { status { isNotFound() } }
     }
 
     @Test

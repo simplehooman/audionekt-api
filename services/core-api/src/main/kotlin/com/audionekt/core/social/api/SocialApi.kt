@@ -18,6 +18,12 @@ interface SocialApi {
         a: UUID,
         b: UUID,
     ): Boolean
+
+    /** Everyone [userId] is friends with. */
+    fun friendIds(userId: UUID): Set<UUID>
+
+    /** Everyone [userId] has blocked or been blocked by. */
+    fun blockedEitherWay(userId: UUID): Set<UUID>
 }
 
 /** Published (as a Spring application event) when [requesterId] sends [addresseeId] a friend request. */
