@@ -33,10 +33,11 @@ tasks:
       - pnpm install --frozen-lockfile
 
   test:
-    desc: Run core API, ingestion and BFF tests (needs Docker)
+    desc: Run core API, ingestion, realtime and BFF tests (needs Docker)
     cmds:
       - task: test:core-api
       - task: test:ingestion
+      - task: test:realtime
       - task: test:bff
 
   test:core-api:
@@ -48,6 +49,12 @@ tasks:
   test:ingestion:
     desc: Run ingestion tests (needs Docker for the Testcontainers harness)
     dir: services/ingestion
+    cmds:
+      - go test -race ./...
+
+  test:realtime:
+    desc: Run realtime tests (needs Docker for Testcontainers Redis)
+    dir: services/realtime
     cmds:
       - go test -race ./...
 

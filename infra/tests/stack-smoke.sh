@@ -5,7 +5,7 @@ cd "$(dirname "$0")/../.."
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
-for svc in postgres rabbitmq redis core-api ingestion bff martin; do
+for svc in postgres rabbitmq redis core-api ingestion bff martin realtime; do
   id=$(docker compose ps -q "$svc")
   [[ -n "$id" ]] || fail "$svc is not running"
   health=$(docker inspect -f '{{.State.Health.Status}}' "$id")
