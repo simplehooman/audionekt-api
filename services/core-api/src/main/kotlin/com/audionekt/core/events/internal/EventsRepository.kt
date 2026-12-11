@@ -266,6 +266,26 @@ class EventsRepository(
             .orElse(null)
     }
 
+    fun visibleShowIds(
+        viewer: Viewer,
+        ids: Collection<UUID>,
+    ): Set<UUID> {
+        val params = mutableMapOf<String, Any>("ids" to ids)
+        val sql = viewer.sql(params)
+        return jdbc
+            .sql("SELECT s.id $showsFrom WHERE s.id IN (:ids) AND ${sql.visible}")
+            .params(params)
+            .query { rs, _ -> rs.getObject("id", UUID::class.java) }
+            .set()
+    }
+
+    fun existingVenueIds(ids: Collection<UUID>): Set<UUID> =
+        jdbc
+            .sql("SELECT id FROM venues WHERE id IN (:ids)")
+            .param("ids", ids)
+            .query { rs, _ -> rs.getObject("id", UUID::class.java) }
+            .set()
+
     private fun venue(
         rs: ResultSet,
         distance: Double?,

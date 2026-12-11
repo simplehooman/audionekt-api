@@ -467,6 +467,21 @@
         "required" : [ "items" ],
         "type" : "object"
       },
+      "PageSavedItem" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SavedItem"
+            },
+            "type" : "array"
+          },
+          "next_cursor" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "items" ],
+        "type" : "object"
+      },
       "PageShow" : {
         "properties" : {
           "items" : {
@@ -648,6 +663,24 @@
           }
         },
         "required" : [ "items" ],
+        "type" : "object"
+      },
+      "SavedItem" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "saved_at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "type" : {
+            "enum" : [ "show", "venue", "place" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "saved_at", "type" ],
         "type" : "object"
       },
       "Show" : {
@@ -1432,6 +1465,126 @@
         },
         "summary" : "Edit the signed-in user's profile",
         "tags" : [ "users" ]
+      }
+    },
+    "/me/saved" : {
+      "get" : {
+        "description" : "Items that no longer exist or that you may no longer see (e.g. a friends-only show after unfriending) are left out, so a page can hold fewer than limit items; follow next_cursor.",
+        "operationId" : "list_1",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "type",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "show", "venue", "place" ],
+            "type" : "string"
+          }
+        }, {
+          "description" : "1 to 200, default 50",
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "next_cursor of the previous page",
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageSavedItem"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "My saved items, newest first: types and ids only",
+        "tags" : [ "social" ]
+      }
+    },
+    "/me/saved/{type}/{id}" : {
+      "delete" : {
+        "operationId" : "unsave",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "type",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "show", "venue", "place" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Unsave an item (idempotent)",
+        "tags" : [ "social" ]
+      },
+      "put" : {
+        "operationId" : "save",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "type",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "show", "venue", "place" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Save a show, venue or place (idempotent); 404 unless it exists and you may see it",
+        "tags" : [ "social" ]
       }
     },
     "/me/shows" : {

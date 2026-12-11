@@ -3,7 +3,10 @@ package com.audionekt.core.events.internal
 import com.audionekt.core.FeatureFlags
 import com.audionekt.core.Flag
 import com.audionekt.core.FlagUser
+import com.audionekt.core.social.api.SavedItemType
+import com.audionekt.core.social.api.SavedItemVisibility
 import com.audionekt.core.social.api.SocialApi
+import com.audionekt.core.users.api.CurrentUser
 import com.audionekt.core.users.api.UsersApi
 import org.springframework.stereotype.Component
 import java.util.UUID
@@ -69,10 +72,31 @@ class Viewers(
     private val flags: FeatureFlags,
     private val social: SocialApi,
 ) {
-    fun current(): Viewer {
-        val user = users.currentUser()
-        val diyShows = flags.isEnabled(Flag.DIY_SHOWS, user?.let { FlagUser(it.id, it.isAdmin) })
-        if (user == null || !diyShows) return Viewer(user?.id, diyShows)
+    fun current(): Viewer = users.currentUser()?.let(::of) ?: Viewer(null, flags.isEnabled(Flag.DIY_SHOWS, null))
+
+    fun of(user: CurrentUser): Viewer {
+        if (!flags.isEnabled(Flag.DIY_SHOWS, FlagUser(user.id, user.isAdmin))) return Viewer(user.id, false)
         return Viewer(user.id, true, social.friendIds(user.id), social.blockedEitherWay(user.id))
     }
+}
+
+/** Saved shows and venues stay in a user's list only while they exist and the user may see them. */
+@Component
+class SavedEventsVisibility(
+    private val viewers: Viewers,
+    private val repository: EventsRepository,
+) : SavedItemVisibility {
+    override val types = setOf(SavedItemType.SHOW, SavedItemType.VENUE)
+
+    override fun visible(
+        viewer: CurrentUser,
+        type: SavedItemType,
+        ids: Collection<UUID>,
+    ): Set<UUID> =
+        when {
+            ids.isEmpty() -> emptySet()
+            type == SavedItemType.SHOW -> repository.visibleShowIds(viewers.of(viewer), ids)
+            type == SavedItemType.VENUE -> repository.existingVenueIds(ids)
+            else -> emptySet()
+        }
 }

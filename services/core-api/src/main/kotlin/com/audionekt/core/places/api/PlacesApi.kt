@@ -21,6 +21,9 @@ interface PlacesApi {
 
     /** The metro whose bounds contain [point], or null when it's outside every known metro. */
     fun metroContaining(point: LatLng): MetroRef?
+
+    /** The subset of [ids] that are places. */
+    fun existingPlaceIds(ids: Collection<UUID>): Set<UUID>
 }
 
 /** A metro as other modules need it. */
