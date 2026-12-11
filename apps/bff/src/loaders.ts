@@ -3,7 +3,7 @@ import { unwrap, type CoreApi, type CoreApiResult } from "./coreApi.ts";
 import type { FriendshipState, SavedItemType } from "./generated/graphql.ts";
 import { MAX_FIRST } from "./limits.ts";
 import type { Logger } from "./logger.ts";
-import type { FriendRequestModel, PlaceModel, ProfileModel, ShowModel, VenueModel, ViewerModel } from "./models.ts";
+import type { FriendRequestModel, MetroModel, PlaceModel, ProfileModel, ShowModel, VenueModel, ViewerModel } from "./models.ts";
 
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -83,6 +83,8 @@ export interface Loaders {
   friendship: DataLoader<string, FriendshipState | null>;
   /** Places by id, via `GET /places?ids=`; null for an unknown or malformed id. */
   place: DataLoader<string, PlaceModel | null>;
+  /** Metros by id (a profile's `home_metro_id`), via `GET /metros?ids=`; null for an unknown or malformed id. */
+  metro: DataLoader<string, MetroModel | null>;
   /**
    * Whether the viewer saved an item, keyed by `SavedItemType:id`: one `GET /me/saved?type=&ids=`
    * per type for the items being resolved, 200 ids at a time. False when signed out.
@@ -188,6 +190,16 @@ export function createLoaders(coreApi: CoreApi, log: Logger): Loaders {
         if (valid.length === 0) return ids.map(() => null);
         const page = unwrap(await coreApi.GET("/places", { params: { query: { ids: valid } } }), log);
         const byId = new Map(page.items.map((place) => [place.id.toLowerCase(), place]));
+        return ids.map((id) => byId.get(id.toLowerCase()) ?? null);
+      },
+      { maxBatchSize: MAX_FIRST },
+    ),
+    metro: new DataLoader(
+      async (ids) => {
+        const valid = [...new Set(ids.filter((id) => UUID.test(id)).map((id) => id.toLowerCase()))];
+        if (valid.length === 0) return ids.map(() => null);
+        const page = unwrap(await coreApi.GET("/metros", { params: { query: { ids: valid } } }), log);
+        const byId = new Map(page.items.map((metro) => [metro.id.toLowerCase(), metro]));
         return ids.map((id) => byId.get(id.toLowerCase()) ?? null);
       },
       { maxBatchSize: MAX_FIRST },
