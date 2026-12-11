@@ -3,12 +3,18 @@ import { areaQuery } from "./area.js";
 import { connection, emptyConnection } from "./connection.js";
 import type { Context } from "./context.js";
 import { unwrap, unwrapOrNull, type CoreApi } from "./coreApi.js";
-import type { PlaceCategory, Resolvers, ShowStatus, TimeWindowInput, UserRole } from "./generated/graphql.js";
+import type {
+  LocationPrecision,
+  PlaceCategory,
+  Resolvers,
+  ShowStatus,
+  ShowVisibility,
+  TimeWindowInput,
+  UserRole,
+} from "./generated/graphql.js";
 import type { Logger } from "./logger.js";
 import { mapConfig } from "./mapConfig.js";
 import {
-  atVenue,
-  showsAtVenues,
   type BlockModel,
   type FriendModel,
   type FriendRequestModel,
@@ -18,7 +24,8 @@ import {
   type VenueModel,
 } from "./models.js";
 import { DateScalar, DateTimeScalar, GeoJSONScalar } from "./scalars.js";
-import { mutations, resultTypes } from "./social.js";
+import { asShow, showMutations, showResultTypes } from "./shows.js";
+import { socialMutations, socialResultTypes } from "./social.js";
 import { selectedFields, selects } from "./selection.js";
 
 /** Fields of the venue summary embedded in every show; selecting only these needs no venue lookup. */
@@ -38,13 +45,7 @@ function page(first: number | null | undefined, after: string | null | undefined
 
 /** One page of a venue's shows with explicit arguments: one core API call per venue. */
 async function venueShows(coreApi: CoreApi, log: Logger, query: Record<string, unknown> & { limit: number }) {
-  return connection(showsAtVenues(unwrap(await coreApi.GET("/shows", { params: { query } }), log)));
-}
-
-/** Signed out: the core API answers `/me` with 401. */
-async function viewer(coreApi: CoreApi, log: Logger) {
-  const result = await coreApi.GET("/me");
-  return result.response.status === 401 ? null : unwrap(result, log);
+  return connection(unwrap(await coreApi.GET("/shows", { params: { query } }), log));
 }
 
 /** Profile fields shared by `User` and `Viewer`. */
@@ -67,7 +68,7 @@ export const resolvers: Resolvers = {
   Date: DateScalar,
   GeoJSON: GeoJSONScalar,
   Query: {
-    viewer: (_parent, _args, { coreApi, log }) => viewer(coreApi, log),
+    viewer: (_parent, _args, { loaders }) => loaders.me(),
     user: (_parent, { id }, { loaders }) => loaders.user.load(id),
     userByHandle: async (_parent, { handle }, { coreApi, log, loaders }) => {
       const user = unwrapOrNull(
@@ -112,16 +113,16 @@ export const resolvers: Resolvers = {
         ...statusQuery(statuses),
         ...page(first, after, 50),
       };
-      return connection(showsAtVenues(unwrap(await coreApi.GET("/shows", { params: { query } }), log)));
+      return connection(unwrap(await coreApi.GET("/shows", { params: { query } }), log));
     },
-    show: async (_parent, { id }, { coreApi, log }) => {
-      const show = unwrapOrNull(await coreApi.GET("/shows/{id}", { params: { path: { id } } }), log);
-      return show && atVenue(show) ? show : null;
-    },
+    show: async (_parent, { id }, { coreApi, log }) => unwrapOrNull(await coreApi.GET("/shows/{id}", { params: { path: { id } } }), log),
     mapConfig: (_parent, _args, { config }) => mapConfig(config),
+    // 404 when signed out or the diy-shows flag is off for the viewer.
+    waiver: async (_parent, _args, { coreApi, log }) => unwrapOrNull(await coreApi.GET("/shows/waiver"), log),
   },
-  Mutation: mutations,
-  ...resultTypes,
+  Mutation: { ...socialMutations, ...showMutations },
+  ...socialResultTypes,
+  ...showResultTypes,
   User: {
     ...profileFields,
     // Friends, requests and blocks embed a summary; the rest of the profile is one batched lookup.
@@ -157,6 +158,15 @@ export const resolvers: Resolvers = {
     blocks: async (_viewer, { first, after }, { coreApi, log }) => {
       if (first === 0) return emptyConnection<BlockModel>();
       return connection(unwrap(await coreApi.GET("/blocks", { params: { query: page(first, after, 50) } }), log));
+    },
+    hostedShows: async (_viewer, { first, after }, context) => {
+      if (first === 0) return emptyConnection<ShowModel>();
+      const result = await context.coreApi.GET("/me/shows", { params: { query: page(first, after, 50) } });
+      // 404: the diy-shows flag is off for the viewer.
+      if (result.response.status === 404) return emptyConnection<ShowModel>();
+      const hosted = unwrap(result, context.log);
+      const items = await Promise.all(hosted.items.map((show) => asShow(show, context)));
+      return connection({ items, next_cursor: hosted.next_cursor ?? null });
     },
   },
   Friend: {
@@ -222,9 +232,19 @@ export const resolvers: Resolvers = {
     imageUrl: ({ image_url }) => image_url ?? null,
     distanceM: distance,
     venue: async ({ venue }, _args, { loaders }, info: GraphQLResolveInfo) => {
+      if (!venue) return null;
       if ([...selectedFields(info)].every((field) => VENUE_SUMMARY_FIELDS.has(field))) return venue;
       return (await loaders.venue.load(venue.id)) ?? venue;
     },
+    // Passed through as the core API decided them for this viewer; never derived or rounded here.
+    location: ({ location }) => location,
+    locationPrecision: ({ location_precision }) => location_precision.toUpperCase() as LocationPrecision,
+    host: ({ host_user_id }, _args, { loaders }) => (host_user_id ? loaders.user.load(host_user_id) : null),
+    isUserCreated: ({ host_user_id }) => host_user_id != null,
+    description: ({ description }) => description ?? null,
+    endsAt: ({ ends_at }) => ends_at ?? null,
+    visibility: ({ host_user_id, visibility }) =>
+      host_user_id == null ? "PUBLIC" : visibility ? (visibility.toUpperCase() as ShowVisibility) : null,
   },
   PageInfo: {
     endCursor: ({ endCursor }) => (typeof endCursor === "function" ? endCursor() : endCursor),

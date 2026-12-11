@@ -3,7 +3,7 @@ import { unwrap, type CoreApi, type CoreApiResult } from "./coreApi.js";
 import type { FriendshipState } from "./generated/graphql.js";
 import { MAX_FIRST } from "./limits.js";
 import type { Logger } from "./logger.js";
-import { atVenue, type FriendRequestModel, type ProfileModel, type ShowModel, type VenueModel } from "./models.js";
+import type { FriendRequestModel, ProfileModel, ShowModel, VenueModel, ViewerModel } from "./models.js";
 
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -65,6 +65,13 @@ export interface Loaders {
    */
   user: DataLoader<string, ProfileModel | null>;
   /**
+   * Shows by id, whatever their date or status, via `GET /shows?ids=`, as the viewer may see them
+   * (location included); null for an unknown, malformed or hidden id.
+   */
+  show: DataLoader<string, ShowModel | null>;
+  /** `GET /me`, once per request; null when signed out. */
+  me(): Promise<ViewerModel | null>;
+  /**
    * The viewer's friends and pending requests, fetched once per request (`GET /friends` and
    * `GET /friends/requests` both ways, every page); null when signed out. The core API has no
    * batch friendship lookup, so this costs the same however many users a query lists.
@@ -78,6 +85,7 @@ export interface Loaders {
 
 export function createLoaders(coreApi: CoreApi, log: Logger): Loaders {
   let relationships: Promise<Relationships | null> | undefined;
+  let me: Promise<ViewerModel | null> | undefined;
   const loadRelationships = async (): Promise<Relationships | null> => {
     const [friends, incoming, outgoing] = await Promise.all([
       everyPage((query) => coreApi.GET("/friends", { params: { query } }), log),
@@ -111,7 +119,7 @@ export function createLoaders(coreApi: CoreApi, log: Logger): Loaders {
         do {
           const query = { venue_ids: venueIds, limit: MAX_FIRST, ...(cursor ? { cursor } : {}) };
           const page = unwrap(await coreApi.GET("/shows", { params: { query } }), log);
-          for (const show of page.items.filter(atVenue)) byVenue.get(show.venue.id)?.push(show);
+          for (const show of page.items) if (show.venue) byVenue.get(show.venue.id)?.push(show);
           cursor = page.next_cursor ?? undefined;
         } while (cursor !== undefined && [...byVenue.values()].some((shows) => shows.length < wanted));
         return keys.map((key) => byVenue.get(key.venueId) ?? []);
@@ -128,6 +136,21 @@ export function createLoaders(coreApi: CoreApi, log: Logger): Loaders {
       },
       { maxBatchSize: MAX_FIRST },
     ),
+    show: new DataLoader(
+      async (ids) => {
+        const valid = [...new Set(ids.filter((id) => UUID.test(id)).map((id) => id.toLowerCase()))];
+        if (valid.length === 0) return ids.map(() => null);
+        const page = unwrap(await coreApi.GET("/shows", { params: { query: { ids: valid } } }), log);
+        const byId = new Map(page.items.map((show) => [show.id.toLowerCase(), show]));
+        return ids.map((id) => byId.get(id.toLowerCase()) ?? null);
+      },
+      { maxBatchSize: MAX_FIRST },
+    ),
+    me: () =>
+      (me ??= (async () => {
+        const result = await coreApi.GET("/me");
+        return result.response.status === 401 ? null : unwrap(result, log);
+      })()),
     relationships: () => (relationships ??= loadRelationships()),
     resetRelationships: () => {
       relationships = undefined;
