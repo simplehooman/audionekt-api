@@ -58,6 +58,150 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Users you blocked, most recent first */
+        get: operations["blocks"];
+        put?: never;
+        /**
+         * Block a user
+         * @description Ends any friendship or pending request between you, either way, and stops new ones. To them, you become invisible. Blocking an already-blocked user is a no-op.
+         */
+        post: operations["block"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/blocks/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Unblock a user */
+        delete: operations["unblock"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/friends": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your friends, most recent first */
+        get: operations["friends"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/friends/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your pending friend requests, newest first */
+        get: operations["requests"];
+        put?: never;
+        /**
+         * Send a friend request
+         * @description 201 with the new request. If that user already sent you one, this accepts it instead: 200 with the friendship. 404 for unknown users and users who blocked you; 409 if you blocked them, are already friends or already sent a request.
+         */
+        post: operations["request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/friends/requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Cancel a friend request you sent */
+        delete: operations["cancel"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/friends/requests/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept a friend request you received */
+        post: operations["accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/friends/requests/{id}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decline a friend request you received */
+        post: operations["decline"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/friends/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Unfriend a user */
+        delete: operations["unfriend"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me": {
         parameters: {
             query?: never;
@@ -309,11 +453,38 @@ export interface components {
             postal_code?: string | null;
             state?: string | null;
         };
+        BlockedUser: {
+            /** Format: date-time */
+            created_at: string;
+            user: components["schemas"]["UserSummary"];
+        };
         DevLoginRequest: {
             handle: string;
         };
         Features: {
             "diy-shows": boolean;
+        };
+        Friend: {
+            /** Format: date-time */
+            since: string;
+            user: components["schemas"]["UserSummary"];
+        };
+        FriendRequest: {
+            /** Format: date-time */
+            created_at: string;
+            /** Format: uuid */
+            id: string;
+            user: components["schemas"]["UserSummary"];
+        };
+        FriendshipView: {
+            /** Format: date-time */
+            accepted_at?: string | null;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: uuid */
+            id: string;
+            status: string;
+            user: components["schemas"]["UserSummary"];
         };
         LatLng: {
             /** Format: double */
@@ -356,6 +527,18 @@ export interface components {
             geometry?: string | null;
             name: string;
             slug: string;
+        };
+        PageBlockedUser: {
+            items: components["schemas"]["BlockedUser"][];
+            next_cursor?: string | null;
+        };
+        PageFriend: {
+            items: components["schemas"]["Friend"][];
+            next_cursor?: string | null;
+        };
+        PageFriendRequest: {
+            items: components["schemas"]["FriendRequest"][];
+            next_cursor?: string | null;
         };
         PageNeighborhoodSummary: {
             items: components["schemas"]["NeighborhoodSummary"][];
@@ -442,6 +625,10 @@ export interface components {
             timezone: string;
             venue: components["schemas"]["VenueSummary"];
         };
+        TargetUser: {
+            /** Format: uuid */
+            user_id: string;
+        };
         UpdateProfileRequest: {
             bio?: string | null;
             display_name?: string | null;
@@ -455,6 +642,13 @@ export interface components {
         UserLink: {
             label: string;
             url: string;
+        };
+        UserSummary: {
+            avatar_url?: string | null;
+            display_name: string;
+            handle: string;
+            /** Format: uuid */
+            id: string;
         };
         Venue: {
             address: components["schemas"]["VenueAddress"];
@@ -545,6 +739,254 @@ export interface operations {
                 "X-Audionekt-Client": "bff";
             };
             path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    blocks: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageBlockedUser"];
+                };
+            };
+        };
+    };
+    block: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TargetUser"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    unblock: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    friends: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageFriend"];
+                };
+            };
+        };
+    };
+    requests: {
+        parameters: {
+            query?: {
+                direction?: "incoming" | "outgoing";
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageFriendRequest"];
+                };
+            };
+        };
+    };
+    request: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TargetUser"];
+            };
+        };
+        responses: {
+            /** @description Their pending request accepted */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FriendshipView"];
+                };
+            };
+            /** @description Request sent */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FriendshipView"];
+                };
+            };
+        };
+    };
+    cancel: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    accept: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FriendshipView"];
+                };
+            };
+        };
+    };
+    decline: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    unfriend: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path: {
+                userId: string;
+            };
             cookie?: never;
         };
         requestBody?: never;

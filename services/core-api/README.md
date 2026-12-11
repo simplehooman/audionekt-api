@@ -62,6 +62,31 @@ Setting up the apps (owner check):
 2. Twitch: register an application at <https://dev.twitch.tv/console/apps> with the redirect `http://localhost:4000/auth/callback/twitch`, and set `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET`.
 3. `task up`, open `http://localhost:4000/auth/login/discord` (once the BFF proxies `/auth/*`), then `GET /me` with the session cookie.
 
+## Friends and blocks
+
+Session-protected (`social` module). One `friendships` row per pair of users, `requested` then `accepted`.
+
+| Endpoint | Notes |
+| --- | --- |
+| `POST /friends/requests {"user_id"}` | 201 with the request. If they already asked you, accepts theirs: 200 with the friendship. 409 if already friends, already asked, or you blocked them. |
+| `POST /friends/requests/{id}/accept` / `decline` | Addressee only |
+| `DELETE /friends/requests/{id}` | Requester cancels |
+| `DELETE /friends/{user_id}` | Unfriend |
+| `GET /friends` | Most recently accepted first |
+| `GET /friends/requests?direction=incoming\|outgoing` | Pending, newest first; default `incoming` |
+| `POST /blocks {"user_id"}` / `DELETE /blocks/{user_id}` / `GET /blocks` | Idempotent block and unblock |
+
+- Lists page with `limit`/`cursor` like the rest of the API.
+- Targeting yourself is a 400 naming `field: user_id`.
+- Blocking deletes any friendship or pending request between the two, either way, and stops new ones. To the blocked user the blocker doesn't exist: their profile, handle lookup and batch entry 404 or drop out, and requests to them 404. The blocker still sees the blocked user.
+- `social.api.SocialApi` exposes `areFriends(a, b)` and `isBlocked(a, b)` (either direction); `FriendRequested` and `FriendAccepted` are published as Spring application events.
+
+```sh
+curl -X POST localhost:8080/friends/requests -H 'X-Audionekt-Client: bff' -H 'Content-Type: application/json' \
+  -b "AUDIONEKT_SESSION=$ANN" -d "{\"user_id\":\"$BOB_ID\"}"
+curl localhost:8080/friends/requests -b "AUDIONEKT_SESSION=$BOB"
+```
+
 ## Feature flags
 
 Flags are evaluated only here (ADR-0008), with LaunchDarkly's server-side Java SDK, through the `FeatureFlags` component in the root package `com.audionekt.core` (outside the five modules, so any module can use it). Every flag is a `Flag` entry with its LaunchDarkly key and is off by default. `GET /me` returns them as `features`, e.g. `"features": { "diy-shows": false }`.
