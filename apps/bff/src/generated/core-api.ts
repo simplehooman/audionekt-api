@@ -982,6 +982,9 @@ export interface components {
         PlaceSummary: {
             address: components["schemas"]["Address"];
             category: string;
+            /** Format: date-time */
+            claimed_at?: string | null;
+            description?: string | null;
             /** Format: double */
             distance_m?: number | null;
             /** Format: uuid */
@@ -1535,6 +1538,8 @@ export interface operations {
                 limit?: number;
                 /** @description next_cursor of the previous page */
                 cursor?: string;
+                /** @description Comma-separated item ids, at most 200: returns which of them you saved (of type, when given), on one page. Can't be combined with limit or cursor */
+                ids?: string[];
             };
             header?: never;
             path?: never;
