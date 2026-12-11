@@ -183,12 +183,17 @@ export const resolvers: Resolvers = {
       ((await fullProfile(user, context))?.roles ?? []).map((role) => role.toUpperCase() as UserRole),
     genres: async (user, _args, context) => (await fullProfile(user, context))?.genres ?? [],
     links: async (user, _args, context) => (await fullProfile(user, context))?.links ?? [],
+    homeMetro: async (user, _args, context) => {
+      const metroId = (await fullProfile(user, context))?.home_metro_id;
+      return metroId ? context.loaders.metro.load(metroId) : null;
+    },
     friendship: (user, _args, { loaders }) => loaders.friendship.load(user.id),
   },
   Viewer: {
     ...profileFields,
     bio: ({ bio }) => bio ?? null,
     roles: ({ roles }) => roles.map((role) => role.toUpperCase() as UserRole),
+    homeMetro: ({ home_metro_id }, _args, { loaders }) => (home_metro_id ? loaders.metro.load(home_metro_id) : null),
     isAdmin: ({ is_admin }) => is_admin,
     createdAt: ({ created_at }) => created_at,
     features: ({ features }) => ({ diyShows: features["diy-shows"] }),

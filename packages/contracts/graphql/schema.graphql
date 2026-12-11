@@ -461,6 +461,8 @@ type User {
   genres: [String!]!
   "Links shown on the profile."
   links: [UserLink!]!
+  "The metro the user calls home, or null."
+  homeMetro: Metro
   "Where the viewer stands with this user; NONE for yourself. Null when signed out."
   friendship: FriendshipState
 }
@@ -718,6 +720,8 @@ type Viewer {
   genres: [String!]!
   "Links shown on the profile."
   links: [UserLink!]!
+  "The metro the user calls home, or null."
+  homeMetro: Metro
   "Whether the user is an admin (moderation)."
   isAdmin: Boolean!
   "When the account was created."
@@ -1179,6 +1183,8 @@ input UpdateProfileInput {
   genres: [String!]
   "At most 8 links."
   links: [UserLinkInput!]
+  "`Metro.slug` of the new home metro, e.g. `chicago`. Null clears it."
+  homeMetro: String
 }
 
 """

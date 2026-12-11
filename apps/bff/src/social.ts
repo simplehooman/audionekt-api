@@ -5,6 +5,7 @@ import type {
   FriendshipConflictError,
   FriendshipState,
   HandleTakenError,
+  InvalidInputError,
   MutationResolvers,
 } from "./generated/graphql.ts";
 import { friendshipOf, UUID } from "./loaders.ts";
@@ -39,6 +40,19 @@ async function pendingRequest(requestId: string, incoming: boolean, { loaders }:
 
 export const socialMutations: MutationResolvers = {
   updateProfile: async (_parent, { input }, context) => {
+    // The core API takes the metro's id; GraphQL names metros by slug.
+    let homeMetroId: string | null | undefined;
+    if (input.homeMetro != null) {
+      const metro = await context.coreApi.GET("/metros/{slug}", { params: { path: { slug: input.homeMetro } } });
+      if (metro.response.status === 404) {
+        const unknown: Typed<InvalidInputError> = { __typename: "InvalidInputError", message: `No metro ${input.homeMetro}`, field: "homeMetro" };
+        return unknown;
+      }
+      if (!metro.data) return unexpected(metro, context);
+      homeMetroId = metro.data.id;
+    } else if ("homeMetro" in input) {
+      homeMetroId = null;
+    }
     const result = await context.coreApi.PATCH("/me", {
       params: { header: BFF_CLIENT },
       body: {
@@ -49,6 +63,8 @@ export const socialMutations: MutationResolvers = {
         ...(input.roles != null ? { roles: input.roles.map((role) => role.toLowerCase() as Lowercase<typeof role>) } : {}),
         ...(input.genres != null ? { genres: [...input.genres] } : {}),
         ...(input.links != null ? { links: input.links.map(({ label, url }) => ({ label, url })) } : {}),
+        // Explicit null clears the home metro; omitted leaves it.
+        ...(homeMetroId !== undefined ? { home_metro_id: homeMetroId } : {}),
       },
     });
     if (result.data) {

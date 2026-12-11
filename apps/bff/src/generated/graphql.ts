@@ -1007,6 +1007,8 @@ export type UpdateProfileInput = {
   genres?: InputMaybe<Array<Scalars['String']['input']>>;
   /** New handle: 3 to 30 of `a-z`, `0-9` and `_`, unique case-insensitively. */
   handle?: InputMaybe<Scalars['String']['input']>;
+  /** `Metro.slug` of the new home metro, e.g. `chicago`. Null clears it. */
+  homeMetro?: InputMaybe<Scalars['String']['input']>;
   /** At most 8 links. */
   links?: InputMaybe<Array<UserLinkInput>>;
   /** What the user does in music. */
@@ -1065,6 +1067,8 @@ export type User = {
   genres: Array<Scalars['String']['output']>;
   /** Unique handle, e.g. `arun`. */
   handle: Scalars['String']['output'];
+  /** The metro the user calls home, or null. */
+  homeMetro?: Maybe<Metro>;
   /** Stable identifier. */
   id: Scalars['ID']['output'];
   /** Links shown on the profile. */
@@ -1183,6 +1187,8 @@ export type Viewer = {
   genres: Array<Scalars['String']['output']>;
   /** The user's handle. */
   handle: Scalars['String']['output'];
+  /** The metro the user calls home, or null. */
+  homeMetro?: Maybe<Metro>;
   /** Shows the viewer hosts, cancelled ones included, latest start first. Empty when user-created shows are off for the viewer. */
   hostedShows: ShowConnection;
   /** The user's id. */
@@ -1972,6 +1978,7 @@ export type UserResolvers<ContextType = Context, ParentType extends ResolversPar
   friendship?: Resolver<Maybe<ResolversTypes['FriendshipState']>, ParentType, ContextType>;
   genres?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
   handle?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  homeMetro?: Resolver<Maybe<ResolversTypes['Metro']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   links?: Resolver<Array<ResolversTypes['UserLink']>, ParentType, ContextType>;
   roles?: Resolver<Array<ResolversTypes['UserRole']>, ParentType, ContextType>;
@@ -2016,6 +2023,7 @@ export type ViewerResolvers<ContextType = Context, ParentType extends ResolversP
   friends?: Resolver<ResolversTypes['FriendConnection'], ParentType, ContextType, RequireFields<ViewerFriendsArgs, 'first'>>;
   genres?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
   handle?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  homeMetro?: Resolver<Maybe<ResolversTypes['Metro']>, ParentType, ContextType>;
   hostedShows?: Resolver<ResolversTypes['ShowConnection'], ParentType, ContextType, RequireFields<ViewerHostedShowsArgs, 'first'>>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   incomingRequests?: Resolver<ResolversTypes['FriendRequestConnection'], ParentType, ContextType, RequireFields<ViewerIncomingRequestsArgs, 'first'>>;
