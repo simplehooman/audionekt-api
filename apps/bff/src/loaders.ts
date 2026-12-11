@@ -1,9 +1,9 @@
 import DataLoader from "dataloader";
-import { unwrap, type CoreApi, type CoreApiResult } from "./coreApi.js";
-import type { FriendshipState } from "./generated/graphql.js";
+import { unwrap, unwrapOrNull, type CoreApi, type CoreApiResult } from "./coreApi.js";
+import type { FriendshipState, SavedItemType } from "./generated/graphql.js";
 import { MAX_FIRST } from "./limits.js";
 import type { Logger } from "./logger.js";
-import type { FriendRequestModel, ProfileModel, ShowModel, VenueModel, ViewerModel } from "./models.js";
+import type { FriendRequestModel, PlaceModel, ProfileModel, ShowModel, VenueModel, ViewerModel } from "./models.js";
 
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -81,11 +81,43 @@ export interface Loaders {
   resetRelationships(): void;
   /** `User.friendship` by user id, from `relationships`; null when signed out. */
   friendship: DataLoader<string, FriendshipState | null>;
+  /** Places by id, via `GET /places?ids=`; null for an unknown or malformed id. */
+  place: DataLoader<string, PlaceModel | null>;
+  /**
+   * Place details (`description`, `claimed_at`) by id, via `GET /places/{id}`. The core API has no
+   * batch detail lookup, so this is one call per place.
+   */
+  placeDetail: DataLoader<string, PlaceModel | null>;
+  /**
+   * Whether the viewer saved an item, keyed by `SavedItemType:id`. The core API has no saved-item
+   * lookup, so the first key of a type loads every saved item of that type (`GET /me/saved?type=`,
+   * every page) and the rest are answered from it. False when signed out.
+   */
+  isSaved: DataLoader<SavedKey, boolean, string>;
+  /** Forget saved items after `save` or `unsave`. */
+  resetSaved(): void;
+}
+
+export interface SavedKey {
+  type: SavedItemType;
+  id: string;
 }
 
 export function createLoaders(coreApi: CoreApi, log: Logger): Loaders {
   let relationships: Promise<Relationships | null> | undefined;
   let me: Promise<ViewerModel | null> | undefined;
+  let saved = new Map<SavedItemType, Promise<Set<string> | null>>();
+  const savedIds = (type: SavedItemType) => {
+    let ids = saved.get(type);
+    if (!ids) {
+      const query = (page: { limit: number; cursor?: string }) => ({ type: type.toLowerCase() as Lowercase<SavedItemType>, ...page });
+      ids = everyPage((page) => coreApi.GET("/me/saved", { params: { query: query(page) } }), log).then((items) =>
+        items === null ? null : new Set(items.map((item) => item.id.toLowerCase())),
+      );
+      saved.set(type, ids);
+    }
+    return ids;
+  };
   const loadRelationships = async (): Promise<Relationships | null> => {
     const [friends, incoming, outgoing] = await Promise.all([
       everyPage((query) => coreApi.GET("/friends", { params: { query } }), log),
@@ -160,6 +192,35 @@ export function createLoaders(coreApi: CoreApi, log: Logger): Loaders {
       const known = await loaders.relationships();
       return ids.map((id) => (known === null ? null : friendshipOf(known, id)));
     }),
+    place: new DataLoader(
+      async (ids) => {
+        const valid = [...new Set(ids.filter((id) => UUID.test(id)).map((id) => id.toLowerCase()))];
+        if (valid.length === 0) return ids.map(() => null);
+        const page = unwrap(await coreApi.GET("/places", { params: { query: { ids: valid } } }), log);
+        const byId = new Map(page.items.map((place) => [place.id.toLowerCase(), place]));
+        return ids.map((id) => byId.get(id.toLowerCase()) ?? null);
+      },
+      { maxBatchSize: MAX_FIRST },
+    ),
+    placeDetail: new DataLoader(async (ids) =>
+      Promise.all(
+        ids.map(async (id) =>
+          UUID.test(id) ? unwrapOrNull(await coreApi.GET("/places/{id}", { params: { path: { id } } }), log) : null,
+        ),
+      ),
+    ),
+    isSaved: new DataLoader(
+      async (keys) => {
+        const types = [...new Set(keys.map((key) => key.type))];
+        const byType = new Map(await Promise.all(types.map(async (type) => [type, await savedIds(type)] as const)));
+        return keys.map((key) => byType.get(key.type)?.has(key.id.toLowerCase()) ?? false);
+      },
+      { cacheKeyFn: (key) => `${key.type}:${key.id.toLowerCase()}` },
+    ),
+    resetSaved: () => {
+      saved = new Map();
+      loaders.isSaved.clearAll();
+    },
   };
   return loaders;
 }
