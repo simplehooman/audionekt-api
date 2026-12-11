@@ -36,9 +36,12 @@ data class UserRecord(
     val createdAt: OffsetDateTime,
 )
 
+/** JDBC repository for reading and creating user and identity rows in Postgres. */
 @Repository
 class UsersRepository(
+    /** Spring JDBC client used to execute SQL queries. */
     private val jdbc: JdbcClient,
+    /** Jackson mapper for serializing and deserializing `links` JSONB columns. */
     private val objectMapper: ObjectMapper,
 ) {
     fun findById(id: UUID): UserRecord? =

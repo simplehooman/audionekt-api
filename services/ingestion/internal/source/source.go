@@ -21,10 +21,14 @@ var ErrSkipped = errors.New("skipped")
 
 // Counts summarises what a sync run did to the rows it touched.
 type Counts struct {
-	Inserted  int
-	Updated   int
+	// Inserted is the number of new rows created during the sync.
+	Inserted int
+	// Updated is the number of existing rows modified during the sync.
+	Updated int
+	// Unchanged is the number of existing rows that needed no changes.
 	Unchanged int
-	Skipped   int
+	// Skipped is the number of upstream records ignored or filtered out.
+	Skipped int
 }
 
 func (c *Counts) Add(o Counts) {
@@ -36,14 +40,18 @@ func (c *Counts) Add(o Counts) {
 
 // Deps are what a source gets to do its work.
 type Deps struct {
-	DB  *pgxpool.Pool
+	// DB is the Postgres connection pool used for upserts and run logging.
+	DB *pgxpool.Pool
+	// Log is the structured logger for sync progress and warnings.
 	Log *slog.Logger
 }
 
 // Source syncs one upstream into Postgres. Sync must be idempotent: running it twice
 // against the same upstream data leaves the same rows.
 type Source interface {
+	// Name returns the unique registry key for this source.
 	Name() string
+	// Sync fetches upstream data and upserts it into Postgres.
 	Sync(ctx context.Context, deps Deps) (Counts, error)
 }
 

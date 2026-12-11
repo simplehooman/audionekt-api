@@ -16,21 +16,32 @@ import (
 // PlaceRecord is one source's description of a place (an OSM element, an Overture
 // place), before it is matched to a places row.
 type PlaceRecord struct {
-	Source, SourceID     string
-	Name, Category       string
-	Lat, Lon             float64
-	Line1, Line2, City   *string
-	State, PostalCode    *string
-	Country              *string
-	Website, Phone       *string
+	// Source and SourceID identify the upstream provider and its stable record id.
+	Source, SourceID string
+	// Name and Category are the place's display name and normalized music-place category.
+	Name, Category string
+	// Lat and Lon are the place coordinates in WGS 84 degrees.
+	Lat, Lon float64
+	// Line1, Line2, and City hold optional street address and locality fields.
+	Line1, Line2, City *string
+	// State and PostalCode hold optional region and postal code fields.
+	State, PostalCode *string
+	// Country holds the optional ISO country code or name.
+	Country *string
+	// Website and Phone hold optional contact details.
+	Website, Phone *string
+	// License and Attribution record required open-data attribution for this source.
 	License, Attribution string
-	Raw                  json.RawMessage
+	// Raw preserves the upstream JSON payload for auditing and debugging.
+	Raw json.RawMessage
 }
 
 // MatchConfig decides when two records are the same place: same category, within
 // RadiusMeters, and pg_trgm name similarity of at least MinSimilarity.
 type MatchConfig struct {
-	RadiusMeters  float64
+	// RadiusMeters is the maximum geographic distance between matching places.
+	RadiusMeters float64
+	// MinSimilarity is the minimum pg_trgm name similarity score in [0, 1].
 	MinSimilarity float64
 }
 
@@ -61,6 +72,7 @@ func MatchConfigFromEnv() (MatchConfig, error) {
 
 // PlaceOutcome says what UpsertPlace did.
 type PlaceOutcome struct {
+	// PlaceID is the UUID of the matched or newly inserted place row.
 	PlaceID string
 	// Result is about the place_sources row: inserted, updated or unchanged.
 	Result upsertResult

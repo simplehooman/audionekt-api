@@ -20,10 +20,15 @@ interface PlacesApi {
     fun resolveArea(params: AreaParams): Area?
 }
 
+/** Resolved neighborhood with its boundary polygon for cross-module geographic queries. */
 class Neighborhood(
+    /** Unique neighborhood identifier. */
     val id: UUID,
+    /** Slug of the metro containing this neighborhood. */
     val metroSlug: String,
+    /** URL-safe neighborhood slug. */
     val slug: String,
+    /** Display name of the neighborhood. */
     val name: String,
     /** Boundary as WKB (MultiPolygon, SRID 4326), for use in another module's SQL. */
     val boundaryWkb: ByteArray,

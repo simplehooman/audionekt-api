@@ -12,9 +12,12 @@ import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.ErrorResponseException
 import java.util.UUID
 
+/** Internal implementation of [UsersApi] managing user lookup, provisioning, and session identity. */
 @Service
 class UsersService(
+    /** Repository for user and external identity persistence. */
     private val repository: UsersRepository,
+    /** Auth configuration defining admin identities and dev-login settings. */
     private val authProperties: AuthProperties,
 ) : UsersApi {
     override fun currentUser(): CurrentUser? {

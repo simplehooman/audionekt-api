@@ -10,11 +10,15 @@ import (
 
 // Metro is the metros row a sync runs for.
 type Metro struct {
-	ID       string
-	Slug     string
+	// ID is the metro UUID in Postgres.
+	ID string
+	// Slug is the URL-safe metro identifier (for example, "chicago").
+	Slug string
+	// Timezone is the loaded IANA location for local-date calculations.
 	Timezone *time.Location
-	// Center and bounds in WGS 84 degrees.
-	CenterLat, CenterLon           float64
+	// CenterLat and CenterLon are the metro center coordinates in WGS 84 degrees.
+	CenterLat, CenterLon float64
+	// MinLat, MinLon, MaxLat, and MaxLon define the metro bounding box in WGS 84 degrees.
 	MinLat, MinLon, MaxLat, MaxLon float64
 	// RadiusMeters is the distance from the center to the farthest corner of the
 	// bounds, so a circle with this radius covers the whole metro.

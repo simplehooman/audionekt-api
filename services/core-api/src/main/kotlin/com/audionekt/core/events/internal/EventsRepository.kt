@@ -18,45 +18,77 @@ import java.util.UUID
 
 val STATUSES = setOf("scheduled", "postponed", "rescheduled", "cancelled")
 
+/** Structured postal address for a venue. */
 data class VenueAddress(
+    /** Primary street address line. */
     val line1: String?,
+    /** Optional secondary address line (suite, unit, floor). */
     val line2: String?,
+    /** City or locality name. */
     val city: String?,
+    /** State, province, or region code. */
     val state: String?,
+    /** Postal or ZIP code. */
     val postalCode: String?,
+    /** ISO country code or name. */
     val country: String?,
 )
 
+/** Full venue record returned by `/venues` endpoints. */
 data class Venue(
+    /** Unique venue identifier. */
     val id: UUID,
+    /** Venue display name. */
     val name: String,
+    /** Geographic coordinates of the venue. */
     val location: LatLng,
+    /** Structured street address of the venue. */
     val address: VenueAddress,
+    /** Optional website URL for the venue. */
     val url: String?,
+    /** Optional promotional image URL for the venue. */
     val imageUrl: String?,
     /** Metres from `near`; only when `near` is given. */
     @get:JsonInclude(JsonInclude.Include.NON_NULL) val distanceM: Double?,
 )
 
+/** Compact venue summary embedded inside a [Show]. */
 data class VenueSummary(
+    /** Unique venue identifier. */
     val id: UUID,
+    /** Venue display name. */
     val name: String,
+    /** Geographic coordinates of the venue. */
     val location: LatLng,
 )
 
+/** Show record returned by `/shows` and `/venues/{id}/shows` endpoints. */
 data class Show(
+    /** Unique show identifier. */
     val id: UUID,
+    /** Show or event title. */
     val name: String,
+    /** Scheduled start timestamp in UTC. */
     val startsAt: OffsetDateTime,
+    /** Start date in the show's local timezone. */
     val localDate: LocalDate,
+    /** IANA timezone identifier for the show's location. */
     val timezone: String,
+    /** Whether the start time is not yet announced (`true` means date-only). */
     val timeTba: Boolean,
+    /** Current show status (`scheduled`, `postponed`, `rescheduled`, or `cancelled`). */
     val status: String,
+    /** Optional primary musical genre. */
     val genre: String?,
+    /** Optional musical sub-genre. */
     val subGenre: String?,
+    /** Ordered list of billed performers. */
     val performers: List<String>,
+    /** Optional ticketing page URL. */
     val ticketUrl: String?,
+    /** Optional promotional image URL. */
     val imageUrl: String?,
+    /** Venue where the show takes place. */
     val venue: VenueSummary,
     /** Metres from `near` to the venue; only when `near` is given. */
     @get:JsonInclude(JsonInclude.Include.NON_NULL) val distanceM: Double?,
@@ -64,14 +96,20 @@ data class Show(
 
 /** Filters for show lists. */
 data class ShowFilter(
+    /** Inclusive start/end time window for matching shows. */
     val window: TimeWindow,
+    /** Allowed show statuses. */
     val statuses: Set<String>,
+    /** Optional case-insensitive genre filters. */
     val genres: Set<String>,
+    /** Optional set of venue identifiers to restrict results to. */
     val venueIds: Set<UUID>? = null,
 )
 
+/** JDBC repository for querying venues and shows from Postgres/PostGIS. */
 @Repository
 class EventsRepository(
+    /** Spring JDBC client used to execute SQL queries. */
     private val jdbc: JdbcClient,
 ) {
     private val venueColumns =

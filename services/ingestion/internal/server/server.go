@@ -16,15 +16,20 @@ import (
 	"github.com/simplehooman/audionekt-api/services/ingestion/internal/source"
 )
 
+// Server runs the ingestion health endpoint, initial database seed, and periodic source syncs.
 type Server struct {
-	Addr    string
-	Deps    source.Deps
+	// Addr is the TCP address the HTTP health server binds to.
+	Addr string
+	// Deps holds the database pool and logger passed to each source sync.
+	Deps source.Deps
+	// Sources are the ingestion sources scheduled to run periodically.
 	Sources []source.Source
 	// Interval returns the schedule of a source.
 	Interval func(name string) time.Duration
 	// Seed runs once, in order, at start-up when the database has no venues.
 	Seed []source.Source
 
+	// seeding tracks whether the initial seed is currently in progress.
 	seeding atomic.Bool
 }
 

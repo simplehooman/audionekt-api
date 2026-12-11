@@ -44,14 +44,21 @@ func fixtureClient(dir string) *http.Client {
 	return &http.Client{Transport: &fixtureTransport{dir: dir, now: time.Now}}
 }
 
+// fixtureTransport serves committed fixture files over an in-process http.RoundTripper.
 type fixtureTransport struct {
+	// dir is the root fixtures directory on disk.
 	dir string
+	// now returns the current clock time for shifting fixture event dates.
 	now func() time.Time
 
-	once   sync.Once
+	// once ensures Ticketmaster fixture events are loaded only once.
+	once sync.Once
+	// events caches the parsed Ticketmaster fixture events.
 	events []map[string]any
+	// anchor is the reference timestamp used to rebase fixture event dates.
 	anchor time.Time
-	err    error
+	// err stores any fixture load error captured inside once.
+	err error
 }
 
 func (f *fixtureTransport) RoundTrip(req *http.Request) (*http.Response, error) {

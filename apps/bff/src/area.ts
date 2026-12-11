@@ -2,10 +2,15 @@ import type { AreaInput } from "./generated/graphql.js";
 
 /** The core API's area query parameters (`near`/`radius_m`, `bbox`, `neighborhood`/`metro`). */
 export interface AreaQuery {
+  /** Center point formatted as `lat,lng` for radius queries. */
   near?: string;
+  /** Search radius in meters when `near` is set. */
   radius_m?: number;
+  /** Bounding box formatted as `minLng,minLat,maxLng,maxLat`. */
   bbox?: string;
+  /** Neighborhood slug filter. */
   neighborhood?: string;
+  /** Metro slug disambiguating `neighborhood`. */
   metro?: string;
 }
 
