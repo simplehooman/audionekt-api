@@ -172,7 +172,7 @@ export const placeMutations: MutationResolvers = {
     });
     if (result.data) {
       const place: PlaceModel = result.data;
-      context.loaders.placeDetail.clear(id).prime(id, place);
+      context.loaders.place.clear(id).prime(id, place);
       return place;
     }
     if (result.response.status === 400) return invalidInput(result);
