@@ -11,25 +11,25 @@ generates:
     config:
       useTypeImports: true
       enumsAsTypes: true
-      contextType: ../context.js#Context
+      contextType: ../context.ts#Context
       # Resolvers return core API objects; field resolvers map them to the schema.
       mappers:
-        Metro: ../models.js#MetroModel
-        Neighborhood: ../models.js#NeighborhoodModel
-        Place: ../models.js#PlaceModel
-        Address: ../models.js#AddressModel
-        Venue: ../models.js#VenueModel
-        Show: ../models.js#ShowModel
-        PageInfo: ../models.js#PageInfoModel
-        User: ../models.js#UserModel
-        Viewer: ../models.js#ViewerModel
-        Friend: ../models.js#FriendModel
-        FriendRequest: ../models.js#FriendRequestModel
-        Block: ../models.js#BlockModel
-        SavedItem: ../models.js#SavedItemModel
-        PlaceSubmission: ../models.js#PlaceSubmissionModel
-        PlaceClaim: ../models.js#PlaceClaimModel
-        ModerationQueue: ../models.js#ModerationQueueModel
+        Metro: ../models.ts#MetroModel
+        Neighborhood: ../models.ts#NeighborhoodModel
+        Place: ../models.ts#PlaceModel
+        Address: ../models.ts#AddressModel
+        Venue: ../models.ts#VenueModel
+        Show: ../models.ts#ShowModel
+        PageInfo: ../models.ts#PageInfoModel
+        User: ../models.ts#UserModel
+        Viewer: ../models.ts#ViewerModel
+        Friend: ../models.ts#FriendModel
+        FriendRequest: ../models.ts#FriendRequestModel
+        Block: ../models.ts#BlockModel
+        SavedItem: ../models.ts#SavedItemModel
+        PlaceSubmission: ../models.ts#PlaceSubmissionModel
+        PlaceClaim: ../models.ts#PlaceClaimModel
+        ModerationQueue: ../models.ts#ModerationQueueModel
       scalars:
         DateTime: string
         Date: string

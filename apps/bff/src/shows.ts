@@ -1,16 +1,16 @@
 import { GraphQLError } from "graphql";
-import { BFF_CLIENT, type CoreApiResult } from "./coreApi.js";
-import type { Context } from "./context.js";
+import { BFF_CLIENT, type CoreApiResult } from "./coreApi.ts";
+import type { Context } from "./context.ts";
 import type {
   CreateShowInput,
   FeatureDisabled,
   MutationResolvers,
   ShowCancelledError,
   UpdateShowInput,
-} from "./generated/graphql.js";
-import { UUID } from "./loaders.js";
-import type { HostedShowModel, ShowModel } from "./models.js";
-import { invalidInput, notFound, resolveResult, unexpected, type Typed } from "./userErrors.js";
+} from "./generated/graphql.ts";
+import { UUID } from "./loaders.ts";
+import type { HostedShowModel, ShowModel } from "./models.ts";
+import { invalidInput, notFound, resolveResult, unexpected, type Typed } from "./userErrors.ts";
 
 const FLAG = "diy-shows";
 

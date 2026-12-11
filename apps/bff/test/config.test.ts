@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loadConfig } from "../src/config.js";
+import { loadConfig } from "../src/config.ts";
 
 const base = { CORE_API_URL: "http://core-api:8080/", MARTIN_PUBLIC_URL: "http://localhost:3001" };
 

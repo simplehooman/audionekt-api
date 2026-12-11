@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
-import type { components } from "../src/generated/core-api.js";
-import { FakeCoreApi, startBff, testConfig, type RecordedRequest, type RunningBff } from "./helpers.js";
+import type { components } from "../src/generated/core-api.ts";
+import { FakeCoreApi, startBff, testConfig, type RecordedRequest, type RunningBff } from "./helpers.ts";
 
 type Schemas = components["schemas"];
 

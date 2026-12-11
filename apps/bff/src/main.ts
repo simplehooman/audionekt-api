@@ -1,6 +1,6 @@
-import { loadConfig } from "./config.js";
-import { createLogger } from "./logger.js";
-import { createBff } from "./server.js";
+import { loadConfig } from "./config.ts";
+import { createLogger } from "./logger.ts";
+import { createBff } from "./server.ts";
 
 const config = loadConfig();
 const log = createLogger(config.logLevel);

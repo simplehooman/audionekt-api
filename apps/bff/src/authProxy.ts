@@ -1,6 +1,6 @@
 import type { RequestHandler } from "express";
-import { SESSION_COOKIE, sessionFrom } from "./coreApi.js";
-import type { Logger } from "./logger.js";
+import { SESSION_COOKIE, sessionFrom } from "./coreApi.ts";
+import type { Logger } from "./logger.ts";
 
 /** Request headers passed through to the core API, besides the session cookie. */
 const REQUEST_HEADERS = ["accept", "accept-language", "content-type", "user-agent", "x-audionekt-client"];

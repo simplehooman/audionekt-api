@@ -9,17 +9,17 @@ import { unwrapResolverError } from "@apollo/server/errors";
 import { expressMiddleware } from "@as-integrations/express5";
 import cors from "cors";
 import express from "express";
-import { authProxy } from "./authProxy.js";
-import type { Config } from "./config.js";
-import type { Context } from "./context.js";
-import { createCoreApi, sessionFrom } from "./coreApi.js";
-import { createLoaders } from "./loaders.js";
-import type { Resolvers } from "./generated/graphql.js";
-import { typeDefs } from "./generated/schema.js";
-import { depthLimit, firstLimit } from "./limits.js";
-import type { Logger } from "./logger.js";
-import { RateLimiter, rateLimitMutations, rateLimitRequests } from "./rateLimit.js";
-import { resolvers as defaultResolvers } from "./resolvers.js";
+import { authProxy } from "./authProxy.ts";
+import type { Config } from "./config.ts";
+import type { Context } from "./context.ts";
+import { createCoreApi, sessionFrom } from "./coreApi.ts";
+import { createLoaders } from "./loaders.ts";
+import type { Resolvers } from "./generated/graphql.ts";
+import { typeDefs } from "./generated/schema.ts";
+import { depthLimit, firstLimit } from "./limits.ts";
+import type { Logger } from "./logger.ts";
+import { RateLimiter, rateLimitMutations, rateLimitRequests } from "./rateLimit.ts";
+import { resolvers as defaultResolvers } from "./resolvers.ts";
 
 /** Origins Apollo Sandbox runs from, allowed outside production so it can call /graphql. */
 const SANDBOX_ORIGINS = ["https://sandbox.embed.apollographql.com", "https://studio.apollographql.com"];

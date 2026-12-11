@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
-import { FakeCoreApi, startBff, testConfig, type RecordedRequest, type RunningBff } from "./helpers.js";
+import { FakeCoreApi, startBff, testConfig, type RecordedRequest, type RunningBff } from "./helpers.ts";
 
 const core = new FakeCoreApi();
 let bff: RunningBff;

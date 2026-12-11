@@ -1,15 +1,15 @@
-import { BFF_CLIENT, type CoreApiResult } from "./coreApi.js";
-import type { Context } from "./context.js";
+import { BFF_CLIENT, type CoreApiResult } from "./coreApi.ts";
+import type { Context } from "./context.ts";
 import type {
   ClaimConflictError,
   MutationResolvers,
   ReviewConflictError,
   SavedItemType,
   UpdatePlaceInput,
-} from "./generated/graphql.js";
-import { UUID } from "./loaders.js";
-import type { PlaceModel, TaggedItem } from "./models.js";
-import { detail, invalidInput, notFound, resolveResult, unexpected, type Typed } from "./userErrors.js";
+} from "./generated/graphql.ts";
+import { UUID } from "./loaders.ts";
+import type { PlaceModel, TaggedItem } from "./models.ts";
+import { detail, invalidInput, notFound, resolveResult, unexpected, type Typed } from "./userErrors.ts";
 
 const coreType = (type: SavedItemType) => type.toLowerCase() as Lowercase<SavedItemType>;
 

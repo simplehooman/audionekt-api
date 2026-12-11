@@ -1,5 +1,5 @@
-import type { Config } from "./config.js";
-import type { MapConfig, TileSource } from "./generated/graphql.js";
+import type { Config } from "./config.ts";
+import type { MapConfig, TileSource } from "./generated/graphql.ts";
 
 const OSM = "© OpenStreetMap contributors";
 
