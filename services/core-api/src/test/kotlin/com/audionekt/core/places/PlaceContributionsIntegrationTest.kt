@@ -17,6 +17,9 @@ import org.springframework.test.web.servlet.post
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.ObjectMapper
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
@@ -273,6 +276,74 @@ class PlaceContributionsIntegrationTest : IntegrationTest() {
                 """{"note":"already listed"}""",
             ).andExpect { jsonPath("$.status") { value("rejected") } }
         ann.get("/me/submissions").andExpect { jsonPath("$.items[0].review_note") { value("already listed") } }
+    }
+
+    @Test
+    fun `likely duplicates of pending submissions are rejected with a pointer to the submission`() {
+        val ann = login("ann")
+        val bob = login("bob")
+        val admin = login("admin")
+        val first = ann.post("/places/submissions", submission(name = "Shirk Studios")).json().id()
+
+        // Anyone's identical or near-identical pending submission (same category, ~30 m, similar name) is a 409.
+        for (user in listOf(ann, bob)) {
+            user
+                .post("/places/submissions", submission(name = "Shirk Studio", lat = 41.9103, lng = -87.6798))
+                .andExpect {
+                    status { isConflict() }
+                    jsonPath("$.title") { value("Likely duplicate") }
+                    jsonPath("$.existing_submission_id") { value(first.toString()) }
+                    jsonPath("$.existing_place_id") { doesNotExist() }
+                }
+        }
+        // Different category, far away, or a different name: fine.
+        bob.post("/places/submissions", submission(name = "Shirk Studios", category = "record_store")).andExpect { status { isCreated() } }
+        bob
+            .post(
+                "/places/submissions",
+                submission(name = "Shirk Studios", lat = 41.9200, lng = -87.6800),
+            ).andExpect { status { isCreated() } }
+        bob.post("/places/submissions", submission(name = "Gravel Pit")).andExpect { status { isCreated() } }
+
+        // Once the first is rejected, the place can be submitted again.
+        admin.post("/places/submissions/$first/reject", """{"note":"wrong spot"}""").andExpect { status { isOk() } }
+        val second =
+            bob
+                .post("/places/submissions", submission(name = "Shirk Studios"))
+                .andExpect { status { isCreated() } }
+                .json()
+                .id()
+        // Once approved, the place itself is the duplicate.
+        val place = admin.post("/places/submissions/$second/approve").json()["place_id"].asString()
+        ann.post("/places/submissions", submission(name = "Shirk Studios")).andExpect {
+            status { isConflict() }
+            jsonPath("$.existing_place_id") { value(place) }
+            jsonPath("$.existing_submission_id") { doesNotExist() }
+        }
+    }
+
+    @Test
+    fun `concurrent identical submissions create one pending submission`() {
+        val users = (1..4).map { login("racer$it") }
+        val pool = Executors.newFixedThreadPool(users.size)
+        val start = CountDownLatch(1)
+        try {
+            val statuses =
+                users
+                    .map { user ->
+                        pool.submit<Int> {
+                            start.await()
+                            user
+                                .post("/places/submissions", submission(name = "Race Studios"))
+                                .andReturn()
+                                .response.status
+                        }
+                    }.also { start.countDown() }
+                    .map { it.get(30, TimeUnit.SECONDS) }
+            assertEquals(listOf(201, 409, 409, 409), statuses.sorted())
+        } finally {
+            pool.shutdownNow()
+        }
     }
 
     @Test

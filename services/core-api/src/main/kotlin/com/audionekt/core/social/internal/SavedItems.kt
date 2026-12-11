@@ -1,6 +1,7 @@
 package com.audionekt.core.social.internal
 
 import com.audionekt.core.places.api.Cursor
+import com.audionekt.core.places.api.Ids
 import com.audionekt.core.places.api.InvalidParameterException
 import com.audionekt.core.places.api.Limit
 import com.audionekt.core.places.api.Page
@@ -70,6 +71,28 @@ class SavedItemsRepository(
             .param("id", id)
             .update()
     }
+
+    /** [userId]'s saved items among [ids] (of [type], when given), newest first. */
+    fun among(
+        userId: UUID,
+        type: SavedItemType?,
+        ids: Collection<UUID>,
+    ): List<SavedItem> =
+        jdbc
+            .sql(
+                "SELECT item_type, item_id, created_at FROM saved_items WHERE user_id = :user AND item_id IN (:ids) " +
+                    (if (type == null) "" else "AND item_type = :type ") +
+                    "ORDER BY created_at DESC, item_id DESC",
+            ).param("user", userId)
+            .param("ids", ids)
+            .apply { type?.let { param("type", it.value) } }
+            .query { rs, _ ->
+                SavedItem(
+                    rs.getString("item_type"),
+                    rs.getObject("item_id", UUID::class.java),
+                    rs.getObject("created_at", OffsetDateTime::class.java),
+                )
+            }.list()
 
     /** Up to [limit] + 1 rows, newest first, after [after] (`created_at`, `item_id`). */
     fun list(
@@ -151,7 +174,23 @@ class SavedItemsService(
                 at to it.id
             }
         val rows = repository.list(user.id, itemType, after, limit)
-        val page = Cursor.page(rows, limit) { Cursor("saved_at", it.savedAt.toString(), it.id) }
+        return visibleOnly(user, Cursor.page(rows, limit) { Cursor("saved_at", it.savedAt.toString(), it.id) })
+    }
+
+    /** Which of [ids] the user saved (and may still see), newest first, on one page. */
+    fun among(
+        type: String?,
+        ids: List<UUID>,
+    ): Page<SavedItem> {
+        val user = users.requireCurrentUser()
+        val itemType = type?.let { type(it, "type") }
+        return visibleOnly(user, Page(repository.among(user.id, itemType, ids), null))
+    }
+
+    private fun visibleOnly(
+        user: CurrentUser,
+        page: Page<SavedItem>,
+    ): Page<SavedItem> {
         val visibleIds =
             page.items
                 .groupBy { SavedItemType.of(it.type)!! }
@@ -214,5 +253,17 @@ class SavedItemsController(
         @RequestParam(required = false) type: String?,
         @Parameter(description = "1 to 200, default 50") @RequestParam(required = false) limit: Int?,
         @Parameter(description = "next_cursor of the previous page") @RequestParam(required = false) cursor: String?,
-    ): Page<SavedItem> = saved.list(type, cursor, Limit.of(limit))
+        @Parameter(
+            description =
+                "Comma-separated item ids, at most 200: returns which of them you saved (of type, when given), on one page. " +
+                    "Can't be combined with limit or cursor",
+        )
+        @RequestParam(required = false) ids: List<String>?,
+    ): Page<SavedItem> {
+        Ids.parse(ids, "ids")?.let {
+            Ids.alone("ids", mapOf("limit" to limit, "cursor" to cursor))
+            return saved.among(type, it)
+        }
+        return saved.list(type, cursor, Limit.of(limit))
+    }
 }
