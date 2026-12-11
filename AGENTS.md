@@ -62,6 +62,7 @@ CI (`.github/workflows/core-api.yml`) runs `core-api / lint`, `core-api / build 
   - authentication or sessions
   - location privacy (fuzzing, disclosure rules)
   - features behind a legal feature flag (DIY shows, gear sales, storefronts)
+- `human-review` PRs are reviewed and merged one at a time by the owner. Never stack one on another PR, and never squash-merge one into another PR's branch; each targets `main` on its own.
 - Use current stable versions. Every container image must have a native arm64 build.
 - Document every hand-written type (and its properties/fields) in the language's doc format: KDoc in Kotlin (`services/core-api/AGENTS.md`), JSDoc in TypeScript (`apps/bff/AGENTS.md`), and godoc in Go (`services/ingestion/AGENTS.md`).
 - If a ticket conflicts with an ADR, stop and ask instead of guessing.
@@ -78,7 +79,7 @@ CI (`.github/workflows/core-api.yml`) runs `core-api / lint`, `core-api / build 
 
 ## Hard rules
 
-- **No API, tile or event ever exposes an exact private location.** DIY show and gear listing locations are stored as a private exact point plus a public jittered point. Only the public point leaves the core API, except to the owner or an approved counterparty. Enforce this in the core API, never only in a client.
+- **No API, tile, event, notification or WebSocket message ever exposes an exact private location.** DIY show and gear listing locations are stored as a private exact point plus a public jittered point. Only the public point leaves the core API, except to the owner or an approved counterparty. Enforce this in the core API, never only in a client.
 - Secrets never go in the repo. Configuration comes from environment variables; `.env.example` documents them.
 - Feature flags are evaluated only in the core API (and the BFF if needed) to stay within LaunchDarkly's free-plan service-connection limit.
 - Cross-module calls inside the core API go through module interfaces, never another module's tables.

@@ -10,7 +10,7 @@ Everything runs locally, first under Docker Compose and then on a local Kubernet
 | --- | --- |
 | Local (now) | Docker Compose: Postgres + PostGIS, RabbitMQ, Redis, core API, BFF, ingestion, realtime, Martin |
 | CI | GitHub Actions: build, test, lint, image build per changed service on every PR |
-| Local Kubernetes (Phase 4) | kind or k3d, Helm or Kustomize, Tilt |
+| Local Kubernetes (Phase 4) | k3d, Helm, Tilt, Traefik ingress (see below) |
 | First deploy (final phase) | Services via k3s on AWS EC2; frontend on Vercel; DNS and edge on Cloudflare |
 | Later | Managed Postgres (RDS) if cost allows |
 | Optional, last (Phase 10) | Istio service mesh in ambient mode |
@@ -22,6 +22,17 @@ Everything runs locally, first under Docker Compose and then on a local Kubernet
 3. Deploy with k3s on a single EC2 instance at first public launch. Managed EKS is ruled out: its control-plane fee breaks the free-tier rule.
 4. Postgres, RabbitMQ and Redis stay outside the cluster at first; stateful workloads are the hardest part of Kubernetes and are not worth fighting early.
 5. Service mesh comes last and stays optional (Phase 10): Istio in ambient mode, which runs one shared proxy per node instead of a sidecar per pod, tried on the local cluster before production. With a handful of services on one node, a mesh adds learning value more than operational value, so it never blocks a release. Its main job here is identity-based access: core-api accepts traffic only from the BFF and realtime service accounts, except `GET /actuator/health/*`. Path rules need a waypoint proxy in front of core-api. Phase 4 already gets a coarser version of this with a Kubernetes NetworkPolicy (only pods labeled bff or realtime may reach core-api); Istio replaces label-based trust with mTLS identities.
+
+## Local Kubernetes (recorded 2026-12-11, Phase 4)
+
+- **Cluster: k3d.** It runs k3s, the same distribution as the first deploy (Phase 9), and k3s ships a NetworkPolicy controller. kind is dropped.
+- **Manifests: Helm charts** under `deploy/helm/`, one per service plus shared helpers. Kustomize is dropped.
+- **Inner loop: Tilt.** Skaffold is dropped.
+- **Ingress: Traefik,** bundled with k3s. The core API gets no ingress.
+- **Stateful services stay outside the cluster:** Postgres, RabbitMQ and Redis keep running in Compose; pods reach them through the host.
+- **Ingestion runs as CronJobs,** one per source.
+- **Docker Compose stays the default** (`task up`). Kubernetes is the additional `task k8s:up` path.
+- **NetworkPolicy:** core-api accepts traffic only from the bff and realtime pods, plus kubelet health probes. This is the coarse, label-based version of Phase 10's Istio rule.
 
 ## Repo tooling
 
