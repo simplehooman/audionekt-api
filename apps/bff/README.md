@@ -42,6 +42,9 @@ Environment only; Compose fills these from `.env` (see `.env.example`).
 | `NODE_ENV` | | `production` turns off introspection, Sandbox and stack traces |
 | `LOG_LEVEL` | `info` | `trace` … `fatal`, or `silent` |
 | `RATE_LIMIT_PER_MINUTE` | `60` | Requests per minute per client IP to `/auth/*`, and GraphQL mutations per minute per IP |
+| `REDIS_ADDR` | `localhost:6379` | Redis `host:port` for the shared rate-limit counters |
+| `REDIS_PASSWORD` | none | |
+| `TRUSTED_PROXIES` | none | Comma-separated IPs, CIDRs or `loopback`/`linklocal`/`uniquelocal`; `X-Forwarded-For` sets the client IP only for requests from these |
 
 Logs are JSON lines on stdout (pino). Every request gets an `x-request-id` (the caller's, if it sends a sane one, otherwise a UUID). The ID is logged, returned in the response header and forwarded to the core API. `SIGTERM`/`SIGINT` stop accepting connections and let in-flight requests finish.
 
@@ -53,7 +56,7 @@ The core API owns sign-in and sessions ([ADR-0006](../../docs/adr/0006-identity.
 - **`X-Audionekt-Client: bff`** is sent on every GraphQL-driven core API call. The `/auth/*` proxy passes the browser's header through but never adds it, so `POST /auth/logout` and `POST /auth/dev-login` need the header from the client. A custom header forces a CORS preflight, which only `CORS_ORIGINS` pass.
 - **Session cookie:** only `AUDIONEKT_SESSION` is forwarded from the browser, on every core API call; other cookies stay with the BFF. Each GraphQL request builds its own client and DataLoaders, so cached data never crosses users.
 - **CORS:** `CORS_ORIGINS` (plus Apollo Sandbox outside production) with `credentials: true`. Apollo's CSRF prevention stays on: GraphQL requests need `content-type: application/json` or an `apollo-require-preflight` header.
-- **Rate limit (temporary):** `RATE_LIMIT_PER_MINUTE` per client IP, in one-minute windows, for `/auth/*` (`429` with `Retry-After`) and for GraphQL mutations (`RATE_LIMITED` error, HTTP 429). Counts live in each process's memory; they move to Redis in Phase 4.
+- **Rate limit:** `RATE_LIMIT_PER_MINUTE` per client IP for `/auth/*` (`429` with `Retry-After`) and for GraphQL mutations (`RATE_LIMITED` error, HTTP 429). It is a one-minute sliding window in Redis (`REDIS_ADDR`, `REDIS_PASSWORD`), one Lua script per request, so the limit holds across BFF instances. The client IP is the TCP peer, or the `X-Forwarded-For` client when the request came through a proxy listed in `TRUSTED_PROXIES`; otherwise that header is ignored. **If Redis is down the limiter fails open**: requests are allowed, a warning is logged once per outage and `bff_rate_limit_fail_open_total` on `GET /metrics` counts them. Losing rate limiting for a while is better than losing sign-in and every mutation.
 - **Core API errors:** `401` becomes `UNAUTHENTICATED` and `403` becomes `FORBIDDEN` (in addition to the mapping under [Guardrails and errors](#guardrails-and-errors)).
 
 Trying it locally with `AUTH_DEV_LOGIN=true` in `.env`, from a shell:
@@ -148,6 +151,6 @@ Resolvers return core API objects (`src/models.ts`, wired up as codegen `mappers
 
 ## Tests
 
-Vitest, in `test/`. The tests start the BFF on a free port against `FakeCoreApi`, a local HTTP server that records requests. They never call the real stack or anything off the machine. Fixtures are typed with the generated core API schemas, so a contract change breaks them at compile time.
+Vitest, in `test/`. The tests start the BFF on a free port against `FakeCoreApi`, a local HTTP server that records requests. They never call the real stack or anything off the machine. `test/rateLimit.test.ts` runs the Redis limiter against a Testcontainers Redis (`redis:8.8-alpine`, the Compose image); the other tests swap in a limiter that allows everything. Fixtures are typed with the generated core API schemas, so a contract change breaks them at compile time.
 
 Against the real stack, `task test:stack` asks the running BFF for Logan Square record stores (seeded by ingestion's fixtures) and checks that they come back with their sources. With `AUTH_DEV_LOGIN=true` (as in CI) it also dev-logs in through `/auth/dev-login` and checks that `viewer` returns that user, and null without the cookie. It runs in CI's `infra / stack smoke test`; Vitest stays offline.

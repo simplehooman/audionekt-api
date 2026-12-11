@@ -15,6 +15,9 @@ describe("loadConfig", () => {
       production: false,
       logLevel: "info",
       rateLimitPerMinute: 60,
+      redisAddr: "localhost:6379",
+      redisPassword: "",
+      trustedProxies: [],
     });
   });
 
@@ -28,6 +31,9 @@ describe("loadConfig", () => {
       LOG_LEVEL: "warn",
       MARTIN_BASEMAP: "true",
       RATE_LIMIT_PER_MINUTE: "5",
+      REDIS_ADDR: "redis:6380",
+      REDIS_PASSWORD: "secret",
+      TRUSTED_PROXIES: " loopback, 10.42.0.0/16 ,fd00::/8,192.168.1.7",
     });
     expect(config).toMatchObject({
       port: 4100,
@@ -37,6 +43,9 @@ describe("loadConfig", () => {
       logLevel: "warn",
       martinBasemap: true,
       rateLimitPerMinute: 5,
+      redisAddr: "redis:6380",
+      redisPassword: "secret",
+      trustedProxies: ["loopback", "10.42.0.0/16", "fd00::/8", "192.168.1.7"],
     });
   });
 
@@ -49,6 +58,13 @@ describe("loadConfig", () => {
     [{ ...base, LOG_LEVEL: "loud" }, "LOG_LEVEL must be one of"],
     [{ ...base, MARTIN_BASEMAP: "yes" }, "MARTIN_BASEMAP must be one of"],
     [{ ...base, RATE_LIMIT_PER_MINUTE: "0" }, "RATE_LIMIT_PER_MINUTE must be an integer"],
+    [{ ...base, REDIS_ADDR: "redis" }, "REDIS_ADDR must be host:port"],
+    [{ ...base, REDIS_ADDR: "redis:0" }, "REDIS_ADDR must be host:port"],
+    [{ ...base, REDIS_ADDR: ":6379" }, "REDIS_ADDR must be host:port"],
+    [{ ...base, TRUSTED_PROXIES: "proxy.internal" }, "TRUSTED_PROXIES entries must be"],
+    [{ ...base, TRUSTED_PROXIES: "10.0.0.0/33" }, "TRUSTED_PROXIES entries must be"],
+    [{ ...base, TRUSTED_PROXIES: "10.0.0.0/8/1" }, "TRUSTED_PROXIES entries must be"],
+    [{ ...base, TRUSTED_PROXIES: "10.0.0.0/x" }, "TRUSTED_PROXIES entries must be"],
   ])("rejects bad config %#", (env, message) => {
     expect(() => loadConfig(env)).toThrow(message);
   });

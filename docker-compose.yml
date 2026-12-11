@@ -177,9 +177,14 @@ services:
       NODE_ENV: ${BFF_NODE_ENV:-development}
       LOG_LEVEL: ${BFF_LOG_LEVEL:-info}
       RATE_LIMIT_PER_MINUTE: ${BFF_RATE_LIMIT_PER_MINUTE:-60}
+      REDIS_ADDR: redis:6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set in .env}
+      TRUSTED_PROXIES: ${BFF_TRUSTED_PROXIES:-}
     ports:
       - "127.0.0.1:${BFF_PORT:-4000}:4000"
     depends_on:
+      redis:
+        condition: service_healthy
       core-api:
         condition: service_healthy
 
