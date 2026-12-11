@@ -70,6 +70,12 @@ services:
       AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
       AUTH_DEV_LOGIN: ${AUTH_DEV_LOGIN:-false}
       ADMIN_IDENTITIES: ${ADMIN_IDENTITIES:-}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:4000}
+      AUTH_SUCCESS_REDIRECT: ${AUTH_SUCCESS_REDIRECT:-http://localhost:3000/}
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
+      DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:-}
+      TWITCH_CLIENT_ID: ${TWITCH_CLIENT_ID:-}
+      TWITCH_CLIENT_SECRET: ${TWITCH_CLIENT_SECRET:-}
       LAUNCHDARKLY_SDK_KEY: ${LAUNCHDARKLY_SDK_KEY:-}
       LOG_FORMAT: ${CORE_API_LOG_FORMAT:-ecs}
     ports:
@@ -170,6 +176,7 @@ services:
       # Anything but production keeps introspection and Apollo Sandbox on.
       NODE_ENV: ${BFF_NODE_ENV:-development}
       LOG_LEVEL: ${BFF_LOG_LEVEL:-info}
+      RATE_LIMIT_PER_MINUTE: ${BFF_RATE_LIMIT_PER_MINUTE:-60}
     ports:
       - "127.0.0.1:${BFF_PORT:-4000}:4000"
     depends_on:

@@ -7,6 +7,8 @@ import com.audionekt.core.users.api.CurrentUser
 import com.audionekt.core.users.api.UnauthorizedException
 import com.audionekt.core.users.api.UserSummary
 import com.audionekt.core.users.api.UsersApi
+import org.springframework.dao.DataIntegrityViolationException
+import org.springframework.dao.DuplicateKeyException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ProblemDetail
 import org.springframework.security.core.context.SecurityContextHolder
@@ -42,6 +44,47 @@ class UsersService(
                 ?: throw UnauthorizedException()
         return repository.findById(principal.userId) ?: throw UnauthorizedException()
     }
+
+    /**
+     * Applies [changes] to the signed-in user's profile. `home_metro_id` is checked by the
+     * `users.home_metro_id` foreign key rather than a call into places, so places can depend on
+     * users without a module cycle.
+     */
+    @Transactional
+    fun updateProfile(changes: UpdateProfileRequest): UserRecord {
+        val current = requireCurrentUserRecord()
+        val handle = changes.handle?.let(ProfileRules::handle) ?: current.handle
+        if (!handle.equals(current.handle, ignoreCase = true) && repository.handleTakenByOther(handle, current.id)) {
+            throw handleConflict(handle)
+        }
+        val updated =
+            current.copy(
+                handle = handle,
+                displayName = changes.displayName?.let(ProfileRules::displayName) ?: current.displayName,
+                bio = if (changes.bio == null) current.bio else ProfileRules.bio(changes.bio.orElse(null)),
+                genres = changes.genres?.let(ProfileRules::genres) ?: current.genres,
+                roles = changes.roles?.let(ProfileRules::roles) ?: current.roles,
+                links = changes.links?.let(ProfileRules::links) ?: current.links,
+                homeMetroId = if (changes.homeMetroId == null) current.homeMetroId else changes.homeMetroId.orElse(null),
+            )
+        return try {
+            repository.updateProfile(updated)
+        } catch (e: DuplicateKeyException) {
+            throw handleConflict(handle)
+        } catch (e: DataIntegrityViolationException) {
+            if (updated.homeMetroId != null && updated.homeMetroId != current.homeMetroId) {
+                throw InvalidFieldException("home_metro_id", "no metro ${updated.homeMetroId}")
+            }
+            throw e
+        }
+    }
+
+    private fun handleConflict(handle: String) =
+        ErrorResponseException(
+            HttpStatus.CONFLICT,
+            ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "handle '$handle' is already in use"),
+            null,
+        )
 
     /** [user] as returned by `/me`, with feature flags evaluated for them. */
     fun meResponse(user: UserRecord): MeResponse =
@@ -98,6 +141,62 @@ class UsersService(
             providerUsername = handle,
             isAdmin = isAdmin,
         )
+    }
+
+    /**
+     * Signs in with a provider identity. A known identity signs in its user and refreshes the
+     * provider username and avatar. An unknown one creates a user, or, when [signedInUserId] is
+     * set, links to that user. An identity owned by someone else is never merged.
+     */
+    @Transactional
+    fun oauthLogin(
+        profile: ProviderProfile,
+        signedInUserId: UUID?,
+    ): UserRecord {
+        val existing = repository.findIdentity(profile.provider, profile.providerUserId)
+        val signedIn = signedInUserId?.let { repository.findById(it) }
+        val identity: IdentityRecord
+        var user: UserRecord
+        when {
+            signedIn != null -> {
+                if (existing != null && existing.userId != signedIn.id) throw IdentityInUseException(profile.provider)
+                identity = existing ?: repository.createIdentity(signedIn.id, profile.provider, profile.providerUserId, profile.username)
+                repository.updateIdentityUsername(identity.id, profile.username)
+                user = signedIn
+                if (user.avatarUrl == null && profile.avatarUrl != null) {
+                    repository.updateAvatar(user.id, profile.avatarUrl)
+                    user = user.copy(avatarUrl = profile.avatarUrl)
+                }
+            }
+
+            existing != null -> {
+                identity = existing
+                repository.updateIdentityUsername(identity.id, profile.username)
+                repository.updateAvatar(identity.userId, profile.avatarUrl)
+                user = checkNotNull(repository.findById(identity.userId))
+            }
+
+            else -> {
+                val handle = ProfileRules.handleCandidates(profile.username).first { !repository.handleExists(it) }
+                user =
+                    repository.createWithIdentity(
+                        handle = handle,
+                        displayName = ProfileRules.displayNameFrom(profile.displayName, handle),
+                        provider = profile.provider,
+                        providerUserId = profile.providerUserId,
+                        providerUsername = profile.username,
+                        isAdmin = false,
+                        avatarUrl = profile.avatarUrl,
+                    )
+                identity = checkNotNull(repository.findIdentity(profile.provider, profile.providerUserId))
+            }
+        }
+        profile.connections?.let { repository.replaceConnections(identity, it) }
+        if (!user.isAdmin && authProperties.isAdminIdentity(profile.provider, profile.providerUserId)) {
+            repository.markAdmin(user.id)
+            user = user.copy(isAdmin = true)
+        }
+        return user
     }
 
     companion object {

@@ -83,7 +83,9 @@ type PlaceOutcome struct {
 // UpsertPlace stores one source record. A record already in place_sources keeps its
 // place (re-runs re-link to the same place). A new record links to the best matching
 // place, or creates one. Place columns follow the record when it is the place's only
-// source; otherwise the record only fills columns that are still empty.
+// source; otherwise the record only fills columns that are still empty. Users own some
+// places (core API, P3-9): a place created from a user submission is never modified,
+// and a claimed place keeps the fields its managers edit (website, phone, address lines).
 func UpsertPlace(ctx context.Context, tx pgx.Tx, metroID string, r PlaceRecord, cfg MatchConfig, syncedAt time.Time) (PlaceOutcome, error) {
 	var out PlaceOutcome
 	err := tx.QueryRow(ctx,
@@ -167,21 +169,24 @@ func refreshPlace(ctx context.Context, tx pgx.Tx, placeID string, r PlaceRecord)
 		WITH next AS (
 		    SELECT p.id,
 		           (SELECT count(*) FROM place_sources s WHERE s.place_id = p.id) = 1 AS sole,
+		           p.claimed_at IS NOT NULL AS claimed,
 		           $2::text AS name, $3::text AS line1, $4::text AS line2, $5::text AS city, $6::text AS state,
 		           $7::text AS postal_code, $8::text AS country, $9::text AS website, $10::text AS phone,
 		           ST_SetSRID(ST_MakePoint($11, $12), 4326)::geography AS location
-		    FROM places p WHERE p.id = $1
+		    FROM places p
+		    WHERE p.id = $1
+		      AND NOT EXISTS (SELECT 1 FROM place_sources s WHERE s.place_id = p.id AND s.source = 'user')
 		), merged AS (
 		    SELECT n.id,
 		           CASE WHEN n.sole THEN n.name ELSE p.name END AS name,
-		           CASE WHEN n.sole THEN n.line1 ELSE coalesce(p.address_line1, n.line1) END AS line1,
-		           CASE WHEN n.sole THEN n.line2 ELSE coalesce(p.address_line2, n.line2) END AS line2,
+		           CASE WHEN n.claimed THEN p.address_line1 WHEN n.sole THEN n.line1 ELSE coalesce(p.address_line1, n.line1) END AS line1,
+		           CASE WHEN n.claimed THEN p.address_line2 WHEN n.sole THEN n.line2 ELSE coalesce(p.address_line2, n.line2) END AS line2,
 		           CASE WHEN n.sole THEN n.city ELSE coalesce(p.city, n.city) END AS city,
 		           CASE WHEN n.sole THEN n.state ELSE coalesce(p.state, n.state) END AS state,
 		           CASE WHEN n.sole THEN n.postal_code ELSE coalesce(p.postal_code, n.postal_code) END AS postal_code,
 		           CASE WHEN n.sole THEN n.country ELSE coalesce(p.country, n.country) END AS country,
-		           CASE WHEN n.sole THEN n.website ELSE coalesce(p.website, n.website) END AS website,
-		           CASE WHEN n.sole THEN n.phone ELSE coalesce(p.phone, n.phone) END AS phone,
+		           CASE WHEN n.claimed THEN p.website WHEN n.sole THEN n.website ELSE coalesce(p.website, n.website) END AS website,
+		           CASE WHEN n.claimed THEN p.phone WHEN n.sole THEN n.phone ELSE coalesce(p.phone, n.phone) END AS phone,
 		           CASE WHEN n.sole THEN n.location ELSE p.location END AS location
 		    FROM next n JOIN places p ON p.id = n.id
 		)

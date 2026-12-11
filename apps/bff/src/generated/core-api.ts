@@ -21,6 +21,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/login/{provider}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Start signing in with Discord or Twitch; redirects to the provider
+         * @description The provider redirects back to /auth/callback/{provider}, which signs the user in (or links the provider when already signed in) and redirects to AUTH_SUCCESS_REDIRECT, with an auth_error query parameter on failure. 404 when the provider is not configured.
+         */
+        get: operations["login"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/logout": {
         parameters: {
             query?: never;
@@ -38,6 +58,150 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Users you blocked, most recent first */
+        get: operations["blocks"];
+        put?: never;
+        /**
+         * Block a user
+         * @description Ends any friendship or pending request between you, either way, and stops new ones. To them, you become invisible. Blocking an already-blocked user is a no-op.
+         */
+        post: operations["block"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/blocks/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Unblock a user */
+        delete: operations["unblock"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/friends": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your friends, most recent first */
+        get: operations["friends"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/friends/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your pending friend requests, newest first */
+        get: operations["requests"];
+        put?: never;
+        /**
+         * Send a friend request
+         * @description 201 with the new request. If that user already sent you one, this accepts it instead: 200 with the friendship. 404 for unknown users and users who blocked you; 409 if you blocked them, are already friends or already sent a request.
+         */
+        post: operations["request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/friends/requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Cancel a friend request you sent */
+        delete: operations["cancel"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/friends/requests/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept a friend request you received */
+        post: operations["accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/friends/requests/{id}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decline a friend request you received */
+        post: operations["decline"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/friends/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Unfriend a user */
+        delete: operations["unfriend"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me": {
         parameters: {
             query?: never;
@@ -47,6 +211,96 @@ export interface paths {
         };
         /** The currently signed-in user */
         get: operations["me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit the signed-in user's profile */
+        patch: operations["update_1"];
+        trace?: never;
+    };
+    "/me/claims": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My place claims, newest first */
+        get: operations["myClaims"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/saved": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My saved items, newest first: types and ids only
+         * @description Items that no longer exist or that you may no longer see (e.g. a friends-only show after unfriending) are left out, so a page can hold fewer than limit items; follow next_cursor.
+         */
+        get: operations["list_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/saved/{type}/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save a show, venue or place (idempotent); 404 unless it exists and you may see it */
+        put: operations["save"];
+        post?: never;
+        /** Unsave an item (idempotent) */
+        delete: operations["unsave"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/shows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Shows I host, cancelled ones included, latest start first (diy-shows flag; 404 when off) */
+        get: operations["mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My place submissions, newest first */
+        get: operations["mySubmissions"];
         put?: never;
         post?: never;
         delete?: never;
@@ -123,6 +377,128 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/places/claims/pending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin: pending claims, oldest first */
+        get: operations["pendingClaims"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/places/claims/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admin: approve a claim, making the claimant a manager */
+        post: operations["approveClaim"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/places/claims/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admin: reject a claim with a note */
+        post: operations["rejectClaim"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/places/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit a missing place for review
+         * @description Commercial or public locations only (commercial_or_public must be true). A likely duplicate of an existing place (same category, within 75 m, similar name) is a 409 with existing_place_id.
+         */
+        post: operations["submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/places/submissions/pending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin: pending submissions, oldest first */
+        get: operations["pendingSubmissions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/places/submissions/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admin: approve a submission, creating the place (409 if it now duplicates one) */
+        post: operations["approveSubmission"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/places/submissions/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admin: reject a submission with a note */
+        post: operations["rejectSubmission"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/places/{id}": {
         parameters: {
             query?: never;
@@ -137,6 +513,24 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
+        /** Edit a place: managers change description, website, phone and address lines; admins also name, category and location */
+        patch: operations["update"];
+        trace?: never;
+    };
+    "/places/{id}/claims": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Claim a place you run; one pending claim per place (409) */
+        post: operations["claim"];
+        delete?: never;
+        options?: never;
+        head?: never;
         patch?: never;
         trace?: never;
     };
@@ -147,8 +541,32 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Shows in a window and area; sorted by start time, or by venue distance with near */
+        /**
+         * Shows in a window and area; sorted by start time, or by distance with near
+         * @description User-created shows are included only when diy-shows is on for the caller and they may see the show: public ones, or friends-only ones of a friend, never across a block. A private location is the approximate public point (location_precision approximate) unless the caller hosts it or reveal_exact_to allows them; area filters and distance use that same point.
+         */
         get: operations["shows"];
+        put?: never;
+        /**
+         * Post a show (diy-shows flag; 404 when off for the caller)
+         * @description At a known venue (venue_id) or at a private location (location, plus the current waiver_version). The response is the host's view, with both the exact and the public point.
+         */
+        post: operations["createShow"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shows/waiver": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The waiver hosts accept for private-location shows. 404 when diy-shows is off for the caller */
+        get: operations["waiver"];
         put?: never;
         post?: never;
         delete?: never;
@@ -164,8 +582,83 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** A show, whatever its status */
+        /**
+         * A show, whatever its status; 404 when the caller may not see it
+         * @description User-created shows are included only when diy-shows is on for the caller and they may see the show: public ones, or friends-only ones of a friend, never across a block. A private location is the approximate public point (location_precision approximate) unless the caller hosts it or reveal_exact_to allows them; area filters and distance use that same point.
+         */
         get: operations["show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Edit your show (host only; diy-shows flag)
+         * @description The public point is regenerated only when the exact point moves more than 50 m (configurable), so repeated small edits can't be averaged to find the real spot.
+         */
+        patch: operations["updateShow"];
+        trace?: never;
+    };
+    "/shows/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel your show (host only; diy-shows flag) */
+        post: operations["cancelShow"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Public profiles for up to 200 ids, in request order, skipping unknown ids */
+        get: operations["batch"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/by-handle/{handle}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A user's public profile by handle, case-insensitively */
+        get: operations["byHandle"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A user's public profile */
+        get: operations["get_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -215,7 +708,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** A venue's shows in a window, by start time; cancelled shows excluded unless asked for */
+        /**
+         * A venue's shows in a window, by start time; cancelled shows excluded unless asked for
+         * @description User-created shows are included only when diy-shows is on for the caller and they may see the show: public ones, or friends-only ones of a friend, never across a block. A private location is the approximate public point (location_precision approximate) unless the caller hosts it or reveal_exact_to allows them; area filters and distance use that same point.
+         */
         get: operations["venueShows"];
         put?: never;
         post?: never;
@@ -237,11 +733,88 @@ export interface components {
             postal_code?: string | null;
             state?: string | null;
         };
+        BlockedUser: {
+            /** Format: date-time */
+            created_at: string;
+            user: components["schemas"]["UserSummary"];
+        };
+        CreateShowRequest: {
+            description?: string | null;
+            /** Format: date-time */
+            ends_at?: string | null;
+            genre?: string | null;
+            location?: components["schemas"]["LatLng"] | null;
+            name?: string | null;
+            performers?: string[] | null;
+            /** @enum {string|null} */
+            reveal_exact_to?: "nobody" | "friends" | "everyone" | null;
+            /** Format: date-time */
+            starts_at?: string | null;
+            ticket_url?: string | null;
+            /** Format: uuid */
+            venue_id?: string | null;
+            /** @enum {string|null} */
+            visibility?: "public" | "friends" | null;
+            waiver_version?: string | null;
+        };
         DevLoginRequest: {
             handle: string;
         };
         Features: {
             "diy-shows": boolean;
+        };
+        Friend: {
+            /** Format: date-time */
+            since: string;
+            user: components["schemas"]["UserSummary"];
+        };
+        FriendRequest: {
+            /** Format: date-time */
+            created_at: string;
+            /** Format: uuid */
+            id: string;
+            user: components["schemas"]["UserSummary"];
+        };
+        FriendshipView: {
+            /** Format: date-time */
+            accepted_at?: string | null;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: uuid */
+            id: string;
+            status: string;
+            user: components["schemas"]["UserSummary"];
+        };
+        HostedShow: {
+            /** Format: date-time */
+            created_at: string;
+            description?: string | null;
+            /** Format: date-time */
+            ends_at?: string | null;
+            genre?: string | null;
+            /** Format: uuid */
+            host_user_id: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            local_date: string;
+            location_exact?: components["schemas"]["LatLng"] | null;
+            location_public?: components["schemas"]["LatLng"] | null;
+            name: string;
+            performers: string[];
+            reveal_exact_to: string;
+            /** Format: date-time */
+            starts_at: string;
+            status: string;
+            ticket_url?: string | null;
+            timezone: string;
+            /** Format: date-time */
+            updated_at: string;
+            venue?: components["schemas"]["VenueSummary"] | null;
+            visibility: string;
+            /** Format: date-time */
+            waiver_accepted_at?: string | null;
+            waiver_version?: string | null;
         };
         LatLng: {
             /** Format: double */
@@ -285,12 +858,40 @@ export interface components {
             name: string;
             slug: string;
         };
+        PageBlockedUser: {
+            items: components["schemas"]["BlockedUser"][];
+            next_cursor?: string | null;
+        };
+        PageFriend: {
+            items: components["schemas"]["Friend"][];
+            next_cursor?: string | null;
+        };
+        PageFriendRequest: {
+            items: components["schemas"]["FriendRequest"][];
+            next_cursor?: string | null;
+        };
+        PageHostedShow: {
+            items: components["schemas"]["HostedShow"][];
+            next_cursor?: string | null;
+        };
         PageNeighborhoodSummary: {
             items: components["schemas"]["NeighborhoodSummary"][];
             next_cursor?: string | null;
         };
+        PagePlaceClaim: {
+            items: components["schemas"]["PlaceClaim"][];
+            next_cursor?: string | null;
+        };
+        PagePlaceSubmission: {
+            items: components["schemas"]["PlaceSubmission"][];
+            next_cursor?: string | null;
+        };
         PagePlaceSummary: {
             items: components["schemas"]["PlaceSummary"][];
+            next_cursor?: string | null;
+        };
+        PageSavedItem: {
+            items: components["schemas"]["SavedItem"][];
             next_cursor?: string | null;
         };
         PageShow: {
@@ -301,9 +902,32 @@ export interface components {
             items: components["schemas"]["Venue"][];
             next_cursor?: string | null;
         };
+        PlaceClaim: {
+            /** Format: uuid */
+            claimant_id: string;
+            /** Format: date-time */
+            created_at: string;
+            evidence: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            place_id: string;
+            place_name: string;
+            review_note?: string | null;
+            /** Format: date-time */
+            reviewed_at?: string | null;
+            /** @enum {string} */
+            status: "pending" | "approved" | "rejected";
+        };
+        PlaceClaimRequest: {
+            evidence?: string | null;
+        };
         PlaceDetail: {
             address: components["schemas"]["Address"];
             category: string;
+            /** Format: date-time */
+            claimed_at?: string | null;
+            description?: string | null;
             /** Format: uuid */
             id: string;
             location: components["schemas"]["LatLng"];
@@ -321,6 +945,40 @@ export interface components {
             source: string;
             source_id: string;
         };
+        PlaceSubmission: {
+            address: components["schemas"]["Address"];
+            category: string;
+            /** Format: date-time */
+            created_at: string;
+            description?: string | null;
+            /** Format: uuid */
+            id: string;
+            location: components["schemas"]["LatLng"];
+            metro: string;
+            name: string;
+            phone?: string | null;
+            /** Format: uuid */
+            place_id?: string | null;
+            review_note?: string | null;
+            /** Format: date-time */
+            reviewed_at?: string | null;
+            /** @enum {string} */
+            status: "pending" | "approved" | "rejected";
+            /** Format: uuid */
+            submitter_id: string;
+            website?: string | null;
+        };
+        PlaceSubmissionRequest: {
+            address?: components["schemas"]["Address"] | null;
+            /** @enum {string|null} */
+            category?: "recording_studio" | "rehearsal_space" | "record_store" | "instrument_store" | null;
+            commercial_or_public?: boolean | null;
+            description?: string | null;
+            location?: components["schemas"]["LatLng"] | null;
+            name?: string | null;
+            phone?: string | null;
+            website?: string | null;
+        };
         PlaceSummary: {
             address: components["schemas"]["Address"];
             category: string;
@@ -334,15 +992,60 @@ export interface components {
             sources: components["schemas"]["PlaceSource"][];
             website?: string | null;
         };
+        PlaceUpdateRequest: {
+            address_line1?: string | null;
+            address_line2?: string | null;
+            /** @enum {string|null} */
+            category?: "recording_studio" | "rehearsal_space" | "record_store" | "instrument_store" | null;
+            description?: string | null;
+            location?: components["schemas"]["LatLng"] | null;
+            name?: string | null;
+            phone?: string | null;
+            website?: string | null;
+        };
+        PublicProfile: {
+            avatar_url?: string | null;
+            bio?: string | null;
+            display_name: string;
+            genres: string[];
+            handle: string;
+            /** Format: uuid */
+            home_metro_id?: string | null;
+            /** Format: uuid */
+            id: string;
+            links: components["schemas"]["UserLink"][];
+            roles: string[];
+        };
+        PublicProfileList: {
+            items: components["schemas"]["PublicProfile"][];
+        };
+        ReviewRequest: {
+            note?: string | null;
+        };
+        SavedItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            saved_at: string;
+            /** @enum {string} */
+            type: "show" | "venue" | "place";
+        };
         Show: {
+            description?: string | null;
             /** Format: double */
             distance_m?: number | null;
+            /** Format: date-time */
+            ends_at?: string | null;
             genre?: string | null;
+            /** Format: uuid */
+            host_user_id?: string | null;
             /** Format: uuid */
             id: string;
             image_url?: string | null;
             /** Format: date */
             local_date: string;
+            location: components["schemas"]["LatLng"];
+            location_precision: string;
             name: string;
             performers: string[];
             /** Format: date-time */
@@ -352,11 +1055,51 @@ export interface components {
             ticket_url?: string | null;
             time_tba: boolean;
             timezone: string;
-            venue: components["schemas"]["VenueSummary"];
+            venue?: components["schemas"]["VenueSummary"] | null;
+        };
+        TargetUser: {
+            /** Format: uuid */
+            user_id: string;
+        };
+        UpdateProfileRequest: {
+            bio?: string | null;
+            display_name?: string | null;
+            genres?: string[] | null;
+            handle?: string | null;
+            /** Format: uuid */
+            home_metro_id?: string | null;
+            links?: components["schemas"]["UserLink"][] | null;
+            roles?: ("band" | "composer" | "dj" | "engineer" | "instrumentalist" | "producer" | "promoter" | "rapper" | "songwriter" | "vocalist")[] | null;
+        };
+        UpdateShowRequest: {
+            description?: string | null;
+            /** Format: date-time */
+            ends_at?: string | null;
+            genre?: string | null;
+            location?: components["schemas"]["LatLng"] | null;
+            name?: string | null;
+            performers?: string[] | null;
+            /** @enum {string|null} */
+            reveal_exact_to?: "nobody" | "friends" | "everyone" | null;
+            /** Format: date-time */
+            starts_at?: string | null;
+            ticket_url?: string | null;
+            /** Format: uuid */
+            venue_id?: string | null;
+            /** @enum {string|null} */
+            visibility?: "public" | "friends" | null;
+            waiver_version?: string | null;
         };
         UserLink: {
             label: string;
             url: string;
+        };
+        UserSummary: {
+            avatar_url?: string | null;
+            display_name: string;
+            handle: string;
+            /** Format: uuid */
+            id: string;
         };
         Venue: {
             address: components["schemas"]["VenueAddress"];
@@ -382,6 +1125,10 @@ export interface components {
             id: string;
             location: components["schemas"]["LatLng"];
             name: string;
+        };
+        Waiver: {
+            url: string;
+            version: string;
         };
     };
     responses: never;
@@ -419,6 +1166,26 @@ export interface operations {
             };
         };
     };
+    login: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                provider: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Found */
+            302: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     logout: {
         parameters: {
             query?: never;
@@ -427,6 +1194,254 @@ export interface operations {
                 "X-Audionekt-Client": "bff";
             };
             path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    blocks: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageBlockedUser"];
+                };
+            };
+        };
+    };
+    block: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TargetUser"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    unblock: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    friends: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageFriend"];
+                };
+            };
+        };
+    };
+    requests: {
+        parameters: {
+            query?: {
+                direction?: "incoming" | "outgoing";
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageFriendRequest"];
+                };
+            };
+        };
+    };
+    request: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TargetUser"];
+            };
+        };
+        responses: {
+            /** @description Their pending request accepted */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FriendshipView"];
+                };
+            };
+            /** @description Request sent */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FriendshipView"];
+                };
+            };
+        };
+    };
+    cancel: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    accept: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FriendshipView"];
+                };
+            };
+        };
+    };
+    decline: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    unfriend: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path: {
+                userId: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -456,6 +1471,182 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
+    update_1: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProfileRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
+    myClaims: {
+        parameters: {
+            query?: {
+                /** @description 1 to 200, default 50 */
+                limit?: number;
+                /** @description next_cursor of the previous page */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PagePlaceClaim"];
+                };
+            };
+        };
+    };
+    list_1: {
+        parameters: {
+            query?: {
+                type?: "show" | "venue" | "place";
+                /** @description 1 to 200, default 50 */
+                limit?: number;
+                /** @description next_cursor of the previous page */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageSavedItem"];
+                };
+            };
+        };
+    };
+    save: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path: {
+                type: "show" | "venue" | "place";
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    unsave: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path: {
+                type: "show" | "venue" | "place";
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    mine: {
+        parameters: {
+            query?: {
+                /** @description 1 to 200, default 50 */
+                limit?: number;
+                /** @description next_cursor of the previous page */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageHostedShow"];
+                };
+            };
+        };
+    };
+    mySubmissions: {
+        parameters: {
+            query?: {
+                /** @description 1 to 200, default 50 */
+                limit?: number;
+                /** @description next_cursor of the previous page */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PagePlaceSubmission"];
                 };
             };
         };
@@ -568,6 +1759,199 @@ export interface operations {
             };
         };
     };
+    pendingClaims: {
+        parameters: {
+            query?: {
+                /** @description 1 to 200, default 50 */
+                limit?: number;
+                /** @description next_cursor of the previous page */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PagePlaceClaim"];
+                };
+            };
+        };
+    };
+    approveClaim: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlaceClaim"];
+                };
+            };
+        };
+    };
+    rejectClaim: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlaceClaim"];
+                };
+            };
+        };
+    };
+    submit: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceSubmissionRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlaceSubmission"];
+                };
+            };
+        };
+    };
+    pendingSubmissions: {
+        parameters: {
+            query?: {
+                /** @description 1 to 200, default 50 */
+                limit?: number;
+                /** @description next_cursor of the previous page */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PagePlaceSubmission"];
+                };
+            };
+        };
+    };
+    approveSubmission: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlaceSubmission"];
+                };
+            };
+        };
+    };
+    rejectSubmission: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlaceSubmission"];
+                };
+            };
+        };
+    };
     get: {
         parameters: {
             query?: never;
@@ -586,6 +1970,64 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PlaceDetail"];
+                };
+            };
+        };
+    };
+    update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlaceDetail"];
+                };
+            };
+        };
+    };
+    claim: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceClaimRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlaceClaim"];
                 };
             };
         };
@@ -637,6 +2079,53 @@ export interface operations {
             };
         };
     };
+    createShow: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateShowRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["HostedShow"];
+                };
+            };
+        };
+    };
+    waiver: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Waiver"];
+                };
+            };
+        };
+    };
     show: {
         parameters: {
             query?: never;
@@ -655,6 +2144,127 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Show"];
+                };
+            };
+        };
+    };
+    updateShow: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateShowRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["HostedShow"];
+                };
+            };
+        };
+    };
+    cancelShow: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["HostedShow"];
+                };
+            };
+        };
+    };
+    batch: {
+        parameters: {
+            query: {
+                /** @description Comma-separated user ids, at most 200 */
+                ids: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PublicProfileList"];
+                };
+            };
+        };
+    };
+    byHandle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handle: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PublicProfile"];
+                };
+            };
+        };
+    };
+    get_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PublicProfile"];
                 };
             };
         };

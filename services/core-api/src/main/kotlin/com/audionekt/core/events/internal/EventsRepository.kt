@@ -16,6 +16,9 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeParseException
 import java.util.UUID
 
+/** Venue reads (`has_upcoming_shows`) count only listed shows, like the venue tiles. */
+private const val PUBLIC_SOURCE = "s.source <> 'user'"
+
 val STATUSES = setOf("scheduled", "postponed", "rescheduled", "cancelled")
 
 /** Structured postal address for a venue. */
@@ -88,9 +91,22 @@ data class Show(
     val ticketUrl: String?,
     /** Optional promotional image URL. */
     val imageUrl: String?,
-    /** Venue where the show takes place. */
-    val venue: VenueSummary,
-    /** Metres from `near` to the venue; only when `near` is given. */
+    /** The venue; null for a user-created show at a private location. */
+    val venue: VenueSummary?,
+    /**
+     * Where the show is, as far as the viewer may know: the venue's point, or for a private
+     * location the exact point (host, or allowed by `reveal_exact_to`) or the approximate public one.
+     */
+    val location: LatLng,
+    /** `exact` or `approximate` (a private location's public point, 200 to 400 m off). */
+    val locationPrecision: String,
+    /** Host of a user-created show; null for listed (Ticketmaster) shows. */
+    val hostUserId: UUID?,
+    /** User-created shows only. */
+    val description: String?,
+    /** User-created shows only, when the host gave one. */
+    val endsAt: OffsetDateTime?,
+    /** Metres from `near` to [location]; only when `near` is given. */
     @get:JsonInclude(JsonInclude.Include.NON_NULL) val distanceM: Double?,
 )
 
@@ -118,12 +134,15 @@ class EventsRepository(
         v.address_line1, v.address_line2, v.city, v.state, v.postal_code, v.country, v.url, v.image_url
         """
 
-    private val showColumns =
+    private fun showColumns(viewer: ViewerSql) =
         """
         s.id, s.name, s.starts_at, s.local_date, s.timezone, s.time_tba, s.status, s.genre, s.sub_genre,
-        s.performers, s.ticket_url, s.image_url,
-        v.id AS venue_id, v.name AS venue_name, ST_Y(v.location::geometry) AS lat, ST_X(v.location::geometry) AS lng
+        s.performers, s.ticket_url, s.image_url, s.host_user_id, s.description, s.ends_at,
+        v.id AS venue_id, v.name AS venue_name, ST_Y(v.location::geometry) AS venue_lat, ST_X(v.location::geometry) AS venue_lng,
+        ST_Y(${viewer.point}::geometry) AS lat, ST_X(${viewer.point}::geometry) AS lng, ${viewer.exact} AS exact
         """
+
+    private val showsFrom = "FROM shows s LEFT JOIN venues v ON v.id = s.venue_id"
 
     fun venues(
         area: Area?,
@@ -139,7 +158,7 @@ class EventsRepository(
             params["upcoming_now"] = now
             val upcoming =
                 "EXISTS (SELECT 1 FROM shows s WHERE s.venue_id = v.id AND ${TimeWindow.notBefore("s", "upcoming_now")} " +
-                    "AND s.status <> 'cancelled')"
+                    "AND s.status <> 'cancelled' AND $PUBLIC_SOURCE)"
             where += if (it) upcoming else "NOT $upcoming"
         }
         if (area is Area.Near) {
@@ -191,14 +210,21 @@ class EventsRepository(
             .optional()
             .orElse(null)
 
+    /**
+     * Shows [viewer] may see. Area filters and distance use the point they may see, never a
+     * private exact point they may not, or the filter itself would leak it.
+     */
     fun shows(
+        viewer: Viewer,
         filter: ShowFilter,
         area: Area?,
         cursor: String?,
         limit: Int,
     ): Page<Show> {
         val params = mutableMapOf<String, Any>("limit" to limit + 1, "statuses" to filter.statuses)
-        val where = mutableListOf("s.status IN (:statuses)")
+        val sql = viewer.sql(params)
+        val showColumns = showColumns(sql)
+        val where = mutableListOf("s.status IN (:statuses)", sql.visible)
         where += filter.window.conditions("s", params)
         if (filter.genres.isNotEmpty()) {
             where += "lower(s.genre) IN (:genres)"
@@ -208,11 +234,11 @@ class EventsRepository(
             where += "s.venue_id IN (:venue_ids)"
             params["venue_ids"] = it
         }
-        area?.let { where += it.condition("v.location", params) }
-        val from = "FROM shows s JOIN venues v ON v.id = s.venue_id"
+        area?.let { where += it.condition(sql.point, params) }
+        val from = showsFrom
 
         if (area is Area.Near) {
-            val distance = area.distance("v.location", params)
+            val distance = area.distance(sql.point, params)
             Cursor.decode(cursor, "distance")?.let {
                 where += "($distance, s.id) > (:cursor_distance, :cursor_id)"
                 params["cursor_distance"] = it.key.toDoubleOrNull() ?: invalidCursor()
@@ -247,23 +273,55 @@ class EventsRepository(
         return Cursor.page(rows, limit) { Cursor("starts_at", it.startsAt.toString(), it.id) }
     }
 
-    fun showsByIds(ids: List<UUID>): List<Show> =
-        Ids.ordered(
+    fun showsByIds(
+        viewer: Viewer,
+        ids: List<UUID>,
+    ): List<Show> {
+        val params = mutableMapOf<String, Any>("ids" to ids)
+        val sql = viewer.sql(params)
+        return Ids.ordered(
             ids,
             jdbc
-                .sql("SELECT $showColumns FROM shows s JOIN venues v ON v.id = s.venue_id WHERE s.id IN (:ids)")
-                .param("ids", ids)
+                .sql("SELECT ${showColumns(sql)} $showsFrom WHERE s.id IN (:ids) AND ${sql.visible}")
+                .params(params)
                 .query { rs, _ -> show(rs, null) }
                 .list(),
         ) { it.id }
+    }
 
-    fun show(id: UUID): Show? =
-        jdbc
-            .sql("SELECT $showColumns FROM shows s JOIN venues v ON v.id = s.venue_id WHERE s.id = :id")
-            .param("id", id)
+    fun show(
+        viewer: Viewer,
+        id: UUID,
+    ): Show? {
+        val params = mutableMapOf<String, Any>("id" to id)
+        val sql = viewer.sql(params)
+        return jdbc
+            .sql("SELECT ${showColumns(sql)} $showsFrom WHERE s.id = :id AND ${sql.visible}")
+            .params(params)
             .query { rs, _ -> show(rs, null) }
             .optional()
             .orElse(null)
+    }
+
+    fun visibleShowIds(
+        viewer: Viewer,
+        ids: Collection<UUID>,
+    ): Set<UUID> {
+        val params = mutableMapOf<String, Any>("ids" to ids)
+        val sql = viewer.sql(params)
+        return jdbc
+            .sql("SELECT s.id $showsFrom WHERE s.id IN (:ids) AND ${sql.visible}")
+            .params(params)
+            .query { rs, _ -> rs.getObject("id", UUID::class.java) }
+            .set()
+    }
+
+    fun existingVenueIds(ids: Collection<UUID>): Set<UUID> =
+        jdbc
+            .sql("SELECT id FROM venues WHERE id IN (:ids)")
+            .param("ids", ids)
+            .query { rs, _ -> rs.getObject("id", UUID::class.java) }
+            .set()
 
     private fun venue(
         rs: ResultSet,
@@ -304,11 +362,14 @@ class EventsRepository(
             performers,
             rs.getString("ticket_url"),
             rs.getString("image_url"),
-            VenueSummary(
-                rs.getObject("venue_id", UUID::class.java),
-                rs.getString("venue_name"),
-                LatLng(rs.getDouble("lat"), rs.getDouble("lng")),
-            ),
+            rs.getObject("venue_id", UUID::class.java)?.let {
+                VenueSummary(it, rs.getString("venue_name"), LatLng(rs.getDouble("venue_lat"), rs.getDouble("venue_lng")))
+            },
+            LatLng(rs.getDouble("lat"), rs.getDouble("lng")),
+            if (rs.getBoolean("exact")) "exact" else "approximate",
+            rs.getObject("host_user_id", UUID::class.java),
+            rs.getString("description"),
+            rs.getObject("ends_at", OffsetDateTime::class.java),
             distance,
         )
     }

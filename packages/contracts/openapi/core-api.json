@@ -24,6 +24,72 @@
         },
         "type" : "object"
       },
+      "BlockedUser" : {
+        "properties" : {
+          "created_at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "user" : {
+            "$ref" : "#/components/schemas/UserSummary"
+          }
+        },
+        "required" : [ "created_at", "user" ],
+        "type" : "object"
+      },
+      "CreateShowRequest" : {
+        "properties" : {
+          "description" : {
+            "type" : [ "string", "null" ]
+          },
+          "ends_at" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "genre" : {
+            "type" : [ "string", "null" ]
+          },
+          "location" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/LatLng"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "name" : {
+            "type" : [ "string", "null" ]
+          },
+          "performers" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "reveal_exact_to" : {
+            "enum" : [ "nobody", "friends", "everyone" ],
+            "type" : [ "string", "null" ]
+          },
+          "starts_at" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "ticket_url" : {
+            "type" : [ "string", "null" ]
+          },
+          "venue_id" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "visibility" : {
+            "enum" : [ "public", "friends" ],
+            "type" : [ "string", "null" ]
+          },
+          "waiver_version" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
       "DevLoginRequest" : {
         "properties" : {
           "handle" : {
@@ -40,6 +106,152 @@
           }
         },
         "required" : [ "diy-shows" ],
+        "type" : "object"
+      },
+      "Friend" : {
+        "properties" : {
+          "since" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "user" : {
+            "$ref" : "#/components/schemas/UserSummary"
+          }
+        },
+        "required" : [ "since", "user" ],
+        "type" : "object"
+      },
+      "FriendRequest" : {
+        "properties" : {
+          "created_at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "user" : {
+            "$ref" : "#/components/schemas/UserSummary"
+          }
+        },
+        "required" : [ "created_at", "id", "user" ],
+        "type" : "object"
+      },
+      "FriendshipView" : {
+        "properties" : {
+          "accepted_at" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "created_at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "user" : {
+            "$ref" : "#/components/schemas/UserSummary"
+          }
+        },
+        "required" : [ "created_at", "id", "status", "user" ],
+        "type" : "object"
+      },
+      "HostedShow" : {
+        "properties" : {
+          "created_at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "description" : {
+            "type" : [ "string", "null" ]
+          },
+          "ends_at" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "genre" : {
+            "type" : [ "string", "null" ]
+          },
+          "host_user_id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "local_date" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "location_exact" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/LatLng"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "location_public" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/LatLng"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "performers" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "reveal_exact_to" : {
+            "type" : "string"
+          },
+          "starts_at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "ticket_url" : {
+            "type" : [ "string", "null" ]
+          },
+          "timezone" : {
+            "type" : "string"
+          },
+          "updated_at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "venue" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/VenueSummary"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "visibility" : {
+            "type" : "string"
+          },
+          "waiver_accepted_at" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "waiver_version" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "created_at", "host_user_id", "id", "local_date", "name", "performers", "reveal_exact_to", "starts_at", "status", "timezone", "updated_at", "visibility" ],
         "type" : "object"
       },
       "LatLng" : {
@@ -165,6 +377,66 @@
         "required" : [ "name", "slug" ],
         "type" : "object"
       },
+      "PageBlockedUser" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/BlockedUser"
+            },
+            "type" : "array"
+          },
+          "next_cursor" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "items" ],
+        "type" : "object"
+      },
+      "PageFriend" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Friend"
+            },
+            "type" : "array"
+          },
+          "next_cursor" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "items" ],
+        "type" : "object"
+      },
+      "PageFriendRequest" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/FriendRequest"
+            },
+            "type" : "array"
+          },
+          "next_cursor" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "items" ],
+        "type" : "object"
+      },
+      "PageHostedShow" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/HostedShow"
+            },
+            "type" : "array"
+          },
+          "next_cursor" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "items" ],
+        "type" : "object"
+      },
       "PageNeighborhoodSummary" : {
         "properties" : {
           "items" : {
@@ -180,11 +452,56 @@
         "required" : [ "items" ],
         "type" : "object"
       },
+      "PagePlaceClaim" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PlaceClaim"
+            },
+            "type" : "array"
+          },
+          "next_cursor" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "items" ],
+        "type" : "object"
+      },
+      "PagePlaceSubmission" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PlaceSubmission"
+            },
+            "type" : "array"
+          },
+          "next_cursor" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "items" ],
+        "type" : "object"
+      },
       "PagePlaceSummary" : {
         "properties" : {
           "items" : {
             "items" : {
               "$ref" : "#/components/schemas/PlaceSummary"
+            },
+            "type" : "array"
+          },
+          "next_cursor" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "items" ],
+        "type" : "object"
+      },
+      "PageSavedItem" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SavedItem"
             },
             "type" : "array"
           },
@@ -225,6 +542,53 @@
         "required" : [ "items" ],
         "type" : "object"
       },
+      "PlaceClaim" : {
+        "properties" : {
+          "claimant_id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "created_at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "evidence" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "place_id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "place_name" : {
+            "type" : "string"
+          },
+          "review_note" : {
+            "type" : [ "string", "null" ]
+          },
+          "reviewed_at" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "status" : {
+            "enum" : [ "pending", "approved", "rejected" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "claimant_id", "created_at", "evidence", "id", "place_id", "place_name", "status" ],
+        "type" : "object"
+      },
+      "PlaceClaimRequest" : {
+        "properties" : {
+          "evidence" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
       "PlaceDetail" : {
         "properties" : {
           "address" : {
@@ -232,6 +596,13 @@
           },
           "category" : {
             "type" : "string"
+          },
+          "claimed_at" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "description" : {
+            "type" : [ "string", "null" ]
           },
           "id" : {
             "format" : "uuid",
@@ -284,6 +655,101 @@
         "required" : [ "attribution", "last_synced_at", "license", "source", "source_id" ],
         "type" : "object"
       },
+      "PlaceSubmission" : {
+        "properties" : {
+          "address" : {
+            "$ref" : "#/components/schemas/Address"
+          },
+          "category" : {
+            "type" : "string"
+          },
+          "created_at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "description" : {
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "location" : {
+            "$ref" : "#/components/schemas/LatLng"
+          },
+          "metro" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : [ "string", "null" ]
+          },
+          "place_id" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "review_note" : {
+            "type" : [ "string", "null" ]
+          },
+          "reviewed_at" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "status" : {
+            "enum" : [ "pending", "approved", "rejected" ],
+            "type" : "string"
+          },
+          "submitter_id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "website" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "address", "category", "created_at", "id", "location", "metro", "name", "status", "submitter_id" ],
+        "type" : "object"
+      },
+      "PlaceSubmissionRequest" : {
+        "properties" : {
+          "address" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/Address"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "category" : {
+            "enum" : [ "recording_studio", "rehearsal_space", "record_store", "instrument_store" ],
+            "type" : [ "string", "null" ]
+          },
+          "commercial_or_public" : {
+            "type" : [ "boolean", "null" ]
+          },
+          "description" : {
+            "type" : [ "string", "null" ]
+          },
+          "location" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/LatLng"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "name" : {
+            "type" : [ "string", "null" ]
+          },
+          "phone" : {
+            "type" : [ "string", "null" ]
+          },
+          "website" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
       "PlaceSummary" : {
         "properties" : {
           "address" : {
@@ -322,13 +788,140 @@
         "required" : [ "address", "category", "id", "location", "name", "sources" ],
         "type" : "object"
       },
+      "PlaceUpdateRequest" : {
+        "properties" : {
+          "address_line1" : {
+            "type" : [ "string", "null" ]
+          },
+          "address_line2" : {
+            "type" : [ "string", "null" ]
+          },
+          "category" : {
+            "enum" : [ "recording_studio", "rehearsal_space", "record_store", "instrument_store" ],
+            "type" : [ "string", "null" ]
+          },
+          "description" : {
+            "type" : [ "string", "null" ]
+          },
+          "location" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/LatLng"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "name" : {
+            "type" : [ "string", "null" ]
+          },
+          "phone" : {
+            "type" : [ "string", "null" ]
+          },
+          "website" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
+      "PublicProfile" : {
+        "properties" : {
+          "avatar_url" : {
+            "type" : [ "string", "null" ]
+          },
+          "bio" : {
+            "type" : [ "string", "null" ]
+          },
+          "display_name" : {
+            "type" : "string"
+          },
+          "genres" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "handle" : {
+            "type" : "string"
+          },
+          "home_metro_id" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "links" : {
+            "items" : {
+              "$ref" : "#/components/schemas/UserLink"
+            },
+            "type" : "array"
+          },
+          "roles" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "display_name", "genres", "handle", "id", "links", "roles" ],
+        "type" : "object"
+      },
+      "PublicProfileList" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PublicProfile"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "items" ],
+        "type" : "object"
+      },
+      "ReviewRequest" : {
+        "properties" : {
+          "note" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
+      "SavedItem" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "saved_at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "type" : {
+            "enum" : [ "show", "venue", "place" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "saved_at", "type" ],
+        "type" : "object"
+      },
       "Show" : {
         "properties" : {
+          "description" : {
+            "type" : [ "string", "null" ]
+          },
           "distance_m" : {
             "format" : "double",
             "type" : [ "number", "null" ]
           },
+          "ends_at" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
           "genre" : {
+            "type" : [ "string", "null" ]
+          },
+          "host_user_id" : {
+            "format" : "uuid",
             "type" : [ "string", "null" ]
           },
           "id" : {
@@ -340,6 +933,12 @@
           },
           "local_date" : {
             "format" : "date",
+            "type" : "string"
+          },
+          "location" : {
+            "$ref" : "#/components/schemas/LatLng"
+          },
+          "location_precision" : {
             "type" : "string"
           },
           "name" : {
@@ -371,10 +970,115 @@
             "type" : "string"
           },
           "venue" : {
-            "$ref" : "#/components/schemas/VenueSummary"
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/VenueSummary"
+            }, {
+              "type" : "null"
+            } ]
           }
         },
-        "required" : [ "id", "local_date", "name", "performers", "starts_at", "status", "time_tba", "timezone", "venue" ],
+        "required" : [ "id", "local_date", "location", "location_precision", "name", "performers", "starts_at", "status", "time_tba", "timezone" ],
+        "type" : "object"
+      },
+      "TargetUser" : {
+        "properties" : {
+          "user_id" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "user_id" ],
+        "type" : "object"
+      },
+      "UpdateProfileRequest" : {
+        "properties" : {
+          "bio" : {
+            "maxLength" : 500,
+            "type" : [ "string", "null" ]
+          },
+          "display_name" : {
+            "type" : [ "string", "null" ]
+          },
+          "genres" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "handle" : {
+            "type" : [ "string", "null" ]
+          },
+          "home_metro_id" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "links" : {
+            "items" : {
+              "$ref" : "#/components/schemas/UserLink"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "roles" : {
+            "items" : {
+              "enum" : [ "band", "composer", "dj", "engineer", "instrumentalist", "producer", "promoter", "rapper", "songwriter", "vocalist" ],
+              "type" : "string"
+            },
+            "type" : [ "array", "null" ]
+          }
+        },
+        "type" : "object"
+      },
+      "UpdateShowRequest" : {
+        "properties" : {
+          "description" : {
+            "type" : [ "string", "null" ]
+          },
+          "ends_at" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "genre" : {
+            "type" : [ "string", "null" ]
+          },
+          "location" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/LatLng"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "name" : {
+            "type" : [ "string", "null" ]
+          },
+          "performers" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "reveal_exact_to" : {
+            "enum" : [ "nobody", "friends", "everyone" ],
+            "type" : [ "string", "null" ]
+          },
+          "starts_at" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "ticket_url" : {
+            "type" : [ "string", "null" ]
+          },
+          "venue_id" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "visibility" : {
+            "enum" : [ "public", "friends" ],
+            "type" : [ "string", "null" ]
+          },
+          "waiver_version" : {
+            "type" : [ "string", "null" ]
+          }
+        },
         "type" : "object"
       },
       "UserLink" : {
@@ -387,6 +1091,25 @@
           }
         },
         "required" : [ "label", "url" ],
+        "type" : "object"
+      },
+      "UserSummary" : {
+        "properties" : {
+          "avatar_url" : {
+            "type" : [ "string", "null" ]
+          },
+          "display_name" : {
+            "type" : "string"
+          },
+          "handle" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "display_name", "handle", "id" ],
         "type" : "object"
       },
       "Venue" : {
@@ -456,6 +1179,18 @@
         },
         "required" : [ "id", "location", "name" ],
         "type" : "object"
+      },
+      "Waiver" : {
+        "properties" : {
+          "url" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "url", "version" ],
+        "type" : "object"
       }
     }
   },
@@ -504,6 +1239,27 @@
         "tags" : [ "auth" ]
       }
     },
+    "/auth/login/{provider}" : {
+      "get" : {
+        "description" : "The provider redirects back to /auth/callback/{provider}, which signs the user in (or links the provider when already signed in) and redirects to AUTH_SUCCESS_REDIRECT, with an auth_error query parameter on failure. 404 when the provider is not configured.",
+        "operationId" : "login",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "provider",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "302" : {
+            "description" : "Found"
+          }
+        },
+        "summary" : "Start signing in with Discord or Twitch; redirects to the provider",
+        "tags" : [ "auth" ]
+      }
+    },
     "/auth/logout" : {
       "post" : {
         "operationId" : "logout",
@@ -526,6 +1282,356 @@
         "tags" : [ "auth" ]
       }
     },
+    "/blocks" : {
+      "get" : {
+        "operationId" : "blocks",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageBlockedUser"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Users you blocked, most recent first",
+        "tags" : [ "social" ]
+      },
+      "post" : {
+        "description" : "Ends any friendship or pending request between you, either way, and stops new ones. To them, you become invisible. Blocking an already-blocked user is a no-op.",
+        "operationId" : "block",
+        "parameters" : [ {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TargetUser"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Block a user",
+        "tags" : [ "social" ]
+      }
+    },
+    "/blocks/{userId}" : {
+      "delete" : {
+        "operationId" : "unblock",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Unblock a user",
+        "tags" : [ "social" ]
+      }
+    },
+    "/friends" : {
+      "get" : {
+        "operationId" : "friends",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageFriend"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Your friends, most recent first",
+        "tags" : [ "social" ]
+      }
+    },
+    "/friends/requests" : {
+      "get" : {
+        "operationId" : "requests",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "direction",
+          "required" : false,
+          "schema" : {
+            "default" : "incoming",
+            "enum" : [ "incoming", "outgoing" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageFriendRequest"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Your pending friend requests, newest first",
+        "tags" : [ "social" ]
+      },
+      "post" : {
+        "description" : "201 with the new request. If that user already sent you one, this accepts it instead: 200 with the friendship. 404 for unknown users and users who blocked you; 409 if you blocked them, are already friends or already sent a request.",
+        "operationId" : "request",
+        "parameters" : [ {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TargetUser"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FriendshipView"
+                }
+              }
+            },
+            "description" : "Their pending request accepted"
+          },
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FriendshipView"
+                }
+              }
+            },
+            "description" : "Request sent"
+          }
+        },
+        "summary" : "Send a friend request",
+        "tags" : [ "social" ]
+      }
+    },
+    "/friends/requests/{id}" : {
+      "delete" : {
+        "operationId" : "cancel",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Cancel a friend request you sent",
+        "tags" : [ "social" ]
+      }
+    },
+    "/friends/requests/{id}/accept" : {
+      "post" : {
+        "operationId" : "accept",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FriendshipView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Accept a friend request you received",
+        "tags" : [ "social" ]
+      }
+    },
+    "/friends/requests/{id}/decline" : {
+      "post" : {
+        "operationId" : "decline",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Decline a friend request you received",
+        "tags" : [ "social" ]
+      }
+    },
+    "/friends/{userId}" : {
+      "delete" : {
+        "operationId" : "unfriend",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Unfriend a user",
+        "tags" : [ "social" ]
+      }
+    },
     "/me" : {
       "get" : {
         "operationId" : "me",
@@ -543,6 +1649,274 @@
         },
         "summary" : "The currently signed-in user",
         "tags" : [ "auth" ]
+      },
+      "patch" : {
+        "operationId" : "update_1",
+        "parameters" : [ {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateProfileRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Edit the signed-in user's profile",
+        "tags" : [ "users" ]
+      }
+    },
+    "/me/claims" : {
+      "get" : {
+        "operationId" : "myClaims",
+        "parameters" : [ {
+          "description" : "1 to 200, default 50",
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "next_cursor of the previous page",
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PagePlaceClaim"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "My place claims, newest first",
+        "tags" : [ "places" ]
+      }
+    },
+    "/me/saved" : {
+      "get" : {
+        "description" : "Items that no longer exist or that you may no longer see (e.g. a friends-only show after unfriending) are left out, so a page can hold fewer than limit items; follow next_cursor.",
+        "operationId" : "list_1",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "type",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "show", "venue", "place" ],
+            "type" : "string"
+          }
+        }, {
+          "description" : "1 to 200, default 50",
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "next_cursor of the previous page",
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageSavedItem"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "My saved items, newest first: types and ids only",
+        "tags" : [ "social" ]
+      }
+    },
+    "/me/saved/{type}/{id}" : {
+      "delete" : {
+        "operationId" : "unsave",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "type",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "show", "venue", "place" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Unsave an item (idempotent)",
+        "tags" : [ "social" ]
+      },
+      "put" : {
+        "operationId" : "save",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "type",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "show", "venue", "place" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Save a show, venue or place (idempotent); 404 unless it exists and you may see it",
+        "tags" : [ "social" ]
+      }
+    },
+    "/me/shows" : {
+      "get" : {
+        "operationId" : "mine",
+        "parameters" : [ {
+          "description" : "1 to 200, default 50",
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "next_cursor of the previous page",
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageHostedShow"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Shows I host, cancelled ones included, latest start first (diy-shows flag; 404 when off)",
+        "tags" : [ "events" ]
+      }
+    },
+    "/me/submissions" : {
+      "get" : {
+        "operationId" : "mySubmissions",
+        "parameters" : [ {
+          "description" : "1 to 200, default 50",
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "next_cursor of the previous page",
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PagePlaceSubmission"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "My place submissions, newest first",
+        "tags" : [ "places" ]
       }
     },
     "/metros/nearest" : {
@@ -743,6 +2117,306 @@
         "tags" : [ "places" ]
       }
     },
+    "/places/claims/pending" : {
+      "get" : {
+        "operationId" : "pendingClaims",
+        "parameters" : [ {
+          "description" : "1 to 200, default 50",
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "next_cursor of the previous page",
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PagePlaceClaim"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Admin: pending claims, oldest first",
+        "tags" : [ "places" ]
+      }
+    },
+    "/places/claims/{id}/approve" : {
+      "post" : {
+        "operationId" : "approveClaim",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReviewRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlaceClaim"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Admin: approve a claim, making the claimant a manager",
+        "tags" : [ "places" ]
+      }
+    },
+    "/places/claims/{id}/reject" : {
+      "post" : {
+        "operationId" : "rejectClaim",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReviewRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlaceClaim"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Admin: reject a claim with a note",
+        "tags" : [ "places" ]
+      }
+    },
+    "/places/submissions" : {
+      "post" : {
+        "description" : "Commercial or public locations only (commercial_or_public must be true). A likely duplicate of an existing place (same category, within 75 m, similar name) is a 409 with existing_place_id.",
+        "operationId" : "submit",
+        "parameters" : [ {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PlaceSubmissionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlaceSubmission"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Submit a missing place for review",
+        "tags" : [ "places" ]
+      }
+    },
+    "/places/submissions/pending" : {
+      "get" : {
+        "operationId" : "pendingSubmissions",
+        "parameters" : [ {
+          "description" : "1 to 200, default 50",
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "next_cursor of the previous page",
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PagePlaceSubmission"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Admin: pending submissions, oldest first",
+        "tags" : [ "places" ]
+      }
+    },
+    "/places/submissions/{id}/approve" : {
+      "post" : {
+        "operationId" : "approveSubmission",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReviewRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlaceSubmission"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Admin: approve a submission, creating the place (409 if it now duplicates one)",
+        "tags" : [ "places" ]
+      }
+    },
+    "/places/submissions/{id}/reject" : {
+      "post" : {
+        "operationId" : "rejectSubmission",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReviewRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlaceSubmission"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Admin: reject a submission with a note",
+        "tags" : [ "places" ]
+      }
+    },
     "/places/{id}" : {
       "get" : {
         "operationId" : "get",
@@ -769,10 +2443,103 @@
         },
         "summary" : "A place with its sources, licenses and attribution",
         "tags" : [ "places" ]
+      },
+      "patch" : {
+        "operationId" : "update",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PlaceUpdateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlaceDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Edit a place: managers change description, website, phone and address lines; admins also name, category and location",
+        "tags" : [ "places" ]
+      }
+    },
+    "/places/{id}/claims" : {
+      "post" : {
+        "operationId" : "claim",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PlaceClaimRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlaceClaim"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Claim a place you run; one pending claim per place (409)",
+        "tags" : [ "places" ]
       }
     },
     "/shows" : {
       "get" : {
+        "description" : "User-created shows are included only when diy-shows is on for the caller and they may see the show: public ones, or friends-only ones of a friend, never across a block. A private location is the approximate public point (location_precision approximate) unless the caller hosts it or reveal_exact_to allows them; area filters and distance use that same point.",
         "operationId" : "shows",
         "parameters" : [ {
           "description" : "lat,lng; needs radius_m",
@@ -905,12 +2672,70 @@
             "description" : "OK"
           }
         },
-        "summary" : "Shows in a window and area; sorted by start time, or by venue distance with near",
+        "summary" : "Shows in a window and area; sorted by start time, or by distance with near",
+        "tags" : [ "events" ]
+      },
+      "post" : {
+        "description" : "At a known venue (venue_id) or at a private location (location, plus the current waiver_version). The response is the host's view, with both the exact and the public point.",
+        "operationId" : "createShow",
+        "parameters" : [ {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateShowRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HostedShow"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Post a show (diy-shows flag; 404 when off for the caller)",
+        "tags" : [ "events" ]
+      }
+    },
+    "/shows/waiver" : {
+      "get" : {
+        "operationId" : "waiver",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Waiver"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The waiver hosts accept for private-location shows. 404 when diy-shows is off for the caller",
         "tags" : [ "events" ]
       }
     },
     "/shows/{id}" : {
       "get" : {
+        "description" : "User-created shows are included only when diy-shows is on for the caller and they may see the show: public ones, or friends-only ones of a friend, never across a block. A private location is the approximate public point (location_precision approximate) unless the caller hosts it or reveal_exact_to allows them; area filters and distance use that same point.",
         "operationId" : "show",
         "parameters" : [ {
           "in" : "path",
@@ -933,8 +2758,177 @@
             "description" : "OK"
           }
         },
-        "summary" : "A show, whatever its status",
+        "summary" : "A show, whatever its status; 404 when the caller may not see it",
         "tags" : [ "events" ]
+      },
+      "patch" : {
+        "description" : "The public point is regenerated only when the exact point moves more than 50 m (configurable), so repeated small edits can't be averaged to find the real spot.",
+        "operationId" : "updateShow",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateShowRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HostedShow"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Edit your show (host only; diy-shows flag)",
+        "tags" : [ "events" ]
+      }
+    },
+    "/shows/{id}/cancel" : {
+      "post" : {
+        "operationId" : "cancelShow",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HostedShow"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cancel your show (host only; diy-shows flag)",
+        "tags" : [ "events" ]
+      }
+    },
+    "/users" : {
+      "get" : {
+        "operationId" : "batch",
+        "parameters" : [ {
+          "description" : "Comma-separated user ids, at most 200",
+          "in" : "query",
+          "name" : "ids",
+          "required" : true,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PublicProfileList"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Public profiles for up to 200 ids, in request order, skipping unknown ids",
+        "tags" : [ "users" ]
+      }
+    },
+    "/users/by-handle/{handle}" : {
+      "get" : {
+        "operationId" : "byHandle",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "handle",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PublicProfile"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A user's public profile by handle, case-insensitively",
+        "tags" : [ "users" ]
+      }
+    },
+    "/users/{id}" : {
+      "get" : {
+        "operationId" : "get_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PublicProfile"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A user's public profile",
+        "tags" : [ "users" ]
       }
     },
     "/venues" : {
@@ -1064,6 +3058,7 @@
     },
     "/venues/{id}/shows" : {
       "get" : {
+        "description" : "User-created shows are included only when diy-shows is on for the caller and they may see the show: public ones, or friends-only ones of a friend, never across a block. A private location is the approximate public point (location_precision approximate) unless the caller hosts it or reveal_exact_to allows them; area filters and distance use that same point.",
         "operationId" : "venueShows",
         "parameters" : [ {
           "in" : "path",

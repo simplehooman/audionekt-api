@@ -61,3 +61,16 @@ class UnauthorizedException(
         ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, detail),
         null,
     )
+
+/**
+ * Hides users from a viewer, e.g. a blocker from the user they blocked. Other modules implement
+ * it (social does, with blocks) so the users module applies it without depending on them. Hidden
+ * users' profiles 404 and they are left out of profile lists.
+ */
+fun interface UserVisibility {
+    /** The subset of [userIds] that [viewerId] must not see. */
+    fun hiddenFrom(
+        viewerId: UUID,
+        userIds: Collection<UUID>,
+    ): Set<UUID>
+}

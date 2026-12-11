@@ -10,21 +10,35 @@ export interface RecordedRequest {
   path: string;
   query: URLSearchParams;
   headers: http.IncomingHttpHeaders;
+  body: string;
 }
 
-export type Route = (request: RecordedRequest) => { status: number; body?: unknown; contentType?: string };
+export type Route = (request: RecordedRequest) => {
+  status: number;
+  body?: unknown;
+  contentType?: string;
+  headers?: http.OutgoingHttpHeaders;
+};
 
 /** A stand-in core API on a local port that records every request it gets. */
 export class FakeCoreApi {
   readonly requests: RecordedRequest[] = [];
   readonly routes = new Map<string, Route>();
-  private server = http.createServer((req, res) => {
+  private server = http.createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://fake");
-    const recorded = { method: req.method ?? "GET", path: url.pathname, query: url.searchParams, headers: req.headers };
+    const chunks: Buffer[] = [];
+    for await (const chunk of req) chunks.push(chunk as Buffer);
+    const recorded = {
+      method: req.method ?? "GET",
+      path: url.pathname,
+      query: url.searchParams,
+      headers: req.headers,
+      body: Buffer.concat(chunks).toString(),
+    };
     this.requests.push(recorded);
     const route = this.routes.get(url.pathname);
     const reply = route ? route(recorded) : { status: 404, body: { status: 404, title: "Not Found" } };
-    res.writeHead(reply.status, { "content-type": reply.contentType ?? "application/json" });
+    res.writeHead(reply.status, { "content-type": reply.contentType ?? "application/json", ...reply.headers });
     res.end(reply.body === undefined ? undefined : JSON.stringify(reply.body));
   });
 
@@ -48,6 +62,7 @@ export function testConfig(overrides: Partial<Config> = {}): Config {
     martinBasemap: false,
     production: false,
     logLevel: "silent",
+    rateLimitPerMinute: 1000,
     ...overrides,
   };
 }

@@ -47,6 +47,96 @@ curl 'localhost:8080/places?category=record_store&neighborhood=logan-square'
 curl 'localhost:8080/shows?near=41.8781,-87.6298&radius_m=5000'
 ```
 
+## Sign-in
+
+Discord and Twitch through Spring Security's OAuth2 client ([ADR-0006](../../docs/adr/0006-identity.md)). The browser only talks to the BFF, which proxies `/auth/*` here.
+
+- `GET /auth/login/{discord|twitch}` redirects to the provider. Started while signed in, it links that provider to the current user instead.
+- The provider returns to `{PUBLIC_BASE_URL}/auth/callback/{provider}`, which signs in (creating the user on first login, with a de-duplicated handle from the provider username) and redirects to `AUTH_SUCCESS_REDIRECT`. Failures add `auth_error`: `identity_in_use` (that account already belongs to another user; nothing is merged), `access_denied` (cancelled at the provider) or `login_failed`.
+- Later logins match on `(provider, provider_user_id)` and refresh the provider username and avatar.
+- Scopes: Discord `identify connections`; Twitch none. Verified Discord connections (type, name, visibility) go in `user_connections`; nothing exposes them yet. Provider tokens are used once to read the profile and not stored.
+- A provider with no client id or secret is disabled: `/auth/login/{provider}` returns 404.
+
+Setting up the apps (owner check):
+1. Discord: create an application at <https://discord.com/developers/applications>; under OAuth2 add the redirect `http://localhost:4000/auth/callback/discord` and copy the client id and secret into `.env` as `DISCORD_CLIENT_ID` / `DISCORD_CLIENT_SECRET`.
+2. Twitch: register an application at <https://dev.twitch.tv/console/apps> with the redirect `http://localhost:4000/auth/callback/twitch`, and set `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET`.
+3. `task up`, open `http://localhost:4000/auth/login/discord` (once the BFF proxies `/auth/*`), then `GET /me` with the session cookie.
+
+## Friends and blocks
+
+Session-protected (`social` module). One `friendships` row per pair of users, `requested` then `accepted`.
+
+| Endpoint | Notes |
+| --- | --- |
+| `POST /friends/requests {"user_id"}` | 201 with the request. If they already asked you, accepts theirs: 200 with the friendship. 409 if already friends, already asked, or you blocked them. |
+| `POST /friends/requests/{id}/accept` / `decline` | Addressee only |
+| `DELETE /friends/requests/{id}` | Requester cancels |
+| `DELETE /friends/{user_id}` | Unfriend |
+| `GET /friends` | Most recently accepted first |
+| `GET /friends/requests?direction=incoming\|outgoing` | Pending, newest first; default `incoming` |
+| `POST /blocks {"user_id"}` / `DELETE /blocks/{user_id}` / `GET /blocks` | Idempotent block and unblock |
+
+- Lists page with `limit`/`cursor` like the rest of the API.
+- Targeting yourself is a 400 naming `field: user_id`.
+- Blocking deletes any friendship or pending request between the two, either way, and stops new ones. To the blocked user the blocker doesn't exist: their profile, handle lookup and batch entry 404 or drop out, and requests to them 404. The blocker still sees the blocked user.
+- `social.api.SocialApi` exposes `areFriends(a, b)` and `isBlocked(a, b)` (either direction); `FriendRequested` and `FriendAccepted` are published as Spring application events.
+
+```sh
+curl -X POST localhost:8080/friends/requests -H 'X-Audionekt-Client: bff' -H 'Content-Type: application/json' \
+  -b "AUDIONEKT_SESSION=$ANN" -d "{\"user_id\":\"$BOB_ID\"}"
+curl localhost:8080/friends/requests -b "AUDIONEKT_SESSION=$BOB"
+```
+
+## User-created shows
+
+Behind the `diy-shows` flag ([ADR-0008](../../docs/adr/0008-location-privacy-and-legal.md)); every endpoint here is a 404 when it's off for the caller. They live in `shows` with `source = 'user'` and a host.
+
+| Endpoint | Notes |
+| --- | --- |
+| `GET /shows/waiver` | `{version, url}` of the waiver for private-location shows ([docs/legal/diy-show-waiver-v1.md](../../docs/legal/diy-show-waiver-v1.md), a placeholder until the owner replaces it) |
+| `POST /shows` | 201. Exactly one of `venue_id` (public venue location) or `location` (private; needs the current `waiver_version`). |
+| `PATCH /shows/{id}` | Host only. Absent fields are unchanged; `description`, `ends_at`, `genre`, `ticket_url` clear with null. |
+| `POST /shows/{id}/cancel` | Host only; idempotent. A cancelled show can't be edited (409). |
+
+- Validation: `name` 1–120, `description` ≤ 2000, `starts_at` in the future, `ends_at` after it, the point (or venue) inside a known metro, `visibility` `public|friends`, `reveal_exact_to` `nobody|friends|everyone`, `https` `ticket_url`.
+- A private location is stored as `location_exact` plus `location_public`, a random point 200–400 m away. It's regenerated only when the exact point moves more than 50 m (or drifts out of that band), so repeated edits can't be averaged. Tune with `audionekt.diy-shows.*`.
+- These responses (and `GET /me/shows`, what I host, cancelled included, latest first) are the host's view, with both points. Nobody else gets them.
+- Public reads (`/shows`, `/shows/{id}`, `/shows?ids=`, `/venues/{id}/shows`) include user shows only when `diy-shows` is on for the viewer and they may see the show: `public` ones, or `friends` ones of a friend, never across a block either way.
+- Every show has `location` and `location_precision`. The point is the venue's (`exact`), or for a private location the exact point only for the host or when `reveal_exact_to` allows (`friends`, `everyone`); everyone else gets the public point (`approximate`). Area filters and distance sorting use that same point, so a filter can't find the exact spot.
+- Venue lists (`has_upcoming_shows`) and the `venues` tiles never count user shows.
+
+```sh
+curl -X POST localhost:8080/shows -H 'X-Audionekt-Client: bff' -H 'Content-Type: application/json' -b "AUDIONEKT_SESSION=$HOST" \
+  -d '{"name":"Basement show","starts_at":"2027-01-15T02:00:00Z","location":{"lat":41.9231,"lng":-87.7093},"waiver_version":"v1"}'
+```
+
+## Saved items
+
+A signed-in user's watchlist of shows, venues and places (`saved_items`, owned by `social`).
+
+| Endpoint | Notes |
+| --- | --- |
+| `PUT /me/saved/{type}/{id}` | 204, idempotent. `type` is `show`, `venue` or `place`; 404 unless the item exists and you may see it (the same rules as `GET /shows/{id}`). |
+| `DELETE /me/saved/{type}/{id}` | 204, idempotent. |
+| `GET /me/saved?type=&limit=&cursor=` | Newest first, `{type, id, saved_at}` only; the BFF fills in details. |
+
+Visibility is re-checked on every read: a saved show you can no longer see (unfriended, blocked, `diy-shows` off) or an item that no longer exists is left out but stays saved, so a page can hold fewer than `limit` items. Follow `next_cursor` until it's null.
+
+## Place submissions and claims
+
+Users grow the places layer ([ADR-0007](../../docs/adr/0007-data-ingestion.md)); admins (`ADMIN_IDENTITIES`) moderate.
+
+| Endpoint | Who | Notes |
+| --- | --- | --- |
+| `POST /places/submissions` | signed in | 201 `pending`. `commercial_or_public` must be `true`: no homes. A likely duplicate (same metro and category, within 75 m, `pg_trgm` similarity ≥ 0.6, the ingestion matcher's rules; `audionekt.places.match.*`) is a 409 with `existing_place_id`. |
+| `POST /places/{id}/claims` | signed in | 201 `pending`, with `evidence`. One pending claim per user per place; managers can't claim again (409). |
+| `GET /places/submissions/pending`, `GET /places/claims/pending` | admin | Oldest first. |
+| `POST /places/submissions/{id}/approve` | admin | Creates the place with a `place_sources` row `source = 'user'`; 409 if a place now duplicates it. |
+| `POST /places/claims/{id}/approve` | admin | Adds the claimant to `place_managers` and sets `claimed_at`. |
+| `POST /places/{submissions,claims}/{id}/reject` | admin | `note` required. Only `pending` ones can be reviewed (409). |
+| `PATCH /places/{id}` | managers, admins | Managers: `description`, `website`, `phone`, `address_line1`, `address_line2` (null clears). `name`, `category`, `location`: admins only (403). |
+| `GET /me/submissions`, `GET /me/claims` | signed in | Mine, newest first, with `status` and the `review_note`. |
+
 ## Feature flags
 
 Flags are evaluated only here (ADR-0008), with LaunchDarkly's server-side Java SDK, through the `FeatureFlags` component in the root package `com.audionekt.core` (outside the five modules, so any module can use it). Every flag is a `Flag` entry with its LaunchDarkly key and is off by default. `GET /me` returns them as `features`, e.g. `"features": { "diy-shows": false }`.

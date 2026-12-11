@@ -38,6 +38,8 @@ function show(id: string, venueId: string, extra: Partial<Schemas["Show"]> = {})
     ticket_url: null,
     image_url: null,
     venue: { id: venueId, name: `Venue ${venueId.slice(-1)}`, location: { lat: 41.9, lng: -87.7 } },
+    location: { lat: 41.9, lng: -87.7 },
+    location_precision: "exact",
     ...extra,
   };
 }
@@ -48,7 +50,7 @@ const shows = [show("s1", V1), show("s2", V2), show("s3", V1), show("s4", V1), s
 /** `/shows` filtered by venue_ids like the core API, one page. */
 function showsByVenue(query: URLSearchParams) {
   const ids = query.getAll("venue_ids");
-  const items = shows.filter((s) => ids.length === 0 || ids.includes(s.venue.id)).slice(0, Number(query.get("limit") ?? 50));
+  const items = shows.filter((s) => ids.length === 0 || ids.includes(s.venue?.id ?? "")).slice(0, Number(query.get("limit") ?? 50));
   return { status: 200, body: { items, next_cursor: query.get("limit") === "1" ? "next" : null } satisfies Schemas["PageShow"] };
 }
 
@@ -258,5 +260,37 @@ describe("shows", () => {
     expect(found.body).toEqual({ data: { show: { name: "Show s1", status: "CANCELLED" } } });
     const missing = await bff.graphql('{ show(id: "s2") { name } }');
     expect(missing.body).toEqual({ data: { show: null } });
+  });
+
+  it("serves user-created shows at private locations with the location the core API decided", async () => {
+    const privateShow = show("p1", V1, {
+      venue: null,
+      host_user_id: "00000000-0000-4000-8000-00000000000a",
+      location: { lat: 41.923456, lng: -87.712345 },
+      location_precision: "approximate",
+    });
+    core.routes.set("/shows", () => ({ status: 200, body: { items: [show("s1", V1), privateShow, show("s2", V2)], next_cursor: null } }));
+    core.routes.set("/shows/p1", () => ({ status: 200, body: privateShow }));
+    core.routes.set("/venues", () => ({ status: 200, body: { items: venues, next_cursor: null } }));
+
+    const listed = await bff.graphql("{ shows { nodes { id venue { id } location { lat lng } locationPrecision isUserCreated } } }");
+    expect(listed.body).toEqual({
+      data: {
+        shows: {
+          nodes: [
+            { id: "s1", venue: { id: V1 }, location: { lat: 41.9, lng: -87.7 }, locationPrecision: "EXACT", isUserCreated: false },
+            { id: "p1", venue: null, location: { lat: 41.923456, lng: -87.712345 }, locationPrecision: "APPROXIMATE", isUserCreated: true },
+            { id: "s2", venue: { id: V2 }, location: { lat: 41.9, lng: -87.7 }, locationPrecision: "EXACT", isUserCreated: false },
+          ],
+        },
+      },
+    });
+    // A venue's shows are the ones at that venue; the private show isn't at one.
+    const byVenue = await bff.graphql("{ venues { nodes { id shows { nodes { id } } } } }");
+    expect(byVenue.body.errors).toBeUndefined();
+    expect(JSON.stringify(byVenue.body)).not.toContain("p1");
+    expect((await bff.graphql('{ show(id: "p1") { id venue { id } locationPrecision } }')).body).toEqual({
+      data: { show: { id: "p1", venue: null, locationPrecision: "APPROXIMATE" } },
+    });
   });
 });

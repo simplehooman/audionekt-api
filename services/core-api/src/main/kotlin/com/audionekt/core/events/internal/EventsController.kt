@@ -27,6 +27,12 @@ private const val SHOW_IDS =
     "Comma-separated show ids, at most 200: returns those shows, whatever their date or status, in this order, " +
         "skipping unknown ids, on one page. Can't be combined with other parameters"
 
+private const val SHOW_VISIBILITY =
+    "User-created shows are included only when diy-shows is on for the caller and they may see the show: " +
+        "public ones, or friends-only ones of a friend, never across a block. A private location is the approximate " +
+        "public point (location_precision approximate) unless the caller hosts it or reveal_exact_to allows them; " +
+        "area filters and distance use that same point."
+
 /** REST endpoints for querying venues and shows. */
 @RestController
 @Tag(name = "events")
@@ -35,6 +41,8 @@ class EventsController(
     private val places: PlacesApi,
     /** Repository serving venue and show queries. */
     private val repository: EventsRepository,
+    /** Resolves the current viewer's visibility and feature-flag permissions. */
+    private val viewers: Viewers,
 ) {
     @GetMapping("/venues")
     @Operation(summary = "Venues in one area; sorted by distance with near, else by name")
@@ -76,7 +84,10 @@ class EventsController(
     ): Venue = repository.venue(id) ?: throw NotFoundException("no venue $id")
 
     @GetMapping("/venues/{id}/shows")
-    @Operation(summary = "A venue's shows in a window, by start time; cancelled shows excluded unless asked for")
+    @Operation(
+        summary = "A venue's shows in a window, by start time; cancelled shows excluded unless asked for",
+        description = SHOW_VISIBILITY,
+    )
     fun venueShows(
         @PathVariable id: UUID,
         @Parameter(description = FROM) @RequestParam(required = false) from: String?,
@@ -87,11 +98,14 @@ class EventsController(
     ): Page<Show> {
         val filter = filter(from, to, status, null).copy(venueIds = setOf(id))
         repository.venue(id) ?: throw NotFoundException("no venue $id")
-        return repository.shows(filter, null, cursor, Limit.of(limit))
+        return repository.shows(viewers.current(), filter, null, cursor, Limit.of(limit))
     }
 
     @GetMapping("/shows")
-    @Operation(summary = "Shows in a window and area; sorted by start time, or by venue distance with near")
+    @Operation(
+        summary = "Shows in a window and area; sorted by start time, or by distance with near",
+        description = SHOW_VISIBILITY,
+    )
     fun shows(
         @Parameter(description = "lat,lng; needs radius_m") @RequestParam(required = false) near: String?,
         @Parameter(description = "Metres from near, 1 to 50000") @RequestParam("radius_m", required = false) radiusM: Int?,
@@ -126,18 +140,18 @@ class EventsController(
                         "cursor" to cursor,
                     ),
             )
-            return Page(repository.showsByIds(it), null)
+            return Page(repository.showsByIds(viewers.current(), it), null)
         }
         val filter = filter(from, to, status, genre).copy(venueIds = Ids.parse(venueIds, "venue_ids")?.toSet())
         val area = places.resolveArea(AreaParams(near, radiusM, bbox, neighborhood, metro))
-        return repository.shows(filter, area, cursor, Limit.of(limit))
+        return repository.shows(viewers.current(), filter, area, cursor, Limit.of(limit))
     }
 
     @GetMapping("/shows/{id}")
-    @Operation(summary = "A show, whatever its status")
+    @Operation(summary = "A show, whatever its status; 404 when the caller may not see it", description = SHOW_VISIBILITY)
     fun show(
         @PathVariable id: UUID,
-    ): Show = repository.show(id) ?: throw NotFoundException("no show $id")
+    ): Show = repository.show(viewers.current(), id) ?: throw NotFoundException("no show $id")
 
     private fun areaParams(
         near: String?,

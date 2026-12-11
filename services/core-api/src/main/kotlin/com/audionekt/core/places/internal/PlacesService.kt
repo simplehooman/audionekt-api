@@ -3,9 +3,12 @@ package com.audionekt.core.places.internal
 import com.audionekt.core.places.api.Area
 import com.audionekt.core.places.api.AreaParams
 import com.audionekt.core.places.api.InvalidParameterException
+import com.audionekt.core.places.api.LatLng
+import com.audionekt.core.places.api.MetroRef
 import com.audionekt.core.places.api.Neighborhood
 import com.audionekt.core.places.api.PlacesApi
 import org.springframework.stereotype.Service
+import java.util.UUID
 
 /** Internal implementation of [PlacesApi] backed by [PlacesRepository]. */
 @Service
@@ -25,4 +28,8 @@ class PlacesService(
     }
 
     override fun resolveArea(params: AreaParams): Area? = Area.parse(params, ::findNeighborhood)
+
+    override fun metroContaining(point: LatLng): MetroRef? = repository.metroContaining(point)
+
+    override fun existingPlaceIds(ids: Collection<UUID>): Set<UUID> = if (ids.isEmpty()) emptySet() else repository.existingPlaceIds(ids)
 }

@@ -21,6 +21,15 @@ generates:
         Venue: ../models.js#VenueModel
         Show: ../models.js#ShowModel
         PageInfo: ../models.js#PageInfoModel
+        User: ../models.js#UserModel
+        Viewer: ../models.js#ViewerModel
+        Friend: ../models.js#FriendModel
+        FriendRequest: ../models.js#FriendRequestModel
+        Block: ../models.js#BlockModel
+        SavedItem: ../models.js#SavedItemModel
+        PlaceSubmission: ../models.js#PlaceSubmissionModel
+        PlaceClaim: ../models.js#PlaceClaimModel
+        ModerationQueue: ../models.js#ModerationQueueModel
       scalars:
         DateTime: string
         Date: string

@@ -9,14 +9,16 @@ import { unwrapResolverError } from "@apollo/server/errors";
 import { expressMiddleware } from "@as-integrations/express5";
 import cors from "cors";
 import express from "express";
+import { authProxy } from "./authProxy.js";
 import type { Config } from "./config.js";
 import type { Context } from "./context.js";
-import { createCoreApi } from "./coreApi.js";
+import { createCoreApi, sessionFrom } from "./coreApi.js";
 import { createLoaders } from "./loaders.js";
 import type { Resolvers } from "./generated/graphql.js";
 import { typeDefs } from "./generated/schema.js";
 import { depthLimit, firstLimit } from "./limits.js";
 import type { Logger } from "./logger.js";
+import { RateLimiter, rateLimitMutations, rateLimitRequests } from "./rateLimit.js";
 import { resolvers as defaultResolvers } from "./resolvers.js";
 
 /** Origins Apollo Sandbox runs from, allowed outside production so it can call /graphql. */
@@ -49,6 +51,7 @@ export async function createBff({ config, log, resolvers = defaultResolvers, fet
   const app = express();
   app.disable("x-powered-by");
   const httpServer = http.createServer(app);
+  const limiter = new RateLimiter(config.rateLimitPerMinute);
 
   const apollo = new ApolloServer<Context>({
     typeDefs,
@@ -59,7 +62,9 @@ export async function createBff({ config, log, resolvers = defaultResolvers, fet
     plugins: [
       ApolloServerPluginDrainHttpServer({ httpServer }),
       firstLimit<Context>(),
-      config.production ? ApolloServerPluginLandingPageDisabled() : ApolloServerPluginLandingPageLocalDefault(),
+      rateLimitMutations<Context>(limiter),
+      // Sandbox sends the session cookie, so `viewer` works after dev login on this origin.
+      config.production ? ApolloServerPluginLandingPageDisabled() : ApolloServerPluginLandingPageLocalDefault({ includeCookies: true }),
     ],
     formatError: (formatted, error) => {
       if (formatted.extensions?.code !== "INTERNAL_SERVER_ERROR") return formatted;
@@ -110,22 +115,46 @@ export async function createBff({ config, log, resolvers = defaultResolvers, fet
     }
   });
 
+  // Credentialed CORS (the session cookie) for the configured origins only; Sandbox too outside production.
+  const corsOptions = {
+    origin: config.production ? config.corsOrigins : [...config.corsOrigins, ...SANDBOX_ORIGINS],
+    credentials: true,
+  };
+
+  app.use(
+    "/auth",
+    cors(corsOptions),
+    rateLimitRequests(limiter, "auth"),
+    express.raw({ type: () => true, limit: "100kb" }),
+    authProxy({ coreApiUrl: config.coreApiUrl, timeoutMs: config.coreApiTimeoutMs, fetch }),
+  );
+
   app.use(
     "/graphql",
-    cors({ origin: config.production ? config.corsOrigins : [...config.corsOrigins, ...SANDBOX_ORIGINS] }),
+    cors(corsOptions),
     express.json({ limit: "100kb" }),
     expressMiddleware(apollo, {
-      context: async ({ res }) => {
+      context: async ({ req, res }) => {
         const requestId = res.locals.requestId as string;
         const requestLog = res.locals.log as Logger;
+        // A new client per request carries this request's session; loaders are per request, so
+        // cached data never crosses users.
         const coreApi = createCoreApi({
           baseUrl: config.coreApiUrl,
           requestId,
+          session: sessionFrom(req.get("cookie")),
           timeoutMs: config.coreApiTimeoutMs,
           log: requestLog,
           fetch,
         });
-        return { requestId, log: requestLog, config, coreApi, loaders: createLoaders(coreApi, requestLog) };
+        return {
+          requestId,
+          ip: req.ip ?? "unknown",
+          log: requestLog,
+          config,
+          coreApi,
+          loaders: createLoaders(coreApi, requestLog),
+        };
       },
     }),
   );

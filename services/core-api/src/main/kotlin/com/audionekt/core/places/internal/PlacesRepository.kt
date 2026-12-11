@@ -4,6 +4,7 @@ import com.audionekt.core.places.api.Area
 import com.audionekt.core.places.api.Cursor
 import com.audionekt.core.places.api.Ids
 import com.audionekt.core.places.api.LatLng
+import com.audionekt.core.places.api.MetroRef
 import com.audionekt.core.places.api.Neighborhood
 import com.audionekt.core.places.api.Page
 import com.fasterxml.jackson.annotation.JsonInclude
@@ -88,6 +89,10 @@ data class PlaceDetail(
     val metro: String,
     /** Open data sources backing this place, with license and attribution. */
     val sources: List<PlaceSource>,
+    /** Set by the place's managers. */
+    val description: String? = null,
+    /** When a claim on it was first approved; null while nobody manages it. */
+    val claimedAt: OffsetDateTime? = null,
 )
 
 /** Metro area returned by `GET /metros/nearest`, including distance from the query point. */
@@ -201,11 +206,24 @@ class PlacesRepository(
     fun find(id: UUID): PlaceDetail? {
         val sources = sources(listOf(id))[id].orEmpty()
         return jdbc
-            .sql("SELECT $columns, m.slug AS metro FROM places p JOIN metros m ON m.id = p.metro_id WHERE p.id = :id")
-            .param("id", id)
+            .sql(
+                "SELECT $columns, m.slug AS metro, p.description, p.claimed_at FROM places p JOIN metros m ON m.id = p.metro_id WHERE p.id = :id",
+            ).param("id", id)
             .query { rs, _ ->
                 val s = summary(rs, null)
-                PlaceDetail(s.id, s.name, s.category, s.location, s.address, s.website, s.phone, rs.getString("metro"), sources)
+                PlaceDetail(
+                    s.id,
+                    s.name,
+                    s.category,
+                    s.location,
+                    s.address,
+                    s.website,
+                    s.phone,
+                    rs.getString("metro"),
+                    sources,
+                    rs.getString("description"),
+                    rs.getObject("claimed_at", OffsetDateTime::class.java),
+                )
             }.optional()
             .orElse(null)
     }
@@ -279,6 +297,28 @@ class PlacesRepository(
                 )
             }.optional()
             .orElse(null)
+
+    fun metroContaining(point: LatLng): MetroRef? =
+        jdbc
+            .sql(
+                """
+                SELECT id, slug, timezone FROM metros
+                WHERE ST_Covers(bounds, ST_SetSRID(ST_MakePoint(:lng, :lat), 4326))
+                ORDER BY ST_Area(bounds), slug
+                LIMIT 1
+                """,
+            ).param("lat", point.lat)
+            .param("lng", point.lng)
+            .query { rs, _ -> MetroRef(rs.getObject("id", UUID::class.java), rs.getString("slug"), rs.getString("timezone")) }
+            .optional()
+            .orElse(null)
+
+    fun existingPlaceIds(ids: Collection<UUID>): Set<UUID> =
+        jdbc
+            .sql("SELECT id FROM places WHERE id IN (:ids)")
+            .param("ids", ids)
+            .query { rs, _ -> rs.getObject("id", UUID::class.java) }
+            .set()
 
     fun metroExists(slug: String): Boolean =
         jdbc

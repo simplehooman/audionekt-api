@@ -7,9 +7,11 @@ import type { Logger } from "./logger.js";
 export interface Context {
   /** Request correlation identifier propagated to logs and core API calls. */
   requestId: string;
+  /** The client's IP, for rate limits. */
+  ip: string;
   /** Child logger bound to this request's correlation id. */
   log: Logger;
-  /** Typed core API client configured for this request. */
+  /** Carries the caller's session cookie and `X-Audionekt-Client: bff` on every call. */
   coreApi: CoreApi;
   /** Request-scoped DataLoaders. */
   loaders: Loaders;
