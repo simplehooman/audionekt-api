@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://audionekt.com/contracts/events/envelope.v1.json",
+  "title": "Event envelope v1",
+  "description": "Wraps every event published on the audionekt.events exchange (ADR-0005). The routing key equals `type`.",
+  "type": "object",
+  "required": [
+    "id",
+    "type",
+    "version",
+    "occurred_at",
+    "producer",
+    "data"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Unique event ID. Consumers record it to ignore redeliveries."
+    },
+    "type": {
+      "type": "string",
+      "pattern": "^[a-z]+(_[a-z]+)*(\\.[a-z]+(_[a-z]+)*)+$",
+      "description": "Event type, e.g. `show.updated`. Also the routing key."
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Schema version of `data` for this type."
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the change happened (UTC, RFC 3339)."
+    },
+    "producer": {
+      "type": "string",
+      "enum": [
+        "core-api",
+        "ingestion"
+      ],
+      "description": "Service that published the event."
+    },
+    "data": {
+      "type": "object",
+      "description": "Event-specific payload, defined by the `<type>.v<version>.json` schema."
+    }
+  }
+}

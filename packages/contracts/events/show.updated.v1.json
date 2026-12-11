@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://audionekt.com/contracts/events/show.updated.v1.json",
+  "title": "show.updated v1",
+  "description": "A show's status (other than to cancelled) or start time changed. Published by ingestion; consumed by core-api.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "envelope.v1.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "show.updated"
+    },
+    "version": {
+      "const": 1
+    },
+    "data": {
+      "type": "object",
+      "required": [
+        "show_id",
+        "venue_id",
+        "source",
+        "changes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "show_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Show ID (core API `shows.id`)."
+        },
+        "venue_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid",
+          "description": "Venue ID; null for a user-created show at a private location."
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "ticketmaster",
+            "user"
+          ],
+          "description": "Where the show comes from."
+        },
+        "changes": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "description": "The fields that changed, each with its old and new value.",
+          "properties": {
+            "status": {
+              "type": "object",
+              "required": [
+                "from",
+                "to"
+              ],
+              "additionalProperties": false,
+              "description": "Status change.",
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "enum": [
+                    "scheduled",
+                    "postponed",
+                    "rescheduled",
+                    "cancelled"
+                  ],
+                  "description": "Value before the change."
+                },
+                "to": {
+                  "type": "string",
+                  "enum": [
+                    "scheduled",
+                    "postponed",
+                    "rescheduled"
+                  ],
+                  "description": "Status after the change. A change to cancelled is a `show.cancelled` event instead."
+                }
+              }
+            },
+            "starts_at": {
+              "type": "object",
+              "required": [
+                "from",
+                "to"
+              ],
+              "additionalProperties": false,
+              "description": "Start time change (a reschedule).",
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "Value before the change."
+                },
+                "to": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "Value after the change."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

@@ -1,0 +1,18 @@
+{
+  "id": "0f8c6f3e-6f3b-4a7e-9a52-3c1f0e1d2b01",
+  "type": "notification.created",
+  "version": 1,
+  "occurred_at": "2026-12-11T18:30:00Z",
+  "producer": "core-api",
+  "data": {
+    "notification_id": "7d1b4a32-2b9e-4d3c-8f1a-5e6c7d8e9f00",
+    "user_id": "2c9f1e4b-8a7d-4c3b-9e2f-1a0b3c4d5e6f",
+    "kind": "friend_requested",
+    "created_at": "2026-12-11T18:30:00Z",
+    "summary": {
+      "actor_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+      "actor_handle": "lakeshore-tapes",
+      "lat": 41.88
+    }
+  }
+}
