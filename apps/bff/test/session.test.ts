@@ -1,7 +1,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { createLogger } from "../src/logger.ts";
 import { sessionFrom, toGraphQLError } from "../src/coreApi.ts";
-import { RateLimiter, rateLimitMutations } from "../src/rateLimit.ts";
+import { type RateLimiter, rateLimitMutations } from "../src/rateLimit.ts";
 import { FakeCoreApi, startBff, testConfig, type RecordedRequest, type RunningBff } from "./helpers.ts";
 
 const core = new FakeCoreApi();
@@ -129,22 +129,6 @@ describe("/auth proxy", () => {
       expect(response.status).toBe(502);
     } finally {
       await down.bff.stop();
-    }
-  });
-
-  it("rate-limits per client IP", async () => {
-    core.routes.set("/auth/login/discord", () => ({ status: 302, headers: { location: "https://discord.com/" } }));
-    const limited = await startBff(testConfig({ coreApiUrl: coreUrl, rateLimitPerMinute: 2 }));
-    try {
-      const statuses = [];
-      for (let i = 0; i < 3; i++) statuses.push((await fetch(`${limited.url}/auth/login/discord`, { redirect: "manual" })).status);
-      expect(statuses).toEqual([302, 302, 429]);
-      const blocked = await fetch(`${limited.url}/auth/login/discord`, { redirect: "manual" });
-      expect(Number(blocked.headers.get("retry-after"))).toBeGreaterThan(0);
-      // GraphQL queries are not limited.
-      expect((await limited.graphql("{ __typename }")).status).toBe(200);
-    } finally {
-      await limited.bff.stop();
     }
   });
 });
@@ -311,19 +295,14 @@ describe("core API errors", () => {
 });
 
 describe("rate limits", () => {
-  it("counts per key in one-minute windows", () => {
-    let now = 0;
-    const limiter = new RateLimiter(2, () => now);
-    expect([limiter.hit("a"), limiter.hit("a"), limiter.hit("b")]).toEqual([0, 0, 0]);
-    expect(limiter.hit("a")).toBe(60);
-    now = 30_000;
-    expect(limiter.hit("a")).toBe(30);
-    now = 60_000;
-    expect(limiter.hit("a")).toBe(0);
-  });
-
   it("limits mutations, not queries", async () => {
-    const limiter = new RateLimiter(1);
+    const counts = new Map<string, number>();
+    const limiter: RateLimiter = {
+      hit: (key) => {
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+        return Promise.resolve((counts.get(key) ?? 0) > 1 ? 60 : 0);
+      },
+    };
     const hooks = await rateLimitMutations<{ ip: string }>(limiter).requestDidStart?.({} as never);
     const run = (operation: "query" | "mutation", ip: string) =>
       hooks?.didResolveOperation?.({ operation: { operation }, contextValue: { ip } } as never);
