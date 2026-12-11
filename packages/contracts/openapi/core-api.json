@@ -349,6 +349,10 @@
           "center" : {
             "$ref" : "#/components/schemas/LatLng"
           },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
           "name" : {
             "type" : "string"
           },
@@ -359,7 +363,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "center", "name", "slug", "timezone" ],
+        "required" : [ "center", "id", "name", "slug", "timezone" ],
         "type" : "object"
       },
       "NeighborhoodSummary" : {
@@ -427,6 +431,21 @@
           "items" : {
             "items" : {
               "$ref" : "#/components/schemas/HostedShow"
+            },
+            "type" : "array"
+          },
+          "next_cursor" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "items" ],
+        "type" : "object"
+      },
+      "PageMetroDetail" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MetroDetail"
             },
             "type" : "array"
           },
@@ -1916,6 +1935,37 @@
           }
         },
         "summary" : "My place submissions, newest first",
+        "tags" : [ "places" ]
+      }
+    },
+    "/metros" : {
+      "get" : {
+        "operationId" : "metros",
+        "parameters" : [ {
+          "description" : "Comma-separated metro ids, at most 200: returns those metros in this order, skipping unknown ids",
+          "in" : "query",
+          "name" : "ids",
+          "required" : true,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageMetroDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Metros by id, e.g. to resolve a profile's home_metro_id",
         "tags" : [ "places" ]
       }
     },

@@ -109,8 +109,10 @@ data class Metro(
     val distanceM: Double,
 )
 
-/** Metro area detail returned by `GET /metros/{slug}`. */
+/** Metro area detail returned by `GET /metros/{slug}` and `GET /metros?ids=`. */
 data class MetroDetail(
+    /** Metro id, as in a profile's `home_metro_id`. */
+    val id: UUID,
     /** URL-safe metro identifier (for example, `chicago`). */
     val slug: String,
     /** Metro display name. */
@@ -256,19 +258,35 @@ class PlacesRepository(
         return map { it.copy(sources = byPlace[it.id].orEmpty()) }
     }
 
+    private val metroColumns = "id, slug, name, timezone, ST_Y(center::geometry) AS lat, ST_X(center::geometry) AS lng"
+
     fun metro(slug: String): MetroDetail? =
         jdbc
-            .sql("SELECT slug, name, timezone, ST_Y(center::geometry) AS lat, ST_X(center::geometry) AS lng FROM metros WHERE slug = :slug")
+            .sql("SELECT $metroColumns FROM metros WHERE slug = :slug")
             .param("slug", slug)
-            .query { rs, _ ->
-                MetroDetail(
-                    rs.getString("slug"),
-                    rs.getString("name"),
-                    rs.getString("timezone"),
-                    LatLng(rs.getDouble("lat"), rs.getDouble("lng")),
-                )
-            }.optional()
+            .query { rs, _ -> metroDetail(rs) }
+            .optional()
             .orElse(null)
+
+    /** Metros in [ids], in that order, skipping unknown ids. */
+    fun metrosByIds(ids: List<UUID>): List<MetroDetail> =
+        Ids.ordered(
+            ids,
+            jdbc
+                .sql("SELECT $metroColumns FROM metros WHERE id IN (:ids)")
+                .param("ids", ids)
+                .query { rs, _ -> metroDetail(rs) }
+                .list(),
+        ) { it.id }
+
+    private fun metroDetail(rs: ResultSet) =
+        MetroDetail(
+            rs.getObject("id", UUID::class.java),
+            rs.getString("slug"),
+            rs.getString("name"),
+            rs.getString("timezone"),
+            LatLng(rs.getDouble("lat"), rs.getDouble("lng")),
+        )
 
     fun nearestMetro(
         point: LatLng,

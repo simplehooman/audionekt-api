@@ -309,6 +309,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/metros": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Metros by id, e.g. to resolve a profile's home_metro_id */
+        get: operations["metros"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/metros/nearest": {
         parameters: {
             query?: never;
@@ -849,6 +866,8 @@ export interface components {
         };
         MetroDetail: {
             center: components["schemas"]["LatLng"];
+            /** Format: uuid */
+            id: string;
             name: string;
             slug: string;
             timezone: string;
@@ -872,6 +891,10 @@ export interface components {
         };
         PageHostedShow: {
             items: components["schemas"]["HostedShow"][];
+            next_cursor?: string | null;
+        };
+        PageMetroDetail: {
+            items: components["schemas"]["MetroDetail"][];
             next_cursor?: string | null;
         };
         PageNeighborhoodSummary: {
@@ -1647,6 +1670,29 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PagePlaceSubmission"];
+                };
+            };
+        };
+    };
+    metros: {
+        parameters: {
+            query: {
+                /** @description Comma-separated metro ids, at most 200: returns those metros in this order, skipping unknown ids */
+                ids: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageMetroDetail"];
                 };
             };
         };

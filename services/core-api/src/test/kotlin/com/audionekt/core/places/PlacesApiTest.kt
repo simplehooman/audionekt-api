@@ -264,8 +264,28 @@ class PlacesApiTest : IntegrationTest() {
         assertEquals(41.8781, chicago["center"]["lat"].asDouble(), 1e-6)
         assertEquals(-87.6298, chicago["center"]["lng"].asDouble(), 1e-6)
         assertTrue(!chicago.has("distance_m"))
+        assertEquals(chicagoId(), UUID.fromString(chicago["id"].asString()))
         problem("/metros/atlantis", 404)
     }
+
+    @Test
+    fun `metros by id come back in order, skipping unknown ids`() {
+        val chicago = chicagoId()
+        val unknown = UUID.randomUUID()
+        val page = getJson("/metros?ids=$unknown,$chicago,$chicago")
+        assertEquals(listOf("chicago"), page["items"].list().map { it["slug"].asString() })
+        assertEquals(chicago.toString(), page["items"][0]["id"].asString())
+        assertEquals("America/Chicago", page["items"][0]["timezone"].asString())
+        assertTrue(page["next_cursor"].isNull)
+        assertEquals(0, getJson("/metros?ids=$unknown")["items"].size())
+        val tooMany = List(201) { UUID.randomUUID() }.joinToString(",")
+        for (url in listOf("/metros?ids=$tooMany", "/metros?ids=", "/metros?ids=nope")) {
+            assertEquals("ids", problem(url, 400)["parameter"].asString(), url)
+        }
+        problem("/metros", 400)
+    }
+
+    private fun chicagoId(): UUID = jdbc.sql("SELECT id FROM metros WHERE slug = 'chicago'").query(UUID::class.java).single()
 
     @Test
     fun `nearest metro snaps within 150 km and 404s beyond`() {
