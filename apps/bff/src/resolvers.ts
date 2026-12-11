@@ -2,10 +2,10 @@ import type { GraphQLResolveInfo } from "graphql";
 import { areaQuery } from "./area.js";
 import { connection, emptyConnection } from "./connection.js";
 import { unwrap, unwrapOrNull, type CoreApi } from "./coreApi.js";
-import type { PlaceCategory, Resolvers, ShowStatus, TimeWindowInput } from "./generated/graphql.js";
+import type { PlaceCategory, Resolvers, ShowStatus, TimeWindowInput, UserRole } from "./generated/graphql.js";
 import type { Logger } from "./logger.js";
 import { mapConfig } from "./mapConfig.js";
-import { atVenue, showsAtVenues, type PlaceModel, type ShowModel, type VenueModel } from "./models.js";
+import { atVenue, showsAtVenues, type PlaceModel, type ShowModel, type UserModel, type VenueModel } from "./models.js";
 import { DateScalar, DateTimeScalar, GeoJSONScalar } from "./scalars.js";
 import { selectedFields, selects } from "./selection.js";
 
@@ -29,6 +29,20 @@ async function venueShows(coreApi: CoreApi, log: Logger, query: Record<string, u
   return connection(showsAtVenues(unwrap(await coreApi.GET("/shows", { params: { query } }), log)));
 }
 
+/** Signed out: the core API answers `/me` with 401. */
+async function viewer(coreApi: CoreApi, log: Logger) {
+  const result = await coreApi.GET("/me");
+  return result.response.status === 401 ? null : unwrap(result, log);
+}
+
+/** Profile fields shared by `User` and `Viewer`. */
+const profileFields = {
+  displayName: ({ display_name }: UserModel) => display_name,
+  bio: ({ bio }: UserModel) => bio ?? null,
+  avatarUrl: ({ avatar_url }: UserModel) => avatar_url ?? null,
+  roles: ({ roles }: UserModel) => roles.map((role) => role.toUpperCase() as UserRole),
+};
+
 function distance(row: { distance_m?: number | null } | object): number | null {
   return "distance_m" in row ? (row.distance_m ?? null) : null;
 }
@@ -38,6 +52,16 @@ export const resolvers: Resolvers = {
   Date: DateScalar,
   GeoJSON: GeoJSONScalar,
   Query: {
+    viewer: (_parent, _args, { coreApi, log }) => viewer(coreApi, log),
+    user: (_parent, { id }, { loaders }) => loaders.user.load(id),
+    userByHandle: async (_parent, { handle }, { coreApi, log, loaders }) => {
+      const user = unwrapOrNull(
+        await coreApi.GET("/users/by-handle/{handle}", { params: { path: { handle } } }),
+        log,
+      );
+      if (user) loaders.user.prime(user.id, user);
+      return user;
+    },
     nearestMetro: async (_parent, { point }, { coreApi, log }) =>
       unwrapOrNull(await coreApi.GET("/metros/nearest", { params: { query: { lat: point.lat, lng: point.lng } } }), log),
     metro: async (_parent, { slug }, { coreApi, log }) =>
@@ -80,6 +104,14 @@ export const resolvers: Resolvers = {
       return show && atVenue(show) ? show : null;
     },
     mapConfig: (_parent, _args, { config }) => mapConfig(config),
+  },
+  User: profileFields,
+  Viewer: {
+    ...profileFields,
+    isAdmin: ({ is_admin }) => is_admin,
+    createdAt: ({ created_at }) => created_at,
+    features: ({ features }) => ({ diyShows: features["diy-shows"] }),
+    user: (me) => me,
   },
   Metro: {
     // geometry=true only when the query selects Neighborhood.boundary.

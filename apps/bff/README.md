@@ -9,6 +9,7 @@ The GraphQL backend-for-frontend ([ADR-0001](../../docs/adr/0001-architecture.md
 | `GET /graphql` | Apollo Sandbox (outside production) |
 | `POST /graphql` | GraphQL |
 | `GET /healthz` | `200 {"status":"ok"}` when the core API's `/actuator/health` is up, otherwise `503` |
+| `/auth/*` | Reverse proxy to the core API's sign-in routes (see [Sessions](#sessions)) |
 
 ## Commands
 
@@ -35,13 +36,40 @@ Environment only; Compose fills these from `.env` (see `.env.example`).
 | `CORE_API_URL` | required | Core API base URL, e.g. `http://core-api:8080` |
 | `MARTIN_PUBLIC_URL` | required | Martin as the browser reaches it; `mapConfig` builds TileJSON URLs from it |
 | `MARTIN_BASEMAP` | `false` | `true` once `task basemap` has run: `mapConfig` then lists Martin's `basemap` source |
-| `CORS_ORIGINS` | none | Comma-separated browser origins allowed to call `/graphql` |
+| `CORS_ORIGINS` | none | Comma-separated browser origins allowed to call `/graphql` and `/auth/*` with credentials |
 | `PORT` | `4000` | |
 | `CORE_API_TIMEOUT_MS` | `5000` | Per core API request |
 | `NODE_ENV` | | `production` turns off introspection, Sandbox and stack traces |
 | `LOG_LEVEL` | `info` | `trace` … `fatal`, or `silent` |
+| `RATE_LIMIT_PER_MINUTE` | `60` | Requests per minute per client IP to `/auth/*`, and GraphQL mutations per minute per IP |
 
 Logs are JSON lines on stdout (pino). Every request gets an `x-request-id` (the caller's, if it sends a sane one, otherwise a UUID). The ID is logged, returned in the response header and forwarded to the core API. `SIGTERM`/`SIGINT` stop accepting connections and let in-flight requests finish.
+
+## Sessions
+
+The core API owns sign-in and sessions ([ADR-0006](../../docs/adr/0006-identity.md)); the browser only talks to the BFF.
+
+- **`/auth/*`** is proxied to the core API as is: `GET /auth/login/{discord|twitch}` (redirect to the provider), `GET /auth/callback/{provider}`, `POST /auth/logout` and `POST /auth/dev-login` (404 unless the core API has `AUTH_DEV_LOGIN=true`). Redirects are not followed; status, `Location` and `Set-Cookie` pass through. The BFF sends `X-Forwarded-Host`, `X-Forwarded-Proto` and `X-Forwarded-For`; the core API builds its OAuth redirect URI from `PUBLIC_BASE_URL`, which should be the BFF's public origin. A `Location` pointing at `CORE_API_URL` is made relative so the browser stays on the BFF.
+- **`X-Audionekt-Client: bff`** is sent on every GraphQL-driven core API call. The `/auth/*` proxy passes the browser's header through but never adds it, so `POST /auth/logout` and `POST /auth/dev-login` need the header from the client. A custom header forces a CORS preflight, which only `CORS_ORIGINS` pass.
+- **Session cookie:** only `AUDIONEKT_SESSION` is forwarded from the browser, on every core API call; other cookies stay with the BFF. Each GraphQL request builds its own client and DataLoaders, so cached data never crosses users.
+- **CORS:** `CORS_ORIGINS` (plus Apollo Sandbox outside production) with `credentials: true`. Apollo's CSRF prevention stays on: GraphQL requests need `content-type: application/json` or an `apollo-require-preflight` header.
+- **Rate limit (temporary):** `RATE_LIMIT_PER_MINUTE` per client IP, in one-minute windows, for `/auth/*` (`429` with `Retry-After`) and for GraphQL mutations (`RATE_LIMITED` error, HTTP 429). Counts live in each process's memory; they move to Redis in Phase 4.
+- **Core API errors:** `401` becomes `UNAUTHENTICATED` and `403` becomes `FORBIDDEN` (in addition to the mapping under [Guardrails and errors](#guardrails-and-errors)).
+
+Trying it locally with `AUTH_DEV_LOGIN=true` in `.env`, from a shell:
+
+```sh
+curl -c jar -H 'content-type: application/json' -H 'x-audionekt-client: bff' \
+  -d '{"handle":"arun"}' http://localhost:4000/auth/dev-login
+curl -b jar -H 'content-type: application/json' -d '{"query":"{ viewer { handle features { diyShows } } }"}' \
+  http://localhost:4000/graphql
+```
+
+In Apollo Sandbox (`http://localhost:4000/graphql`, which includes cookies by default), run the dev login from the devtools console, then query `viewer`:
+
+```js
+await fetch("/auth/dev-login", { method: "POST", headers: { "content-type": "application/json", "x-audionekt-client": "bff" }, body: JSON.stringify({ handle: "arun" }) });
+```
 
 ## Generated code
 
@@ -67,6 +95,9 @@ Resolvers return core API objects (`src/models.ts`, wired up as codegen `mappers
 
 | Field | Core API |
 | --- | --- |
+| `viewer` | `GET /me` with the session cookie; null on `401` (signed out) |
+| `user(id)` | Batched `GET /users?ids=` (DataLoader); null for an unknown, malformed or hidden id |
+| `userByHandle(handle)` | `GET /users/by-handle/{handle}`; null on `404`. Primes the `user` loader |
 | `nearestMetro(point)` | `GET /metros/nearest?lat&lng`; null beyond 150 km |
 | `metro(slug)` | `GET /metros/{slug}` |
 | `Metro.neighborhoods` | `GET /metros/{slug}/neighborhoods`, with `geometry=true` only when the query selects `boundary` |
@@ -93,4 +124,4 @@ Resolvers return core API objects (`src/models.ts`, wired up as codegen `mappers
 
 Vitest, in `test/`. The tests start the BFF on a free port against `FakeCoreApi`, a local HTTP server that records requests. They never call the real stack or anything off the machine. Fixtures are typed with the generated core API schemas, so a contract change breaks them at compile time.
 
-Against the real stack, `task test:stack` asks the running BFF for Logan Square record stores (seeded by ingestion's fixtures) and checks that they come back with their sources. It runs in CI's `infra / stack smoke test`; Vitest stays offline.
+Against the real stack, `task test:stack` asks the running BFF for Logan Square record stores (seeded by ingestion's fixtures) and checks that they come back with their sources. With `AUTH_DEV_LOGIN=true` (as in CI) it also dev-logs in through `/auth/dev-login` and checks that `viewer` returns that user, and null without the cookie. It runs in CI's `infra / stack smoke test`; Vitest stays offline.

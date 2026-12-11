@@ -176,6 +176,7 @@ services:
       # Anything but production keeps introspection and Apollo Sandbox on.
       NODE_ENV: ${BFF_NODE_ENV:-development}
       LOG_LEVEL: ${BFF_LOG_LEVEL:-info}
+      RATE_LIMIT_PER_MINUTE: ${BFF_RATE_LIMIT_PER_MINUTE:-60}
     ports:
       - "127.0.0.1:${BFF_PORT:-4000}:4000"
     depends_on:

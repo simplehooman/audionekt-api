@@ -14,6 +14,7 @@ describe("loadConfig", () => {
       martinBasemap: false,
       production: false,
       logLevel: "info",
+      rateLimitPerMinute: 60,
     });
   });
 
@@ -26,6 +27,7 @@ describe("loadConfig", () => {
       NODE_ENV: "production",
       LOG_LEVEL: "warn",
       MARTIN_BASEMAP: "true",
+      RATE_LIMIT_PER_MINUTE: "5",
     });
     expect(config).toMatchObject({
       port: 4100,
@@ -34,6 +36,7 @@ describe("loadConfig", () => {
       production: true,
       logLevel: "warn",
       martinBasemap: true,
+      rateLimitPerMinute: 5,
     });
   });
 
@@ -45,6 +48,7 @@ describe("loadConfig", () => {
     [{ ...base, PORT: "70000" }, "PORT must be an integer"],
     [{ ...base, LOG_LEVEL: "loud" }, "LOG_LEVEL must be one of"],
     [{ ...base, MARTIN_BASEMAP: "yes" }, "MARTIN_BASEMAP must be one of"],
+    [{ ...base, RATE_LIMIT_PER_MINUTE: "0" }, "RATE_LIMIT_PER_MINUTE must be an integer"],
   ])("rejects bad config %#", (env, message) => {
     expect(() => loadConfig(env)).toThrow(message);
   });

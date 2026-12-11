@@ -28,6 +28,10 @@ export function atVenue(show: Schemas["Show"]): show is ShowModel {
 export function showsAtVenues<P extends { items: Schemas["Show"][] }>(page: P): Omit<P, "items"> & { items: ShowModel[] } {
   return { ...page, items: page.items.filter(atVenue) };
 }
+/** A user's public profile. */
+export type UserModel = Schemas["PublicProfile"];
+/** The signed-in user (`GET /me`). */
+export type ViewerModel = Schemas["MeResponse"];
 /** `endCursor` may be a thunk, so batched `Venue.shows` only fetches a cursor when it is selected. */
 export interface PageInfoModel {
   /** Cursor for the last item in the page, or a lazy loader for it. */

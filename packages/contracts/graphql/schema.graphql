@@ -337,9 +337,117 @@ type MapConfig {
 }
 
 """
+What someone does in music, as listed on their profile.
+"""
+enum UserRole {
+  "A band or group."
+  BAND
+  "Writes music for others to perform."
+  COMPOSER
+  "Plays sets of recorded music."
+  DJ
+  "Records, mixes or masters."
+  ENGINEER
+  "Plays an instrument."
+  INSTRUMENTALIST
+  "Produces records."
+  PRODUCER
+  "Books and promotes shows."
+  PROMOTER
+  "Raps."
+  RAPPER
+  "Writes songs."
+  SONGWRITER
+  "Sings."
+  VOCALIST
+}
+
+"""
+A link on a user's profile, e.g. their Bandcamp page.
+"""
+type UserLink {
+  "What the link is, e.g. `Bandcamp`."
+  label: String!
+  "The URL."
+  url: String!
+}
+
+"""
+A user's public profile. Users who blocked the viewer, or whom the viewer blocked, are not visible.
+"""
+type User {
+  "Stable identifier."
+  id: ID!
+  "Unique handle, e.g. `arun`."
+  handle: String!
+  "The name shown on the profile."
+  displayName: String!
+  "A short bio, or null."
+  bio: String
+  "Avatar image URL, or null."
+  avatarUrl: String
+  "What the user does in music."
+  roles: [UserRole!]!
+  "Genres the user plays or likes, lower-case."
+  genres: [String!]!
+  "Links shown on the profile."
+  links: [UserLink!]!
+}
+
+"""
+Features turned on for the signed-in user. Flags are evaluated by the core API.
+"""
+type ViewerFeatures {
+  "Whether the user may create DIY shows at private locations."
+  diyShows: Boolean!
+}
+
+"""
+The signed-in user: their own profile plus what only they can see.
+"""
+type Viewer {
+  "The user's id."
+  id: ID!
+  "The user's handle."
+  handle: String!
+  "The name shown on the profile."
+  displayName: String!
+  "A short bio, or null."
+  bio: String
+  "Avatar image URL, or null."
+  avatarUrl: String
+  "What the user does in music."
+  roles: [UserRole!]!
+  "Genres the user plays or likes, lower-case."
+  genres: [String!]!
+  "Links shown on the profile."
+  links: [UserLink!]!
+  "Whether the user is an admin (moderation)."
+  isAdmin: Boolean!
+  "When the account was created."
+  createdAt: DateTime!
+  "Features turned on for this user."
+  features: ViewerFeatures!
+  "The same user as everyone else sees them."
+  user: User!
+}
+
+"""
 Read-only entry points.
 """
 type Query {
+  "The signed-in user, or null when signed out."
+  viewer: Viewer
+  "A user by id, or null when they don't exist or are hidden from the viewer."
+  user(
+    "User id."
+    id: ID!
+  ): User
+  "A user by handle, case-insensitively; null when they don't exist or are hidden from the viewer."
+  userByHandle(
+    "Handle, e.g. `arun`."
+    handle: String!
+  ): User
   "The metro closest to a point, or null when no metro is configured."
   nearestMetro(
     "The point to search from, usually the user's location."

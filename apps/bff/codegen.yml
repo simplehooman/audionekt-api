@@ -21,6 +21,8 @@ generates:
         Venue: ../models.js#VenueModel
         Show: ../models.js#ShowModel
         PageInfo: ../models.js#PageInfoModel
+        User: ../models.js#UserModel
+        Viewer: ../models.js#ViewerModel
       scalars:
         DateTime: string
         Date: string
