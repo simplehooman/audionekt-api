@@ -1,0 +1,111 @@
+# Realtime CI. Runs on every PR; jobs only do work when the realtime service (or
+# something its tests build from) changed. Skipped jobs report success, so these job
+# names are safe to mark as required checks:
+#   realtime / lint
+#   realtime / test
+#   realtime / image build (amd64, arm64)
+name: realtime
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: realtime-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: realtime / changes
+    runs-on: ubuntu-latest
+    outputs:
+      realtime: ${{ steps.filter.outputs.realtime }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          filters: |
+            realtime:
+              - 'services/realtime/**'
+              - 'go.work'
+              - 'go.work.sum'
+              - 'packages/contracts/events/**'
+              - '.github/workflows/realtime.yml'
+
+  lint:
+    name: realtime / lint
+    needs: changes
+    if: needs.changes.outputs.realtime == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: services/realtime/go.mod
+          cache-dependency-path: services/realtime/go.sum
+      - name: go vet
+        working-directory: services/realtime
+        run: go vet ./...
+      - uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.15.0
+          working-directory: services/realtime
+
+  test:
+    name: realtime / test
+    needs: changes
+    if: needs.changes.outputs.realtime == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: services/realtime/go.mod
+          cache-dependency-path: services/realtime/go.sum
+      - name: go test -race (Testcontainers Redis)
+        working-directory: services/realtime
+        run: go test -race ./...
+
+  # One job per architecture rather than a matrix: a skipped matrix job reports an
+  # unexpanded name, which would never satisfy a required check.
+  image-amd64:
+    name: realtime / image build (amd64)
+    needs: changes
+    if: needs.changes.outputs.realtime == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: services/realtime
+          platforms: linux/amd64
+          push: false
+          cache-from: type=gha,scope=realtime-amd64
+          cache-to: type=gha,mode=max,scope=realtime-amd64
+
+  image-arm64:
+    name: realtime / image build (arm64)
+    needs: changes
+    if: needs.changes.outputs.realtime == 'true'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: services/realtime
+          platforms: linux/arm64
+          push: false
+          cache-from: type=gha,scope=realtime-arm64
+          cache-to: type=gha,mode=max,scope=realtime-arm64
