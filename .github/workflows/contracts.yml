@@ -2,6 +2,7 @@
 # Skipped jobs report success, so these job names are safe to mark as required checks:
 #   contracts / graphql schema
 #   contracts / graphql breaking changes
+#   contracts / event schemas
 name: contracts
 
 on:
@@ -59,7 +60,29 @@ jobs:
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile --filter @audionekt/contracts
-      - run: pnpm test
+      - run: node --test scripts/check-graphql.test.mjs
+      - run: pnpm check:graphql
+
+  events:
+    name: contracts / event schemas
+    needs: changes
+    if: needs.changes.outputs.contracts == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile --filter @audionekt/contracts
+      - run: node --test scripts/check-events.test.mjs
+      # Schemas compile, no location fields, examples validate, invalid cases are rejected.
+      - run: pnpm check:events
 
   breaking:
     name: contracts / graphql breaking changes

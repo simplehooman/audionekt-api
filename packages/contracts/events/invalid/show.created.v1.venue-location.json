@@ -1,0 +1,18 @@
+{
+  "id": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+  "type": "show.created",
+  "version": 1,
+  "occurred_at": "2026-12-11T18:30:00Z",
+  "producer": "ingestion",
+  "data": {
+    "show_id": "3b4c5d6e-7f80-4192-a3b4-c5d6e7f80912",
+    "venue_id": "4c5d6e7f-8091-42a3-b4c5-d6e7f8091a2b",
+    "source": "ticketmaster",
+    "status": "scheduled",
+    "starts_at": "2027-01-15T02:00:00Z",
+    "venue_location": {
+      "lat": 41.88,
+      "lng": -87.63
+    }
+  }
+}

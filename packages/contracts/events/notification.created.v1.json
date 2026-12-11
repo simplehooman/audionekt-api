@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://audionekt.com/contracts/events/notification.created.v1.json",
+  "title": "notification.created v1",
+  "description": "The core API stored a notification for a user. Published by core-api; consumed by realtime, which pushes it to the user's open sockets.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "envelope.v1.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "notification.created"
+    },
+    "version": {
+      "const": 1
+    },
+    "data": {
+      "type": "object",
+      "required": [
+        "notification_id",
+        "user_id",
+        "kind",
+        "created_at",
+        "summary"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "notification_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "ID of the stored notification."
+        },
+        "user_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Recipient."
+        },
+        "kind": {
+          "type": "string",
+          "pattern": "^[a-z]+(_[a-z]+)*$",
+          "description": "Notification kind: `friend_requested`, `friend_accepted`, `show_reminder`, `show_cancelled`, `show_rescheduled`. New kinds may be added within v1; consumers must accept kinds they don't know."
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the notification was stored."
+        },
+        "summary": {
+          "type": "object",
+          "description": "Minimal display summary: IDs and safe display fields only, never a location or private data. Clients fetch details through GraphQL.",
+          "additionalProperties": false,
+          "properties": {
+            "actor_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "User who caused the notification (friend kinds)."
+            },
+            "actor_handle": {
+              "type": "string",
+              "minLength": 1,
+              "description": "That user's public handle."
+            },
+            "show_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Show the notification is about (show kinds)."
+            },
+            "show_name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "That show's public name."
+            }
+          }
+        }
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

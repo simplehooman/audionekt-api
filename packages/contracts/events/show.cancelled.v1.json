@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://audionekt.com/contracts/events/show.cancelled.v1.json",
+  "title": "show.cancelled v1",
+  "description": "A show's status changed to cancelled. Published by ingestion; consumed by core-api.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "envelope.v1.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "show.cancelled"
+    },
+    "version": {
+      "const": 1
+    },
+    "data": {
+      "type": "object",
+      "required": [
+        "show_id",
+        "venue_id",
+        "source",
+        "changes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "show_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Show ID (core API `shows.id`)."
+        },
+        "venue_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid",
+          "description": "Venue ID; null for a user-created show at a private location."
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "ticketmaster",
+            "user"
+          ],
+          "description": "Where the show comes from."
+        },
+        "changes": {
+          "type": "object",
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false,
+          "description": "The fields that changed, each with its old and new value.",
+          "properties": {
+            "status": {
+              "type": "object",
+              "required": [
+                "from",
+                "to"
+              ],
+              "additionalProperties": false,
+              "description": "Status change to cancelled.",
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "enum": [
+                    "scheduled",
+                    "postponed",
+                    "rescheduled",
+                    "cancelled"
+                  ],
+                  "description": "Status before cancelling."
+                },
+                "to": {
+                  "const": "cancelled",
+                  "description": "Always `cancelled`."
+                }
+              }
+            },
+            "starts_at": {
+              "type": "object",
+              "required": [
+                "from",
+                "to"
+              ],
+              "additionalProperties": false,
+              "description": "Start time change made in the same update, if any.",
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "Value before the change."
+                },
+                "to": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "Value after the change."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

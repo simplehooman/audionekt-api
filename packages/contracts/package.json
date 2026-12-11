@@ -7,11 +7,14 @@
   },
   "scripts": {
     "check:graphql": "node scripts/check-graphql.mjs graphql/schema.graphql",
-    "test": "node --test && pnpm check:graphql",
+    "check:events": "node scripts/check-events.mjs events",
+    "test": "node --test && pnpm check:graphql && pnpm check:events",
     "diff:graphql": "graphql-inspector diff"
   },
   "devDependencies": {
     "@graphql-inspector/cli": "7.0.11",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
     "graphql": "16.15.0"
   }
 }

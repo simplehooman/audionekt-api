@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://audionekt.com/contracts/events/show.created.v1.json",
+  "title": "show.created v1",
+  "description": "A show was first seen. Published by ingestion.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "envelope.v1.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "show.created"
+    },
+    "version": {
+      "const": 1
+    },
+    "data": {
+      "type": "object",
+      "required": [
+        "show_id",
+        "venue_id",
+        "source",
+        "status",
+        "starts_at"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "show_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Show ID (core API `shows.id`)."
+        },
+        "venue_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid",
+          "description": "Venue ID; null for a user-created show at a private location."
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "ticketmaster",
+            "user"
+          ],
+          "description": "Where the show comes from."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "scheduled",
+            "postponed",
+            "rescheduled",
+            "cancelled"
+          ],
+          "description": "Show status."
+        },
+        "starts_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Start instant (UTC). For a TBA time this is local midnight of the show's date."
+        }
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}
