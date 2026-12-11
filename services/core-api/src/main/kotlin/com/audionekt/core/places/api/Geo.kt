@@ -12,6 +12,7 @@ import java.util.UUID
 
 /** A 400 rendered as application/problem+json, naming the offending parameter. */
 class InvalidParameterException(
+    /** Name of the invalid query or request parameter. */
     val parameter: String,
     detail: String,
 ) : ErrorResponseException(
@@ -34,7 +35,9 @@ class NotFoundException(
 
 /** A WGS 84 point as it appears in every response. */
 data class LatLng(
+    /** Latitude in decimal degrees (-90 to 90). */
     val lat: Double,
+    /** Longitude in decimal degrees (-180 to 180). */
     val lng: Double,
 ) {
     companion object {
@@ -66,10 +69,15 @@ data class LatLng(
 
 /** The raw area parameters of a list request; at most one area may be given. */
 data class AreaParams(
+    /** Center coordinate formatted as `lat,lng`. */
     val near: String? = null,
+    /** Search radius in metres when `near` is given. */
     val radiusM: Int? = null,
+    /** Bounding box formatted as `minLng,minLat,maxLng,maxLat`. */
     val bbox: String? = null,
+    /** Neighborhood slug filter. */
     val neighborhood: String? = null,
+    /** Metro slug disambiguating `neighborhood`. */
     val metro: String? = null,
 ) {
     companion object {
@@ -90,7 +98,9 @@ sealed interface Area {
 
     /** Within [radiusM] metres of [center], inclusive. Results sort by distance. */
     data class Near(
+        /** Center point of the circular search area. */
         val center: LatLng,
+        /** Maximum distance in metres from [center]. */
         val radiusM: Int,
     ) : Area {
         override fun condition(
@@ -116,9 +126,13 @@ sealed interface Area {
 
     /** Inside or on the edge of a lng/lat box. */
     data class Box(
+        /** Western longitude bound in decimal degrees. */
         val minLng: Double,
+        /** Southern latitude bound in decimal degrees. */
         val minLat: Double,
+        /** Eastern longitude bound in decimal degrees. */
         val maxLng: Double,
+        /** Northern latitude bound in decimal degrees. */
         val maxLat: Double,
     ) : Area {
         override fun condition(
@@ -136,6 +150,7 @@ sealed interface Area {
 
     /** Inside or on the boundary of a neighborhood. */
     class InNeighborhood(
+        /** Resolved neighborhood whose boundary polygon filters results. */
         val neighborhood: Neighborhood,
     ) : Area {
         override fun condition(
@@ -242,7 +257,9 @@ object Ids {
 
 /** A page of results. [nextCursor] is null on the last page. */
 data class Page<T>(
+    /** Items returned for this page. */
     val items: List<T>,
+    /** Opaque cursor to fetch the next page, or null on the final page. */
     val nextCursor: String?,
 )
 
@@ -263,8 +280,11 @@ object Limit {
  * sort, so a cursor from one sort is rejected by another.
  */
 data class Cursor(
+    /** Sort kind tag preventing cursors from being reused across different queries. */
     val kind: String,
+    /** Encoded sort key of the last row on the previous page. */
     val key: String,
+    /** Tie-breaking UUID of the last row on the previous page. */
     val id: UUID,
 ) {
     fun encode(): String = Base64.getUrlEncoder().withoutPadding().encodeToString("$kind|$key|$id".toByteArray())

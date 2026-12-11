@@ -6,10 +6,13 @@ import type { ShowModel, VenueModel } from "./models.js";
 
 /** A venue's shows in the default window, wanted `first` at a time. */
 export interface ShowsKey {
+  /** Identifier of the venue whose shows are being loaded. */
   venueId: string;
+  /** Requested page size so the loader fetches at least `first + 1` shows. */
   first: number;
 }
 
+/** Request-scoped DataLoaders for batching core API lookups. */
 export interface Loaders {
   /** Venues by id, via `GET /venues?ids=`; null for an unknown id. */
   venue: DataLoader<string, VenueModel | null>;

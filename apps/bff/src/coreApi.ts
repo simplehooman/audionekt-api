@@ -34,9 +34,13 @@ export function createCoreApi(options: {
   });
 }
 
+/** Result object returned by `openapi-fetch` calls against the core API. */
 interface CoreApiResult<T> {
+  /** Parsed response body when the request succeeded. */
   data?: T;
+  /** Parsed error payload when the request failed. */
   error?: unknown;
+  /** Raw Fetch `Response` from the core API. */
   response: Response;
 }
 
@@ -52,9 +56,13 @@ export function unwrapOrNull<T>(result: CoreApiResult<T>, log: Logger): T | null
   return unwrap(result, log);
 }
 
+/** RFC 7807 / RFC 9457 problem-details payload returned by core API 400 responses. */
 interface Problem {
+  /** Short human-readable summary of the problem type. */
   title?: unknown;
+  /** Specific explanation of this error occurrence. */
   detail?: unknown;
+  /** Request parameter name associated with a validation failure. */
   parameter?: unknown;
 }
 

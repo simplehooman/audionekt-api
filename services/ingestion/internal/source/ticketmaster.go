@@ -26,11 +26,16 @@ import (
 //
 // Discovery caps deep paging at size*page < 1000, so the window is split into date
 // slices and any slice reporting more than 1000 events is halved until it fits.
+// Ticketmaster syncs upcoming music venues and shows from the Discovery v2 API.
 type Ticketmaster struct {
-	APIKey      string
-	BaseURL     string
+	// APIKey is the Ticketmaster Discovery API key.
+	APIKey string
+	// BaseURL is the Discovery API base URL (or local fixture URL).
+	BaseURL string
+	// HorizonDays is how many days ahead from Now to fetch events.
 	HorizonDays int
-	Client      *HTTPClient
+	// Client is the rate-limited HTTP client used to call Ticketmaster.
+	Client *HTTPClient
 	// Now is the clock; nil means time.Now.
 	Now func() time.Time
 	// SliceDays is the initial slice length. Defaults to 7.
@@ -138,13 +143,21 @@ func (t *Ticketmaster) Sync(ctx context.Context, deps Deps) (Counts, error) {
 	return run.counts, nil
 }
 
+// tmRun holds per-run state while paging and upserting Ticketmaster events.
 type tmRun struct {
-	tm       *Ticketmaster
-	deps     Deps
-	metro    Metro
-	counts   Counts
-	venues   map[string]string // Ticketmaster venue ID -> venues.id, upserted this run
-	shows    map[string]bool   // Ticketmaster event IDs seen this run
+	// tm is the Ticketmaster source configuration for this run.
+	tm *Ticketmaster
+	// deps provides the Postgres pool and logger.
+	deps Deps
+	// metro is the target metro being synced.
+	metro Metro
+	// counts accumulates inserted, updated, unchanged, and skipped row counts.
+	counts Counts
+	// venues maps Ticketmaster venue ID to Postgres venues.id upserted this run.
+	venues map[string]string
+	// shows records Ticketmaster event IDs already processed this run.
+	shows map[string]bool
+	// syncedAt is the single timestamp stamped on rows touched by this run.
 	syncedAt time.Time
 }
 
@@ -262,6 +275,7 @@ func (r *tmRun) store(ctx context.Context, events []tmEvent) error {
 	return nil
 }
 
+// upsertResult classifies whether a Postgres upsert inserted, updated, or left a row unchanged.
 type upsertResult int
 
 const (
@@ -281,11 +295,13 @@ func (c *Counts) add(r upsertResult) {
 	}
 }
 
-// Ticketmaster Discovery v2 response, only the fields we use.
+// tmResponse decodes one page of the Ticketmaster Discovery v2 events response.
 type tmResponse struct {
+	// Embedded holds the page's event list.
 	Embedded struct {
 		Events []tmEvent `json:"events"`
 	} `json:"_embedded"`
+	// Page holds Ticketmaster pagination metadata.
 	Page struct {
 		Size          int `json:"size"`
 		TotalElements int `json:"totalElements"`
@@ -294,19 +310,30 @@ type tmResponse struct {
 	} `json:"page"`
 }
 
+// tmImage decodes one promotional image entry from Ticketmaster.
 type tmImage struct {
-	URL    string `json:"url"`
-	Ratio  string `json:"ratio"`
-	Width  int    `json:"width"`
-	Height int    `json:"height"`
+	// URL is the image asset URL.
+	URL string `json:"url"`
+	// Ratio is the aspect-ratio label (for example, "16_9").
+	Ratio string `json:"ratio"`
+	// Width is the image width in pixels.
+	Width int `json:"width"`
+	// Height is the image height in pixels.
+	Height int `json:"height"`
 }
 
+// tmEvent decodes the subset of a Ticketmaster Discovery event used for ingestion.
 type tmEvent struct {
-	ID     string    `json:"id"`
-	Name   string    `json:"name"`
-	URL    string    `json:"url"`
+	// ID is the Ticketmaster event identifier.
+	ID string `json:"id"`
+	// Name is the event title.
+	Name string `json:"name"`
+	// URL is the Ticketmaster event/ticketing page URL.
+	URL string `json:"url"`
+	// Images lists candidate promotional images for the event.
 	Images []tmImage `json:"images"`
-	Dates  struct {
+	// Dates holds start date/time, timezone, and status code metadata.
+	Dates struct {
 		Start struct {
 			LocalDate      string `json:"localDate"`
 			LocalTime      string `json:"localTime"`
@@ -321,59 +348,86 @@ type tmEvent struct {
 			Code string `json:"code"`
 		} `json:"status"`
 	} `json:"dates"`
+	// Classifications lists segment, genre, and sub-genre tags.
 	Classifications []struct {
 		Primary  bool    `json:"primary"`
 		Segment  tmNamed `json:"segment"`
 		Genre    tmNamed `json:"genre"`
 		SubGenre tmNamed `json:"subGenre"`
 	} `json:"classifications"`
+	// Embedded holds the event's venues and billed attractions.
 	Embedded struct {
 		Venues      []tmVenue `json:"venues"`
 		Attractions []tmNamed `json:"attractions"`
 	} `json:"_embedded"`
 }
 
+// tmNamed decodes a Ticketmaster object carrying only a Name field.
 type tmNamed struct {
+	// Name is the display name of the city, attraction, segment, or genre.
 	Name string `json:"name"`
 }
 
+// tmVenue decodes a venue embedded in a Ticketmaster Discovery event.
 type tmVenue struct {
-	ID         string    `json:"id"`
-	Name       string    `json:"name"`
-	URL        string    `json:"url"`
-	PostalCode string    `json:"postalCode"`
-	Timezone   string    `json:"timezone"`
-	Images     []tmImage `json:"images"`
-	City       tmNamed   `json:"city"`
-	State      struct {
+	// ID is the Ticketmaster venue identifier.
+	ID string `json:"id"`
+	// Name is the venue display name.
+	Name string `json:"name"`
+	// URL is the venue page URL.
+	URL string `json:"url"`
+	// PostalCode is the venue postal or ZIP code.
+	PostalCode string `json:"postalCode"`
+	// Timezone is the venue IANA timezone identifier.
+	Timezone string `json:"timezone"`
+	// Images lists candidate promotional images for the venue.
+	Images []tmImage `json:"images"`
+	// City holds the venue city name.
+	City tmNamed `json:"city"`
+	// State holds the venue state or province code.
+	State struct {
 		StateCode string `json:"stateCode"`
 	} `json:"state"`
+	// Country holds the venue ISO country code.
 	Country struct {
 		CountryCode string `json:"countryCode"`
 	} `json:"country"`
+	// Address holds the street address lines.
 	Address struct {
 		Line1 string `json:"line1"`
 		Line2 string `json:"line2"`
 	} `json:"address"`
+	// Location holds stringified WGS 84 longitude and latitude coordinates.
 	Location *struct {
 		Longitude string `json:"longitude"`
 		Latitude  string `json:"latitude"`
 	} `json:"location"`
 }
 
+// venueRow is a normalized venue record ready to upsert into Postgres.
 type venueRow struct {
-	SourceID, Name                                             string
+	// SourceID and Name identify the Ticketmaster venue and its display name.
+	SourceID, Name string
+	// Line1, Line2, City, State, PostalCode, Country, URL, and Image hold optional venue metadata.
 	Line1, Line2, City, State, PostalCode, Country, URL, Image *string
-	Lat, Lon                                                   float64
+	// Lat and Lon are the venue coordinates in WGS 84 degrees.
+	Lat, Lon float64
 }
 
+// showRow is a normalized show record ready to upsert into Postgres.
 type showRow struct {
-	SourceID, Name, Timezone, Status  string
-	StartsAt                          time.Time
-	LocalDate                         time.Time
-	TimeTBA                           bool
+	// SourceID, Name, Timezone, and Status hold required show identifiers and status.
+	SourceID, Name, Timezone, Status string
+	// StartsAt is the show start instant in UTC.
+	StartsAt time.Time
+	// LocalDate is the calendar date of the show in its local timezone.
+	LocalDate time.Time
+	// TimeTBA is true when only the local date is known.
+	TimeTBA bool
+	// Genre, SubGenre, TicketURL, and Image hold optional show metadata.
 	Genre, SubGenre, TicketURL, Image *string
-	Performers                        []string
+	// Performers lists billed performer names in order.
+	Performers []string
 }
 
 // mapTMEvent maps an event to rows, or returns why it was skipped.

@@ -1,5 +1,6 @@
 /** BFF configuration. Everything comes from the environment (see the repo's .env.example). */
 export interface Config {
+  /** TCP port the HTTP server listens on. */
   port: number;
   /** Base URL of the core API, e.g. http://core-api:8080. */
   coreApiUrl: string;
@@ -13,6 +14,7 @@ export interface Config {
   martinBasemap: boolean;
   /** NODE_ENV=production: no introspection, no Sandbox, no stack traces. */
   production: boolean;
+  /** Pino log level (for example, `info` or `debug`). */
   logLevel: string;
 }
 

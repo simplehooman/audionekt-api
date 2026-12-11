@@ -55,14 +55,18 @@ const OvertureRelease = "2026-11-18.0"
 // (GeoParquet) with DuckDB, matched into places through UpsertPlace.
 type Overture struct {
 	// Path is a parquet path or glob DuckDB can read: s3://... or a local file.
-	Path          string
+	Path string
+	// MinConfidence is the minimum Overture confidence score required to ingest a place.
 	MinConfidence float64
-	Match         MatchConfig
-	Now           func() time.Time
+	// Match configures deduplication against existing places.
+	Match MatchConfig
+	// Now returns the sync timestamp; nil defaults to time.Now.
+	Now func() time.Time
 }
 
 func init() { Register(overtureFromEnv{}) }
 
+// overtureFromEnv is the registered Overture source that reads config on Sync.
 type overtureFromEnv struct{}
 
 func (overtureFromEnv) Name() string { return "overture" }
@@ -111,26 +115,36 @@ func (*Overture) Name() string { return "overture" }
 
 // overtureRow is one Overture place, only the fields we use.
 type overtureRow struct {
-	ID    string `json:"id"`
+	// ID is the Overture GERS place identifier.
+	ID string `json:"id"`
+	// Names holds the primary display name for the place.
 	Names struct {
 		Primary string `json:"primary"`
 	} `json:"names"`
-	Confidence      *float64 `json:"confidence"`
-	Websites        []string `json:"websites"`
-	Phones          []string `json:"phones"`
-	OperatingStatus *string  `json:"operating_status"`
-	Taxonomy        *struct {
+	// Confidence is Overture's existence confidence score in [0, 1].
+	Confidence *float64 `json:"confidence"`
+	// Websites lists candidate website URLs.
+	Websites []string `json:"websites"`
+	// Phones lists candidate phone numbers.
+	Phones []string `json:"phones"`
+	// OperatingStatus indicates whether the place is open or closed.
+	OperatingStatus *string `json:"operating_status"`
+	// Taxonomy holds Overture's primary category and category hierarchy.
+	Taxonomy *struct {
 		Primary   string   `json:"primary"`
 		Hierarchy []string `json:"hierarchy"`
 	} `json:"taxonomy"`
+	// Addresses lists structured postal addresses reported by Overture.
 	Addresses []struct {
 		Freeform, Locality, Postcode, Region, Country string
 	} `json:"addresses"`
+	// Sources lists upstream datasets and licenses contributing to this row.
 	Sources []struct {
 		Property string `json:"property"`
 		Dataset  string `json:"dataset"`
 		License  string `json:"license"`
 	} `json:"sources"`
+	// BBox holds the place's geographic bounding box used to derive coordinates.
 	BBox struct {
 		XMin float64 `json:"xmin"`
 		XMax float64 `json:"xmax"`

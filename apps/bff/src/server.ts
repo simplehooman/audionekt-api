@@ -23,7 +23,9 @@ import { resolvers as defaultResolvers } from "./resolvers.js";
 const SANDBOX_ORIGINS = ["https://sandbox.embed.apollographql.com", "https://studio.apollographql.com"];
 const REQUEST_ID = /^[\w.:-]{1,128}$/;
 
+/** Running BFF server instance wrapping Express and Apollo Server. */
 export interface Bff {
+  /** Underlying Node HTTP server. */
   httpServer: http.Server;
   /** Starts listening; returns the bound port (pass 0 for any free port). */
   listen(port: number): Promise<number>;
@@ -31,10 +33,15 @@ export interface Bff {
   stop(): Promise<void>;
 }
 
+/** Dependencies and overrides accepted by `createBff`. */
 export interface BffOptions {
+  /** Loaded BFF runtime configuration. */
   config: Config;
+  /** Root structured logger for HTTP and GraphQL events. */
   log: Logger;
+  /** Optional GraphQL resolver map override for tests. */
   resolvers?: Resolvers;
+  /** Optional `fetch` implementation override for tests. */
   fetch?: typeof globalThis.fetch;
 }
 

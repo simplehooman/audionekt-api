@@ -16,22 +16,37 @@ import java.util.UUID
 
 val CATEGORIES = setOf("recording_studio", "rehearsal_space", "record_store", "instrument_store")
 
+/** Structured postal address for a place. */
 data class Address(
+    /** Primary street address line. */
     val line1: String?,
+    /** Optional secondary address line (suite, unit, floor). */
     val line2: String?,
+    /** City or locality name. */
     val city: String?,
+    /** State, province, or region code. */
     val state: String?,
+    /** Postal or ZIP code. */
     val postalCode: String?,
+    /** ISO country code or name. */
     val country: String?,
 )
 
+/** Summary place record returned by `/places` list and batch endpoints. */
 data class PlaceSummary(
+    /** Unique place identifier. */
     val id: UUID,
+    /** Place display name. */
     val name: String,
+    /** Place category (`recording_studio`, `rehearsal_space`, `record_store`, or `instrument_store`). */
     val category: String,
+    /** Geographic coordinates of the place. */
     val location: LatLng,
+    /** Structured street address of the place. */
     val address: Address,
+    /** Optional website URL. */
     val website: String?,
+    /** Optional phone number. */
     val phone: String?,
     /** Metres from `near`; only when `near` is given. */
     @get:JsonInclude(JsonInclude.Include.NON_NULL) val distanceM: Double?,
@@ -39,50 +54,82 @@ data class PlaceSummary(
     val sources: List<PlaceSource> = emptyList(),
 )
 
+/** Provenance and attribution metadata for an upstream data source backing a place. */
 data class PlaceSource(
+    /** Upstream source key (for example, `osm` or `overture`). */
     val source: String,
+    /** Stable identifier assigned by the upstream source. */
     val sourceId: String,
+    /** Data license identifier (for example, `ODbL-1.0`). */
     val license: String,
+    /** Required attribution text for the source. */
     val attribution: String,
+    /** Timestamp when this source record was last synced. */
     val lastSyncedAt: OffsetDateTime,
 )
 
+/** Full place record returned by `GET /places/{id}`. */
 data class PlaceDetail(
+    /** Unique place identifier. */
     val id: UUID,
+    /** Place display name. */
     val name: String,
+    /** Place category (`recording_studio`, `rehearsal_space`, `record_store`, or `instrument_store`). */
     val category: String,
+    /** Geographic coordinates of the place. */
     val location: LatLng,
+    /** Structured street address of the place. */
     val address: Address,
+    /** Optional website URL. */
     val website: String?,
+    /** Optional phone number. */
     val phone: String?,
+    /** Slug of the metro containing this place. */
     val metro: String,
+    /** Open data sources backing this place, with license and attribution. */
     val sources: List<PlaceSource>,
 )
 
+/** Metro area returned by `GET /metros/nearest`, including distance from the query point. */
 data class Metro(
+    /** URL-safe metro identifier (for example, `chicago`). */
     val slug: String,
+    /** Metro display name. */
     val name: String,
+    /** IANA timezone identifier for the metro. */
     val timezone: String,
+    /** Representative center coordinates of the metro. */
     val center: LatLng,
+    /** Distance in metres from the requested point to the metro center. */
     val distanceM: Double,
 )
 
+/** Metro area detail returned by `GET /metros/{slug}`. */
 data class MetroDetail(
+    /** URL-safe metro identifier (for example, `chicago`). */
     val slug: String,
+    /** Metro display name. */
     val name: String,
+    /** IANA timezone identifier for the metro. */
     val timezone: String,
+    /** Representative center coordinates of the metro. */
     val center: LatLng,
 )
 
+/** Neighborhood item returned by `GET /metros/{slug}/neighborhoods`. */
 data class NeighborhoodSummary(
+    /** URL-safe neighborhood slug. */
     val slug: String,
+    /** Display name of the neighborhood. */
     val name: String,
     /** Simplified GeoJSON MultiPolygon; only with `geometry=true`. */
     @get:JsonRawValue @get:JsonInclude(JsonInclude.Include.NON_NULL) val geometry: String?,
 )
 
+/** JDBC repository for querying places, metros, and neighborhoods from Postgres/PostGIS. */
 @Repository
 class PlacesRepository(
+    /** Spring JDBC client used to execute SQL queries. */
     private val jdbc: JdbcClient,
 ) {
     private val columns =

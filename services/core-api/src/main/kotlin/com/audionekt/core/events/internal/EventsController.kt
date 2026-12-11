@@ -27,10 +27,13 @@ private const val SHOW_IDS =
     "Comma-separated show ids, at most 200: returns those shows, whatever their date or status, in this order, " +
         "skipping unknown ids, on one page. Can't be combined with other parameters"
 
+/** REST endpoints for querying venues and shows. */
 @RestController
 @Tag(name = "events")
 class EventsController(
+    /** Places module API for resolving geographic area filters. */
     private val places: PlacesApi,
+    /** Repository serving venue and show queries. */
     private val repository: EventsRepository,
 ) {
     @GetMapping("/venues")

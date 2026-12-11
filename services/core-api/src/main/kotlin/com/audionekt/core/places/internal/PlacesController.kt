@@ -20,10 +20,13 @@ private const val PLACE_IDS =
     "Comma-separated place ids, at most 200: returns those places in this order, skipping unknown ids, on one page. " +
         "Can't be combined with other parameters"
 
+/** REST endpoints for querying places, metros, and neighborhoods. */
 @RestController
 @Tag(name = "places")
 class PlacesController(
+    /** Places service for resolving area and neighborhood queries. */
     private val places: PlacesService,
+    /** Repository serving place, metro, and neighborhood queries. */
     private val repository: PlacesRepository,
 ) {
     @GetMapping("/places")

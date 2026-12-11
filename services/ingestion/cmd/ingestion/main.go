@@ -45,6 +45,7 @@ func main() {
 	}
 }
 
+// usageError reports a CLI invocation or configuration error that prints command usage.
 type usageError string
 
 func (u usageError) Error() string { return string(u) }

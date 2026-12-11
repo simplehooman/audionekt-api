@@ -17,6 +17,7 @@ import org.springframework.session.web.http.CookieSerializer
 import org.springframework.session.web.http.DefaultCookieSerializer
 import tools.jackson.databind.ObjectMapper
 
+/** Spring Security and Spring Session configuration for opaque cookie sessions and CSRF enforcement. */
 @Configuration(proxyBeanMethods = false)
 @EnableConfigurationProperties(AuthProperties::class)
 class SecurityConfig {

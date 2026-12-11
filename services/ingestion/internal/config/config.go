@@ -10,7 +10,9 @@ import (
 	"time"
 )
 
+// Config holds runtime settings for the ingestion CLI and scheduler.
 type Config struct {
+	// DatabaseURL is the Postgres connection string.
 	DatabaseURL string
 	// HTTPAddr is where `serve` listens for /healthz.
 	HTTPAddr string
@@ -20,7 +22,8 @@ type Config struct {
 	Sources []string
 	// Intervals between scheduled runs, by source name.
 	Intervals map[string]time.Duration
-	LogLevel  string
+	// LogLevel is the slog severity threshold (for example, "info" or "debug").
+	LogLevel string
 }
 
 // LiveSources are the sources `serve` schedules in live mode, and the order the seed

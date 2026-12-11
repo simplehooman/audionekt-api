@@ -27,10 +27,13 @@ const (
 	alias    = "postgres"
 )
 
+// DB wraps a disposable Testcontainers Postgres instance migrated with Flyway.
 type DB struct {
+	// Pool is the pgx connection pool connected to the test database.
 	Pool *pgxpool.Pool
 	// URL is a postgres:// connection string reachable from the test process.
-	URL       string
+	URL string
+	// terminate stops and removes the test database container and network.
 	terminate func()
 }
 
