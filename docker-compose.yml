@@ -183,6 +183,33 @@ services:
       core-api:
         condition: service_healthy
 
+  realtime:
+    build:
+      context: services/realtime
+    image: audionekt/realtime:dev
+    environment:
+      REALTIME_HTTP_PORT: 8095
+      CORE_API_URL: http://core-api:8080
+      REDIS_ADDR: redis:6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set in .env}
+      REALTIME_ALLOWED_ORIGINS: ${REALTIME_ALLOWED_ORIGINS:?set in .env}
+      REALTIME_LOG_LEVEL: ${REALTIME_LOG_LEVEL:-info}
+    ports:
+      - "127.0.0.1:${REALTIME_PORT:-8095}:8095"
+    depends_on:
+      redis:
+        condition: service_healthy
+      # Every handshake validates its session cookie with the core API's GET /me.
+      core-api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/realtime", "healthcheck"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+      start_interval: 1s
+
 volumes:
   postgres-data:
   rabbitmq-data:
