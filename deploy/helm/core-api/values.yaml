@@ -1,0 +1,66 @@
+# The core API on the local k3d cluster (deploy/README.md). Postgres runs in Compose and is
+# reached through host.k3d.internal. Secrets come from the core-api-secrets Secret that
+# `task k8s:secrets` builds from .env; nothing secret is set here.
+name: core-api
+replicas: 1
+
+image:
+  # The k3d registry, as the cluster's nodes see it. `task k8s:deploy` sets the tag.
+  repository: audionekt-registry:5111/core-api
+  tag: ""
+  pullPolicy: IfNotPresent
+
+containerPort: 8080
+service:
+  port: 8080
+
+# The image's user (ubuntu). Tomcat writes only to /tmp, an emptyDir.
+securityContext:
+  runAsUser: 1000
+  runAsGroup: 1000
+  readOnlyRootFilesystem: true
+
+# DB_USER, DB_PASSWORD, TILES_DB_PASSWORD, the OAuth client ids and secrets and the
+# LaunchDarkly SDK key come from the Secret.
+secret: true
+
+env:
+  DB_HOST: host.k3d.internal
+  DB_PORT: "5432"
+  DB_NAME: audionekt
+  AUTH_SESSION_TIMEOUT: 7d
+  # Plain HTTP on audionekt.localhost.
+  AUTH_COOKIE_SECURE: "false"
+  AUTH_DEV_LOGIN: "false"
+  ADMIN_IDENTITIES: ""
+  PUBLIC_BASE_URL: http://audionekt.localhost
+  AUTH_SUCCESS_REDIRECT: http://localhost:3000/
+  # Pod network (k3s default cluster CIDR): the BFF's X-Forwarded-* are trusted (#110).
+  TRUSTED_PROXIES: 10.42.0.0/16
+  LOG_FORMAT: ecs
+  JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=75
+
+probes:
+  # Flyway migrations run before the app is up.
+  startup:
+    httpGet: { path: /actuator/health/liveness, port: http }
+    periodSeconds: 5
+    failureThreshold: 60
+  liveness:
+    httpGet: { path: /actuator/health/liveness, port: http }
+    periodSeconds: 10
+    timeoutSeconds: 3
+    failureThreshold: 3
+  readiness:
+    httpGet: { path: /actuator/health/readiness, port: http }
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+
+resources:
+  requests: { cpu: 250m, memory: 512Mi }
+  limits: { cpu: "2", memory: 1Gi }
+
+# The core API never gets an Ingress (ADR-0009).
+ingress:
+  enabled: false

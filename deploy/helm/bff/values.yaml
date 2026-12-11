@@ -1,0 +1,58 @@
+# The BFF on the local k3d cluster (deploy/README.md). Redis runs in Compose and is reached
+# through host.k3d.internal; REDIS_PASSWORD comes from the bff-secrets Secret.
+name: bff
+replicas: 1
+
+image:
+  repository: audionekt-registry:5111/bff
+  tag: ""
+  pullPolicy: IfNotPresent
+
+containerPort: 4000
+service:
+  port: 4000
+
+# The image's node user.
+securityContext:
+  runAsUser: 1000
+  runAsGroup: 1000
+  readOnlyRootFilesystem: true
+
+secret: true
+
+env:
+  PORT: "4000"
+  CORE_API_URL: http://core-api:8080
+  CORS_ORIGINS: http://localhost:3000
+  MARTIN_PUBLIC_URL: http://audionekt.localhost/tiles
+  MARTIN_BASEMAP: "false"
+  # Anything but production keeps introspection and Apollo Sandbox on.
+  NODE_ENV: development
+  LOG_LEVEL: info
+  RATE_LIMIT_PER_MINUTE: "60"
+  REDIS_ADDR: host.k3d.internal:6379
+  # Pod network: Traefik's X-Forwarded-For sets the client IP for rate limiting.
+  TRUSTED_PROXIES: 10.42.0.0/16
+
+probes:
+  # /metrics needs nothing but the process; /healthz also needs the core API.
+  liveness:
+    httpGet: { path: /metrics, port: http }
+    periodSeconds: 10
+    timeoutSeconds: 3
+    failureThreshold: 3
+  readiness:
+    httpGet: { path: /healthz, port: http }
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+
+resources:
+  requests: { cpu: 100m, memory: 128Mi }
+  limits: { cpu: "1", memory: 512Mi }
+
+ingress:
+  enabled: true
+  className: traefik
+  host: audionekt.localhost
+  paths: [/graphql, /auth]

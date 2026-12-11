@@ -1,0 +1,76 @@
+# Martin on the local k3d cluster (deploy/README.md). It logs in to Postgres (in Compose,
+# through host.k3d.internal) as tiles_reader; TILES_DB_PASSWORD comes from the martin-secrets
+# Secret. Same sources as infra/martin/config.yaml, under the /tiles route prefix.
+name: martin
+replicas: 1
+
+image:
+  # Official image; multi-arch (native amd64 and arm64).
+  repository: ghcr.io/maplibre/martin
+  tag: 2.1.0
+  pullPolicy: IfNotPresent
+
+# Rolls the pods when the config file changes.
+configFileTemplate: martin.configFile
+
+args: ["--config", "/config/config.yaml", "--no-tui"]
+
+containerPort: 3000
+service:
+  port: 3000
+
+# The image's nonroot user.
+securityContext:
+  runAsUser: 65532
+  runAsGroup: 65532
+  readOnlyRootFilesystem: true
+
+secret: true
+
+env:
+  POSTGRES_DB: audionekt
+
+postgres:
+  host: host.k3d.internal
+  port: 5432
+
+# Browser origins allowed by CORS: the web app's dev server.
+corsOrigins:
+  - http://localhost:3000
+
+probes:
+  liveness:
+    httpGet: { path: /tiles/health, port: http }
+    periodSeconds: 10
+    timeoutSeconds: 3
+    failureThreshold: 3
+  readiness:
+    httpGet: { path: /tiles/health, port: http }
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+
+resources:
+  requests: { cpu: 50m, memory: 64Mi }
+  limits: { cpu: "1", memory: 256Mi }
+
+extraVolumes:
+  - name: config
+    configMap:
+      name: martin-config
+  # No basemap in the cluster; an empty pmtiles directory is fine.
+  - name: data
+    emptyDir: {}
+extraVolumeMounts:
+  - name: config
+    mountPath: /config
+    readOnly: true
+  - name: data
+    mountPath: /data
+    readOnly: true
+
+ingress:
+  enabled: true
+  className: traefik
+  host: audionekt.localhost
+  paths: [/tiles]
