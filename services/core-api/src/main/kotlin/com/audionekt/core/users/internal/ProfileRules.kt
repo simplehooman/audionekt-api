@@ -33,6 +33,7 @@ object ProfileRules {
 
     private val HANDLE_PATTERN = Regex("^[a-z0-9_]+$")
     private val WHITESPACE = Regex("\\s+")
+    private val NON_HANDLE_CHARS = Regex("[^a-z0-9_]+")
 
     /** Handles that would collide with routes, staff or system names. */
     val RESERVED_HANDLES =
@@ -133,6 +134,37 @@ object ProfileRules {
         }
         if (handle in RESERVED_HANDLES) throw InvalidFieldException("handle", "handle '$handle' is reserved")
         return handle
+    }
+
+    /**
+     * Valid handles derived from a provider username, in order of preference: the sanitized name,
+     * then the same with `2`, `3`, ... appended (trimmed to fit). Callers take the first free one.
+     */
+    fun handleCandidates(providerUsername: String): Sequence<String> {
+        val sanitized =
+            providerUsername
+                .lowercase()
+                .replace(NON_HANDLE_CHARS, "_")
+                .trim('_')
+                .take(HANDLE_MAX)
+        val base = if (sanitized.length < HANDLE_MIN) "${sanitized}_user".trimStart('_') else sanitized
+        return sequenceOf(base)
+            .plus(generateSequence(2) { it + 1 }.map { n -> "$n".let { base.take(HANDLE_MAX - it.length) + it } })
+            .filter { it !in RESERVED_HANDLES }
+    }
+
+    /** A provider display name trimmed to [DISPLAY_NAME_MAX], or [fallback] when blank. */
+    fun displayNameFrom(
+        providerName: String?,
+        fallback: String,
+    ): String {
+        val name = providerName?.trim()?.replace(WHITESPACE, " ").orEmpty()
+        if (name.isEmpty()) return fallback
+        return if (name.codePointCount(0, name.length) > DISPLAY_NAME_MAX) {
+            name.substring(0, name.offsetByCodePoints(0, DISPLAY_NAME_MAX)).trim()
+        } else {
+            name
+        }
     }
 
     fun displayName(value: String): String {

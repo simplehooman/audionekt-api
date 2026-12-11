@@ -36,6 +36,24 @@ data class UserRecord(
     val createdAt: OffsetDateTime,
 )
 
+/** A row of the `identities` table: one external sign-in linked to a user. */
+data class IdentityRecord(
+    /** Identity UUID. */
+    val id: UUID,
+    /** User the identity signs in as. */
+    val userId: UUID,
+)
+
+/** A verified account the user linked on another platform, as reported by Discord's `connections` scope. */
+data class ProviderConnection(
+    /** Platform type as Discord names it (e.g. `spotify`, `youtube`). */
+    val type: String,
+    /** Account name on that platform. */
+    val name: String,
+    /** `public` when the user shows it on their Discord profile, otherwise `private`. */
+    val visibility: String,
+)
+
 @Repository
 class UsersRepository(
     private val jdbc: JdbcClient,
@@ -157,34 +175,112 @@ class UsersRepository(
         providerUserId: String,
         providerUsername: String?,
         isAdmin: Boolean,
+        avatarUrl: String? = null,
     ): UserRecord {
         val user =
             jdbc
                 .sql(
                     """
-                    INSERT INTO users (handle, display_name, is_admin)
-                    VALUES (:handle, :display_name, :is_admin)
+                    INSERT INTO users (handle, display_name, avatar_url, is_admin)
+                    VALUES (:handle, :display_name, :avatar_url, :is_admin)
                     RETURNING id, handle, display_name, bio, avatar_url, genres, roles, links, home_metro_id, is_admin, created_at
                     """,
                 ).param("handle", handle)
                 .param("display_name", displayName)
+                .param("avatar_url", avatarUrl)
                 .param("is_admin", isAdmin)
                 .query { rs, _ -> mapUser(rs) }
                 .single()
 
+        createIdentity(user.id, provider, providerUserId, providerUsername)
+        return user
+    }
+
+    fun findIdentity(
+        provider: String,
+        providerUserId: String,
+    ): IdentityRecord? =
+        jdbc
+            .sql("SELECT id, user_id FROM identities WHERE provider = :provider AND provider_user_id = :provider_user_id")
+            .param("provider", provider)
+            .param("provider_user_id", providerUserId)
+            .query { rs, _ -> IdentityRecord(rs.getObject("id", UUID::class.java), rs.getObject("user_id", UUID::class.java)) }
+            .optional()
+            .orElse(null)
+
+    fun createIdentity(
+        userId: UUID,
+        provider: String,
+        providerUserId: String,
+        providerUsername: String?,
+    ): IdentityRecord =
         jdbc
             .sql(
                 """
                 INSERT INTO identities (user_id, provider, provider_user_id, provider_username)
                 VALUES (:user_id, :provider, :provider_user_id, :provider_username)
+                RETURNING id, user_id
                 """,
-            ).param("user_id", user.id)
+            ).param("user_id", userId)
             .param("provider", provider)
             .param("provider_user_id", providerUserId)
             .param("provider_username", providerUsername)
-            .update()
+            .query { rs, _ -> IdentityRecord(rs.getObject("id", UUID::class.java), rs.getObject("user_id", UUID::class.java)) }
+            .single()
 
-        return user
+    fun updateIdentityUsername(
+        identityId: UUID,
+        providerUsername: String?,
+    ) {
+        jdbc
+            .sql(
+                """
+                UPDATE identities SET provider_username = :provider_username, updated_at = now()
+                WHERE id = :id AND provider_username IS DISTINCT FROM :provider_username
+                """,
+            ).param("id", identityId)
+            .param("provider_username", providerUsername)
+            .update()
+    }
+
+    fun updateAvatar(
+        userId: UUID,
+        avatarUrl: String?,
+    ) {
+        jdbc
+            .sql(
+                """
+                UPDATE users SET avatar_url = :avatar_url, updated_at = now()
+                WHERE id = :id AND avatar_url IS DISTINCT FROM :avatar_url
+                """,
+            ).param("id", userId)
+            .param("avatar_url", avatarUrl)
+            .update()
+    }
+
+    /** Replaces every connection recorded through [identity] with [connections]. */
+    fun replaceConnections(
+        identity: IdentityRecord,
+        connections: List<ProviderConnection>,
+    ) {
+        jdbc
+            .sql("DELETE FROM user_connections WHERE identity_id = :identity_id")
+            .param("identity_id", identity.id)
+            .update()
+        connections.distinctBy { it.type to it.name }.forEach {
+            jdbc
+                .sql(
+                    """
+                    INSERT INTO user_connections (user_id, identity_id, type, name, visibility)
+                    VALUES (:user_id, :identity_id, :type, :name, :visibility)
+                    """,
+                ).param("user_id", identity.userId)
+                .param("identity_id", identity.id)
+                .param("type", it.type)
+                .param("name", it.name)
+                .param("visibility", it.visibility)
+                .update()
+        }
     }
 
     fun markAdmin(userId: UUID) {

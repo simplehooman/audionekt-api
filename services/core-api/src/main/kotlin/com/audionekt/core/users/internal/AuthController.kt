@@ -8,12 +8,10 @@ import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
 import org.springframework.http.HttpStatus
 import org.springframework.http.ProblemDetail
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
-import org.springframework.security.core.authority.SimpleGrantedAuthority
 import org.springframework.security.core.context.SecurityContextHolder
-import org.springframework.security.web.context.SecurityContextRepository
 import org.springframework.web.ErrorResponseException
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.ResponseStatus
@@ -68,7 +66,7 @@ data class DevLoginRequest(
 class AuthController(
     private val users: UsersService,
     private val authProperties: AuthProperties,
-    private val securityContextRepository: SecurityContextRepository,
+    private val sessionSignIn: SessionSignIn,
 ) {
     @GetMapping("/me")
     @Operation(summary = "The currently signed-in user")
@@ -97,22 +95,30 @@ class AuthController(
             )
         }
         val user = users.devLogin(body.handle)
-        val authorities =
-            buildList {
-                add(SimpleGrantedAuthority("ROLE_USER"))
-                if (user.isAdmin) add(SimpleGrantedAuthority("ROLE_ADMIN"))
-            }
-        val authentication =
-            UsernamePasswordAuthenticationToken.authenticated(
-                AuthenticatedUser(user.id),
-                null,
-                authorities,
-            )
-        val context = SecurityContextHolder.createEmptyContext().apply { this.authentication = authentication }
-        SecurityContextHolder.setContext(context)
-        // Force session creation before saving the SecurityContext into Spring Session JDBC.
-        request.getSession(true)
-        securityContextRepository.saveContext(context, request, response)
+        sessionSignIn.signIn(user.id, user.isAdmin, request, response)
         return users.meResponse(user)
     }
+
+    /**
+     * Spring Security's OAuth2 filter answers this route for enabled providers (a redirect to the
+     * provider; signed in, it links the provider to the current user). It only reaches this method
+     * for an unknown or unconfigured provider.
+     */
+    @GetMapping("/auth/login/{provider}")
+    @ResponseStatus(HttpStatus.FOUND)
+    @Operation(
+        summary = "Start signing in with Discord or Twitch; redirects to the provider",
+        description =
+            "The provider redirects back to /auth/callback/{provider}, which signs the user in (or links the " +
+                "provider when already signed in) and redirects to AUTH_SUCCESS_REDIRECT, with an auth_error " +
+                "query parameter on failure. 404 when the provider is not configured.",
+    )
+    fun login(
+        @PathVariable provider: String,
+    ): Unit =
+        throw ErrorResponseException(
+            HttpStatus.NOT_FOUND,
+            ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "Sign-in with '$provider' is not available"),
+            null,
+        )
 }
