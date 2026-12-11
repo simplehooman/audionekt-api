@@ -108,6 +108,46 @@ tasks:
     status:
       - test -f infra/martin/data/basemap.pmtiles
 
+  infra:up:
+    desc: Start only Postgres, RabbitMQ and Redis in Compose, reachable from k3d (for the k8s:* tasks)
+    deps: [env]
+    cmds:
+      - ./deploy/scripts/infra-up.sh
+
+  k8s:up:
+    desc: Create the local k3d cluster `audionekt` with its image registry (deploy/README.md)
+    cmds:
+      - k3d cluster create --config deploy/k3d/cluster.yaml --wait
+    status:
+      - k3d cluster get audionekt
+
+  k8s:down:
+    desc: Delete the k3d cluster and its registry (Compose keeps running)
+    cmds:
+      - k3d cluster delete audionekt
+
+  k8s:secrets:
+    desc: Build each chart's Secret from .env
+    deps: [env]
+    cmds:
+      - ./deploy/scripts/secrets.sh
+
+  k8s:deploy:
+    desc: Build and push the images, then install every chart (after k8s:up and k8s:secrets)
+    deps: [env]
+    cmds:
+      - ./deploy/scripts/deploy.sh
+
+  k8s:test:
+    desc: Smoke-test the deployed cluster through the ingress
+    cmds:
+      - ./deploy/tests/k8s-smoke.sh
+
+  k8s:lint:
+    desc: Lint and render the Helm charts and check their security and secret rules (helm, yq)
+    cmds:
+      - ./deploy/tests/charts.sh
+
   gen:
     desc: Generate code from contracts (BFF resolver types, core API client, schema module)
     deps: [pnpm:install]

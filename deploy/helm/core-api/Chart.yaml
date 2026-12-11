@@ -1,0 +1,10 @@
+apiVersion: v2
+name: core-api
+description: The audionekt core API (Kotlin + Spring Boot). No Ingress; only the BFF and realtime reach it.
+type: application
+version: 0.1.0
+appVersion: dev
+dependencies:
+  - name: audionekt-lib
+    version: 0.1.0
+    repository: file://../audionekt-lib

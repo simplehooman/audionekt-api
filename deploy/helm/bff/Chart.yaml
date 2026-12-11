@@ -1,0 +1,10 @@
+apiVersion: v2
+name: bff
+description: The audionekt BFF (GraphQL, Apollo Server). Ingress for /graphql and /auth.
+type: application
+version: 0.1.0
+appVersion: dev
+dependencies:
+  - name: audionekt-lib
+    version: 0.1.0
+    repository: file://../audionekt-lib

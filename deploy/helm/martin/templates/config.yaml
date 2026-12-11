@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: martin-config
+  labels:
+    {{- include "audionekt.labels" . | nindent 4 }}
+data:
+  config.yaml: |
+    {{- include "martin.configFile" . | nindent 4 }}

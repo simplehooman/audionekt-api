@@ -1,0 +1,5 @@
+apiVersion: v2
+name: audionekt-lib
+description: Shared templates for the audionekt service charts (labels, ServiceAccount, Deployment, Service, ConfigMap, Ingress).
+type: library
+version: 0.1.0
