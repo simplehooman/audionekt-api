@@ -8,9 +8,9 @@ class ModularityTest {
     private val modules = ApplicationModules.of(CoreApiApplication::class.java)
 
     @Test
-    fun `core API has the five domain modules`() {
+    fun `core API has the six domain modules`() {
         assertEquals(
-            setOf("users", "social", "places", "events", "listings"),
+            setOf("users", "social", "places", "events", "listings", "notifications"),
             modules.map { it.identifier.toString() }.toSet(),
         )
     }

@@ -377,6 +377,50 @@
         "required" : [ "name", "slug" ],
         "type" : "object"
       },
+      "Notification" : {
+        "properties" : {
+          "created_at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "friend_requested", "friend_accepted", "show_reminder", "show_cancelled", "show_rescheduled" ],
+            "type" : "string"
+          },
+          "read_at" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "summary" : {
+            "$ref" : "#/components/schemas/NotificationSummary"
+          }
+        },
+        "required" : [ "created_at", "id", "kind", "summary" ],
+        "type" : "object"
+      },
+      "NotificationSummary" : {
+        "properties" : {
+          "actor_handle" : {
+            "type" : [ "string", "null" ]
+          },
+          "actor_id" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "show_id" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "show_name" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
       "PageBlockedUser" : {
         "properties" : {
           "items" : {
@@ -442,6 +486,21 @@
           "items" : {
             "items" : {
               "$ref" : "#/components/schemas/NeighborhoodSummary"
+            },
+            "type" : "array"
+          },
+          "next_cursor" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "items" ],
+        "type" : "object"
+      },
+      "PageNotification" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Notification"
             },
             "type" : "array"
           },
@@ -988,6 +1047,16 @@
           }
         },
         "required" : [ "user_id" ],
+        "type" : "object"
+      },
+      "UnreadCount" : {
+        "properties" : {
+          "count" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "count" ],
         "type" : "object"
       },
       "UpdateProfileRequest" : {
@@ -1723,6 +1792,114 @@
         },
         "summary" : "My place claims, newest first",
         "tags" : [ "places" ]
+      }
+    },
+    "/me/notifications" : {
+      "get" : {
+        "operationId" : "list_2",
+        "parameters" : [ {
+          "description" : "1 to 200, default 50",
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "next_cursor of the previous page",
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageNotification"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "My notifications, newest first",
+        "tags" : [ "notifications" ]
+      }
+    },
+    "/me/notifications/read-all" : {
+      "post" : {
+        "operationId" : "markAllRead",
+        "parameters" : [ {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Mark all my notifications read",
+        "tags" : [ "notifications" ]
+      }
+    },
+    "/me/notifications/unread-count" : {
+      "get" : {
+        "operationId" : "unreadCount",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UnreadCount"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "How many of my notifications are unread",
+        "tags" : [ "notifications" ]
+      }
+    },
+    "/me/notifications/{id}/read" : {
+      "post" : {
+        "operationId" : "markRead",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Mark one of my notifications read (idempotent); 404 if it isn't mine",
+        "tags" : [ "notifications" ]
       }
     },
     "/me/saved" : {

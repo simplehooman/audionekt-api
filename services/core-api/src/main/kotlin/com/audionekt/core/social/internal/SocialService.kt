@@ -2,8 +2,12 @@ package com.audionekt.core.social.internal
 
 import com.audionekt.core.places.api.Page
 import com.audionekt.core.social.api.FriendAccepted
+import com.audionekt.core.social.api.FriendRequestCancelled
+import com.audionekt.core.social.api.FriendRequestDeclined
 import com.audionekt.core.social.api.FriendRequested
+import com.audionekt.core.social.api.SavedItemType
 import com.audionekt.core.social.api.SocialApi
+import com.audionekt.core.social.api.UserBlocked
 import com.audionekt.core.users.api.UserSummary
 import com.audionekt.core.users.api.UserVisibility
 import com.audionekt.core.users.api.UsersApi
@@ -70,6 +74,7 @@ class SocialService(
     private val repository: SocialRepository,
     private val users: UsersApi,
     private val events: ApplicationEventPublisher,
+    private val savedItems: SavedItemsRepository,
 ) : SocialApi,
     UserVisibility {
     override fun areFriends(
@@ -85,6 +90,11 @@ class SocialService(
     override fun friendIds(userId: UUID): Set<UUID> = repository.friendIds(userId)
 
     override fun blockedEitherWay(userId: UUID): Set<UUID> = repository.blockedEitherWay(userId)
+
+    override fun saversOf(
+        type: SavedItemType,
+        itemIds: Collection<UUID>,
+    ): Map<UUID, Set<UUID>> = if (itemIds.isEmpty()) emptyMap() else savedItems.savers(type, itemIds)
 
     /** A blocker is invisible to the user they blocked. */
     override fun hiddenFrom(
@@ -135,7 +145,9 @@ class SocialService(
     @Transactional
     fun decline(requestId: UUID) {
         val me = users.requireCurrentUser().id
-        repository.delete(incomingRequest(requestId, me).id)
+        val row = incomingRequest(requestId, me)
+        repository.delete(row.id)
+        events.publishEvent(FriendRequestDeclined(row.id, row.requesterId, row.addresseeId))
     }
 
     @Transactional
@@ -144,6 +156,7 @@ class SocialService(
         val row = repository.findById(requestId)?.takeIf { it.requesterId == me } ?: throw notFound("no friend request $requestId")
         if (row.status != FriendshipRow.REQUESTED) throw conflict("that request was already accepted; unfriend instead")
         repository.delete(row.id)
+        events.publishEvent(FriendRequestCancelled(row.id, row.requesterId, row.addresseeId))
     }
 
     @Transactional
@@ -180,6 +193,7 @@ class SocialService(
         requireVisibleUser(me, targetId)
         repository.block(me, targetId)
         repository.deletePair(me, targetId)
+        events.publishEvent(UserBlocked(me, targetId))
     }
 
     @Transactional
