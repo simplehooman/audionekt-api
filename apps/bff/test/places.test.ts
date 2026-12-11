@@ -8,10 +8,17 @@ const core = new FakeCoreApi();
 let bff: RunningBff;
 
 const chicago: Schemas["MetroDetail"] = {
+  id: "00000000-0000-4000-8000-00000000c41c",
   slug: "chicago",
   name: "Chicago",
   timezone: "America/Chicago",
   center: { lat: 41.8781, lng: -87.6298 },
+};
+const nearest: Omit<Schemas["Metro"], "distance_m"> = {
+  slug: chicago.slug,
+  name: chicago.name,
+  timezone: chicago.timezone,
+  center: chicago.center,
 };
 
 const osm: Schemas["PlaceSource"] = {
@@ -60,9 +67,9 @@ afterEach(() => {
 
 describe("metros", () => {
   it("nearestMetro passes the point and maps a miss to null", async () => {
-    core.routes.set("/metros/nearest", () => ({ status: 200, body: { ...chicago, distance_m: 120 } satisfies Schemas["Metro"] }));
+    core.routes.set("/metros/nearest", () => ({ status: 200, body: { ...nearest, distance_m: 120 } satisfies Schemas["Metro"] }));
     const found = await bff.graphql("{ nearestMetro(point: {lat: 41.9, lng: -87.7}) { slug name timezone center { lat lng } } }");
-    expect(found.body).toEqual({ data: { nearestMetro: chicago } });
+    expect(found.body).toEqual({ data: { nearestMetro: nearest } });
     expect(Object.fromEntries(core.requests[0]?.query ?? [])).toEqual({ lat: "41.9", lng: "-87.7" });
 
     core.routes.clear();
