@@ -4,6 +4,7 @@ import com.audionekt.core.places.api.Area
 import com.audionekt.core.places.api.Cursor
 import com.audionekt.core.places.api.Ids
 import com.audionekt.core.places.api.LatLng
+import com.audionekt.core.places.api.MetroRef
 import com.audionekt.core.places.api.Neighborhood
 import com.audionekt.core.places.api.Page
 import com.fasterxml.jackson.annotation.JsonInclude
@@ -231,6 +232,21 @@ class PlacesRepository(
                     rs.getDouble("distance_m"),
                 )
             }.optional()
+            .orElse(null)
+
+    fun metroContaining(point: LatLng): MetroRef? =
+        jdbc
+            .sql(
+                """
+                SELECT id, slug, timezone FROM metros
+                WHERE ST_Covers(bounds, ST_SetSRID(ST_MakePoint(:lng, :lat), 4326))
+                ORDER BY ST_Area(bounds), slug
+                LIMIT 1
+                """,
+            ).param("lat", point.lat)
+            .param("lng", point.lng)
+            .query { rs, _ -> MetroRef(rs.getObject("id", UUID::class.java), rs.getString("slug"), rs.getString("timezone")) }
+            .optional()
             .orElse(null)
 
     fun metroExists(slug: String): Boolean =

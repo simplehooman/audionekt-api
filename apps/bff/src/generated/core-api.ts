@@ -315,6 +315,27 @@ export interface paths {
         /** Shows in a window and area; sorted by start time, or by venue distance with near */
         get: operations["shows"];
         put?: never;
+        /**
+         * Post a show (diy-shows flag; 404 when off for the caller)
+         * @description At a known venue (venue_id) or at a private location (location, plus the current waiver_version). The response is the host's view, with both the exact and the public point.
+         */
+        post: operations["createShow"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shows/waiver": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The waiver hosts accept for private-location shows. 404 when diy-shows is off for the caller */
+        get: operations["waiver"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -333,6 +354,27 @@ export interface paths {
         get: operations["show"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Edit your show (host only; diy-shows flag)
+         * @description The public point is regenerated only when the exact point moves more than 50 m (configurable), so repeated small edits can't be averaged to find the real spot.
+         */
+        patch: operations["updateShow"];
+        trace?: never;
+    };
+    "/shows/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel your show (host only; diy-shows flag) */
+        post: operations["cancelShow"];
         delete?: never;
         options?: never;
         head?: never;
@@ -458,6 +500,25 @@ export interface components {
             created_at: string;
             user: components["schemas"]["UserSummary"];
         };
+        CreateShowRequest: {
+            description?: string | null;
+            /** Format: date-time */
+            ends_at?: string | null;
+            genre?: string | null;
+            location?: components["schemas"]["LatLng"] | null;
+            name?: string | null;
+            performers?: string[] | null;
+            /** @enum {string|null} */
+            reveal_exact_to?: "nobody" | "friends" | "everyone" | null;
+            /** Format: date-time */
+            starts_at?: string | null;
+            ticket_url?: string | null;
+            /** Format: uuid */
+            venue_id?: string | null;
+            /** @enum {string|null} */
+            visibility?: "public" | "friends" | null;
+            waiver_version?: string | null;
+        };
         DevLoginRequest: {
             handle: string;
         };
@@ -485,6 +546,37 @@ export interface components {
             id: string;
             status: string;
             user: components["schemas"]["UserSummary"];
+        };
+        HostedShow: {
+            /** Format: date-time */
+            created_at: string;
+            description?: string | null;
+            /** Format: date-time */
+            ends_at?: string | null;
+            genre?: string | null;
+            /** Format: uuid */
+            host_user_id: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            local_date: string;
+            location_exact?: components["schemas"]["LatLng"] | null;
+            location_public?: components["schemas"]["LatLng"] | null;
+            name: string;
+            performers: string[];
+            reveal_exact_to: string;
+            /** Format: date-time */
+            starts_at: string;
+            status: string;
+            ticket_url?: string | null;
+            timezone: string;
+            /** Format: date-time */
+            updated_at: string;
+            venue?: components["schemas"]["VenueSummary"] | null;
+            visibility: string;
+            /** Format: date-time */
+            waiver_accepted_at?: string | null;
+            waiver_version?: string | null;
         };
         LatLng: {
             /** Format: double */
@@ -639,6 +731,25 @@ export interface components {
             links?: components["schemas"]["UserLink"][] | null;
             roles?: ("band" | "composer" | "dj" | "engineer" | "instrumentalist" | "producer" | "promoter" | "rapper" | "songwriter" | "vocalist")[] | null;
         };
+        UpdateShowRequest: {
+            description?: string | null;
+            /** Format: date-time */
+            ends_at?: string | null;
+            genre?: string | null;
+            location?: components["schemas"]["LatLng"] | null;
+            name?: string | null;
+            performers?: string[] | null;
+            /** @enum {string|null} */
+            reveal_exact_to?: "nobody" | "friends" | "everyone" | null;
+            /** Format: date-time */
+            starts_at?: string | null;
+            ticket_url?: string | null;
+            /** Format: uuid */
+            venue_id?: string | null;
+            /** @enum {string|null} */
+            visibility?: "public" | "friends" | null;
+            waiver_version?: string | null;
+        };
         UserLink: {
             label: string;
             url: string;
@@ -674,6 +785,10 @@ export interface components {
             id: string;
             location: components["schemas"]["LatLng"];
             name: string;
+        };
+        Waiver: {
+            url: string;
+            version: string;
         };
     };
     responses: never;
@@ -1224,6 +1339,53 @@ export interface operations {
             };
         };
     };
+    createShow: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateShowRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["HostedShow"];
+                };
+            };
+        };
+    };
+    waiver: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Waiver"];
+                };
+            };
+        };
+    };
     show: {
         parameters: {
             query?: never;
@@ -1242,6 +1404,60 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Show"];
+                };
+            };
+        };
+    };
+    updateShow: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateShowRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["HostedShow"];
+                };
+            };
+        };
+    };
+    cancelShow: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["HostedShow"];
                 };
             };
         };

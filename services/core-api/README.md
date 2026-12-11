@@ -87,6 +87,26 @@ curl -X POST localhost:8080/friends/requests -H 'X-Audionekt-Client: bff' -H 'Co
 curl localhost:8080/friends/requests -b "AUDIONEKT_SESSION=$BOB"
 ```
 
+## User-created shows
+
+Behind the `diy-shows` flag ([ADR-0008](../../docs/adr/0008-location-privacy-and-legal.md)); every endpoint here is a 404 when it's off for the caller. They live in `shows` with `source = 'user'` and a host.
+
+| Endpoint | Notes |
+| --- | --- |
+| `GET /shows/waiver` | `{version, url}` of the waiver for private-location shows ([docs/legal/diy-show-waiver-v1.md](../../docs/legal/diy-show-waiver-v1.md), a placeholder until the owner replaces it) |
+| `POST /shows` | 201. Exactly one of `venue_id` (public venue location) or `location` (private; needs the current `waiver_version`). |
+| `PATCH /shows/{id}` | Host only. Absent fields are unchanged; `description`, `ends_at`, `genre`, `ticket_url` clear with null. |
+| `POST /shows/{id}/cancel` | Host only; idempotent. A cancelled show can't be edited (409). |
+
+- Validation: `name` 1–120, `description` ≤ 2000, `starts_at` in the future, `ends_at` after it, the point (or venue) inside a known metro, `visibility` `public|friends`, `reveal_exact_to` `nobody|friends|everyone`, `https` `ticket_url`.
+- A private location is stored as `location_exact` plus `location_public`, a random point 200–400 m away. It's regenerated only when the exact point moves more than 50 m (or drifts out of that band), so repeated edits can't be averaged. Tune with `audionekt.diy-shows.*`.
+- These responses are the host's view, with both points. Nobody else gets them: public reads (`/shows`, `/venues/{id}/shows`, `has_upcoming_shows`) and the `venues` tiles skip user shows until P3-7 adds the viewer rules. Tiles never include them.
+
+```sh
+curl -X POST localhost:8080/shows -H 'X-Audionekt-Client: bff' -H 'Content-Type: application/json' -b "AUDIONEKT_SESSION=$HOST" \
+  -d '{"name":"Basement show","starts_at":"2027-01-15T02:00:00Z","location":{"lat":41.9231,"lng":-87.7093},"waiver_version":"v1"}'
+```
+
 ## Feature flags
 
 Flags are evaluated only here (ADR-0008), with LaunchDarkly's server-side Java SDK, through the `FeatureFlags` component in the root package `com.audionekt.core` (outside the five modules, so any module can use it). Every flag is a `Flag` entry with its LaunchDarkly key and is off by default. `GET /me` returns them as `features`, e.g. `"features": { "diy-shows": false }`.
