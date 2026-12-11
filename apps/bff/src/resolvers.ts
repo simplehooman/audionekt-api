@@ -1,12 +1,24 @@
 import type { GraphQLResolveInfo } from "graphql";
 import { areaQuery } from "./area.js";
 import { connection, emptyConnection } from "./connection.js";
+import type { Context } from "./context.js";
 import { unwrap, unwrapOrNull, type CoreApi } from "./coreApi.js";
 import type { PlaceCategory, Resolvers, ShowStatus, TimeWindowInput, UserRole } from "./generated/graphql.js";
 import type { Logger } from "./logger.js";
 import { mapConfig } from "./mapConfig.js";
-import { atVenue, showsAtVenues, type PlaceModel, type ShowModel, type UserModel, type VenueModel } from "./models.js";
+import {
+  atVenue,
+  showsAtVenues,
+  type BlockModel,
+  type FriendModel,
+  type FriendRequestModel,
+  type PlaceModel,
+  type ShowModel,
+  type UserModel,
+  type VenueModel,
+} from "./models.js";
 import { DateScalar, DateTimeScalar, GeoJSONScalar } from "./scalars.js";
+import { mutations, resultTypes } from "./social.js";
 import { selectedFields, selects } from "./selection.js";
 
 /** Fields of the venue summary embedded in every show; selecting only these needs no venue lookup. */
@@ -38,10 +50,13 @@ async function viewer(coreApi: CoreApi, log: Logger) {
 /** Profile fields shared by `User` and `Viewer`. */
 const profileFields = {
   displayName: ({ display_name }: UserModel) => display_name,
-  bio: ({ bio }: UserModel) => bio ?? null,
   avatarUrl: ({ avatar_url }: UserModel) => avatar_url ?? null,
-  roles: ({ roles }: UserModel) => roles.map((role) => role.toUpperCase() as UserRole),
 };
+
+/** The full profile behind [user], which may be the summary embedded in friends, requests and blocks. */
+async function fullProfile(user: UserModel, { loaders }: Context) {
+  return "roles" in user ? user : await loaders.user.load(user.id);
+}
 
 function distance(row: { distance_m?: number | null } | object): number | null {
   return "distance_m" in row ? (row.distance_m ?? null) : null;
@@ -105,13 +120,53 @@ export const resolvers: Resolvers = {
     },
     mapConfig: (_parent, _args, { config }) => mapConfig(config),
   },
-  User: profileFields,
+  Mutation: mutations,
+  ...resultTypes,
+  User: {
+    ...profileFields,
+    // Friends, requests and blocks embed a summary; the rest of the profile is one batched lookup.
+    bio: async (user, _args, context) => (await fullProfile(user, context))?.bio ?? null,
+    roles: async (user, _args, context) =>
+      ((await fullProfile(user, context))?.roles ?? []).map((role) => role.toUpperCase() as UserRole),
+    genres: async (user, _args, context) => (await fullProfile(user, context))?.genres ?? [],
+    links: async (user, _args, context) => (await fullProfile(user, context))?.links ?? [],
+    friendship: (user, _args, { loaders }) => loaders.friendship.load(user.id),
+  },
   Viewer: {
     ...profileFields,
+    bio: ({ bio }) => bio ?? null,
+    roles: ({ roles }) => roles.map((role) => role.toUpperCase() as UserRole),
     isAdmin: ({ is_admin }) => is_admin,
     createdAt: ({ created_at }) => created_at,
     features: ({ features }) => ({ diyShows: features["diy-shows"] }),
     user: (me) => me,
+    friends: async (_viewer, { first, after }, { coreApi, log }) => {
+      if (first === 0) return emptyConnection<FriendModel>();
+      return connection(unwrap(await coreApi.GET("/friends", { params: { query: page(first, after, 50) } }), log));
+    },
+    incomingRequests: async (_viewer, { first, after }, { coreApi, log }) => {
+      if (first === 0) return emptyConnection<FriendRequestModel>();
+      const query = { direction: "incoming" as const, ...page(first, after, 50) };
+      return connection(unwrap(await coreApi.GET("/friends/requests", { params: { query } }), log));
+    },
+    outgoingRequests: async (_viewer, { first, after }, { coreApi, log }) => {
+      if (first === 0) return emptyConnection<FriendRequestModel>();
+      const query = { direction: "outgoing" as const, ...page(first, after, 50) };
+      return connection(unwrap(await coreApi.GET("/friends/requests", { params: { query } }), log));
+    },
+    blocks: async (_viewer, { first, after }, { coreApi, log }) => {
+      if (first === 0) return emptyConnection<BlockModel>();
+      return connection(unwrap(await coreApi.GET("/blocks", { params: { query: page(first, after, 50) } }), log));
+    },
+  },
+  Friend: {
+    since: ({ since }) => since,
+  },
+  FriendRequest: {
+    createdAt: ({ created_at }) => created_at,
+  },
+  Block: {
+    blockedAt: ({ created_at }) => created_at,
   },
   Metro: {
     // geometry=true only when the query selects Neighborhood.boundary.
