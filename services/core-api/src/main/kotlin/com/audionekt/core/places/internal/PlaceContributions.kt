@@ -207,6 +207,48 @@ class PlaceContributionsRepository(
             .optional()
             .orElse(null)
 
+    /** The oldest pending submission that [name] at [point] likely duplicates, by the same rule as [likelyDuplicate]. */
+    fun likelyDuplicateSubmission(
+        metroId: UUID,
+        category: String,
+        point: LatLng,
+        name: String,
+    ): UUID? =
+        jdbc
+            .sql(
+                """
+                WITH c AS (SELECT ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography AS pt)
+                SELECT s.id FROM place_submissions s, c
+                WHERE s.status = 'pending' AND s.metro_id = :metro AND s.category = :category
+                  AND ST_DWithin(s.location, c.pt, :radius)
+                  AND similarity(s.name, :name) >= :similarity
+                ORDER BY s.created_at, s.id
+                LIMIT 1
+                """,
+            ).param("lng", point.lng)
+            .param("lat", point.lat)
+            .param("metro", metroId)
+            .param("category", category)
+            .param("radius", match.radiusM)
+            .param("name", name)
+            .param("similarity", match.minSimilarity)
+            .query(UUID::class.java)
+            .optional()
+            .orElse(null)
+
+    /** Serializes submissions per metro and category until commit, so two identical ones can't both pass the duplicate check. */
+    fun lockSubmissions(
+        metroId: UUID,
+        category: String,
+    ) {
+        jdbc
+            .sql("SELECT pg_advisory_xact_lock(hashtextextended('place_submissions:' || :metro || ':' || :category, 0))")
+            .param("metro", metroId.toString())
+            .param("category", category)
+            .query()
+            .singleValue()
+    }
+
     fun insertSubmission(
         submitterId: UUID,
         metroId: UUID,
@@ -607,6 +649,8 @@ class PlaceContributionsService(
         val point = point(required(request.location, "location"), "location")
         val metro = places.metroContaining(point) ?: throw invalidField("location", "location is outside every known metro")
         repository.likelyDuplicate(metro.id, category, point, name)?.let { throw duplicate(it) }
+        repository.lockSubmissions(metro.id, category)
+        repository.likelyDuplicateSubmission(metro.id, category, point, name)?.let { throw duplicateSubmission(it) }
         val id = repository.insertSubmission(user.id, metro.id, request.copy(category = category, description = description), name, point)
         return repository.submission(id)!!
     }
@@ -828,6 +872,20 @@ class PlaceContributionsService(
                 },
                 null,
             )
+
+        fun duplicateSubmission(existing: UUID) =
+            ErrorResponseException(
+                HttpStatus.CONFLICT,
+                ProblemDetail
+                    .forStatusAndDetail(
+                        HttpStatus.CONFLICT,
+                        "this place has already been submitted and is waiting for review",
+                    ).apply {
+                        title = "Likely duplicate"
+                        setProperty("existing_submission_id", existing)
+                    },
+                null,
+            )
     }
 }
 
@@ -842,7 +900,8 @@ class PlaceContributionsController(
         summary = "Submit a missing place for review",
         description =
             "Commercial or public locations only (commercial_or_public must be true). A likely duplicate of an existing place " +
-                "(same category, within 75 m, similar name) is a 409 with existing_place_id.",
+                "(same category, within 75 m, similar name) is a 409 with existing_place_id; a likely duplicate of a pending " +
+                "submission is a 409 with existing_submission_id.",
     )
     fun submit(
         @RequestBody request: PlaceSubmissionRequest,

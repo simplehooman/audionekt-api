@@ -439,7 +439,7 @@ export interface paths {
         put?: never;
         /**
          * Submit a missing place for review
-         * @description Commercial or public locations only (commercial_or_public must be true). A likely duplicate of an existing place (same category, within 75 m, similar name) is a 409 with existing_place_id.
+         * @description Commercial or public locations only (commercial_or_public must be true). A likely duplicate of an existing place (same category, within 75 m, similar name) is a 409 with existing_place_id; a likely duplicate of a pending submission is a 409 with existing_submission_id.
          */
         post: operations["submit"];
         delete?: never;
