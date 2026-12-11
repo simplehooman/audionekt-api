@@ -67,11 +67,6 @@ async function fullProfile(user: UserModel, { loaders }: Context) {
 
 const moderationStatus = ({ status }: { status: string }) => status.toUpperCase() as ModerationStatus;
 
-/** `description` and `claimed_at` are only on the detail; list rows need one lookup per place. */
-async function placeDetail(place: PlaceModel, { loaders }: Context) {
-  return "metro" in place ? place : await loaders.placeDetail.load(place.id);
-}
-
 function distance(row: { distance_m?: number | null } | object): number | null {
   return "distance_m" in row ? (row.distance_m ?? null) : null;
 }
@@ -268,14 +263,9 @@ export const resolvers: Resolvers = {
   Place: {
     category: ({ category }) => category.toUpperCase() as PlaceCategory,
     distanceM: distance,
-    description: async (place, _args, context) => {
-      const detail = await placeDetail(place, context);
-      return detail && "metro" in detail ? (detail.description ?? null) : null;
-    },
-    claimedAt: async (place, _args, context) => {
-      const detail = await placeDetail(place, context);
-      return detail && "metro" in detail ? (detail.claimed_at ?? null) : null;
-    },
+    // On list rows and the detail alike.
+    description: ({ description }) => description ?? null,
+    claimedAt: ({ claimed_at }) => claimed_at ?? null,
     isSaved: ({ id }, _args, { loaders }) => loaders.isSaved.load({ type: "PLACE", id }),
   },
   Address: {
