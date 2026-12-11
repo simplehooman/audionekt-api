@@ -758,6 +758,13 @@
           "category" : {
             "type" : "string"
           },
+          "claimed_at" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "description" : {
+            "type" : [ "string", "null" ]
+          },
           "distance_m" : {
             "format" : "double",
             "type" : [ "number", "null" ]
@@ -1753,6 +1760,17 @@
           "required" : false,
           "schema" : {
             "type" : "string"
+          }
+        }, {
+          "description" : "Comma-separated item ids, at most 200: returns which of them you saved (of type, when given), on one page. Can't be combined with limit or cursor",
+          "in" : "query",
+          "name" : "ids",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
           }
         } ],
         "responses" : {

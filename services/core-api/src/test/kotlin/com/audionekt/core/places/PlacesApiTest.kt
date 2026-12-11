@@ -326,6 +326,39 @@ class PlacesApiTest : IntegrationTest() {
     }
 
     @Test
+    fun `summaries carry description and claimed_at, like the detail`() {
+        val claimed = placeAt("Claimed", 100.0)
+        val plain = placeAt("Plain", 200.0)
+        val at = java.time.OffsetDateTime.parse("2026-11-01T12:00:00Z")
+        jdbc
+            .sql("UPDATE places SET description = 'Two live rooms', claimed_at = :at WHERE id = :id")
+            .param("at", at)
+            .param("id", claimed)
+            .update()
+        for (url in listOf("/places?ids=$claimed,$plain", "/places", "/places?near=$lat,$lng&radius_m=1000")) {
+            val items = getJson(url)["items"].list().associateBy { it["name"].asString() }
+            assertEquals("Two live rooms", items.getValue("Claimed")["description"].asString(), url)
+            assertEquals(
+                at.toInstant(),
+                java.time.OffsetDateTime
+                    .parse(items.getValue("Claimed")["claimed_at"].asString())
+                    .toInstant(),
+                url,
+            )
+            assertTrue(items.getValue("Plain")["description"].isNull, url)
+            assertTrue(items.getValue("Plain")["claimed_at"].isNull, url)
+        }
+        val detail = getJson("/places/$claimed")
+        assertEquals("Two live rooms", detail["description"].asString())
+        assertEquals(
+            at.toInstant(),
+            java.time.OffsetDateTime
+                .parse(detail["claimed_at"].asString())
+                .toInstant(),
+        )
+    }
+
+    @Test
     fun `ids returns those places in order, skipping unknown ids`() {
         val a = placeAt("A", 100.0)
         val b = placeAt("B", 200.0, category = "recording_studio")
