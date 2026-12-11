@@ -217,7 +217,24 @@ export interface paths {
         options?: never;
         head?: never;
         /** Edit the signed-in user's profile */
-        patch: operations["update"];
+        patch: operations["update_1"];
+        trace?: never;
+    };
+    "/me/claims": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My place claims, newest first */
+        get: operations["myClaims"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/me/saved": {
@@ -267,6 +284,23 @@ export interface paths {
         };
         /** Shows I host, cancelled ones included, latest start first (diy-shows flag; 404 when off) */
         get: operations["mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My place submissions, newest first */
+        get: operations["mySubmissions"];
         put?: never;
         post?: never;
         delete?: never;
@@ -343,6 +377,128 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/places/claims/pending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin: pending claims, oldest first */
+        get: operations["pendingClaims"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/places/claims/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admin: approve a claim, making the claimant a manager */
+        post: operations["approveClaim"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/places/claims/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admin: reject a claim with a note */
+        post: operations["rejectClaim"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/places/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit a missing place for review
+         * @description Commercial or public locations only (commercial_or_public must be true). A likely duplicate of an existing place (same category, within 75 m, similar name) is a 409 with existing_place_id.
+         */
+        post: operations["submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/places/submissions/pending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin: pending submissions, oldest first */
+        get: operations["pendingSubmissions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/places/submissions/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admin: approve a submission, creating the place (409 if it now duplicates one) */
+        post: operations["approveSubmission"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/places/submissions/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admin: reject a submission with a note */
+        post: operations["rejectSubmission"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/places/{id}": {
         parameters: {
             query?: never;
@@ -351,9 +507,27 @@ export interface paths {
             cookie?: never;
         };
         /** A place with its sources, licenses and attribution */
-        get: operations["get_1"];
+        get: operations["get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit a place: managers change description, website, phone and address lines; admins also name, category and location */
+        patch: operations["update"];
+        trace?: never;
+    };
+    "/places/{id}/claims": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Claim a place you run; one pending claim per place (409) */
+        post: operations["claim"];
         delete?: never;
         options?: never;
         head?: never;
@@ -484,7 +658,7 @@ export interface paths {
             cookie?: never;
         };
         /** A user's public profile */
-        get: operations["get"];
+        get: operations["get_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -704,6 +878,14 @@ export interface components {
             items: components["schemas"]["NeighborhoodSummary"][];
             next_cursor?: string | null;
         };
+        PagePlaceClaim: {
+            items: components["schemas"]["PlaceClaim"][];
+            next_cursor?: string | null;
+        };
+        PagePlaceSubmission: {
+            items: components["schemas"]["PlaceSubmission"][];
+            next_cursor?: string | null;
+        };
         PagePlaceSummary: {
             items: components["schemas"]["PlaceSummary"][];
             next_cursor?: string | null;
@@ -720,9 +902,32 @@ export interface components {
             items: components["schemas"]["Venue"][];
             next_cursor?: string | null;
         };
+        PlaceClaim: {
+            /** Format: uuid */
+            claimant_id: string;
+            /** Format: date-time */
+            created_at: string;
+            evidence: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            place_id: string;
+            place_name: string;
+            review_note?: string | null;
+            /** Format: date-time */
+            reviewed_at?: string | null;
+            /** @enum {string} */
+            status: "pending" | "approved" | "rejected";
+        };
+        PlaceClaimRequest: {
+            evidence?: string | null;
+        };
         PlaceDetail: {
             address: components["schemas"]["Address"];
             category: string;
+            /** Format: date-time */
+            claimed_at?: string | null;
+            description?: string | null;
             /** Format: uuid */
             id: string;
             location: components["schemas"]["LatLng"];
@@ -740,6 +945,40 @@ export interface components {
             source: string;
             source_id: string;
         };
+        PlaceSubmission: {
+            address: components["schemas"]["Address"];
+            category: string;
+            /** Format: date-time */
+            created_at: string;
+            description?: string | null;
+            /** Format: uuid */
+            id: string;
+            location: components["schemas"]["LatLng"];
+            metro: string;
+            name: string;
+            phone?: string | null;
+            /** Format: uuid */
+            place_id?: string | null;
+            review_note?: string | null;
+            /** Format: date-time */
+            reviewed_at?: string | null;
+            /** @enum {string} */
+            status: "pending" | "approved" | "rejected";
+            /** Format: uuid */
+            submitter_id: string;
+            website?: string | null;
+        };
+        PlaceSubmissionRequest: {
+            address?: components["schemas"]["Address"] | null;
+            /** @enum {string|null} */
+            category?: "recording_studio" | "rehearsal_space" | "record_store" | "instrument_store" | null;
+            commercial_or_public?: boolean | null;
+            description?: string | null;
+            location?: components["schemas"]["LatLng"] | null;
+            name?: string | null;
+            phone?: string | null;
+            website?: string | null;
+        };
         PlaceSummary: {
             address: components["schemas"]["Address"];
             category: string;
@@ -751,6 +990,17 @@ export interface components {
             name: string;
             phone?: string | null;
             sources: components["schemas"]["PlaceSource"][];
+            website?: string | null;
+        };
+        PlaceUpdateRequest: {
+            address_line1?: string | null;
+            address_line2?: string | null;
+            /** @enum {string|null} */
+            category?: "recording_studio" | "rehearsal_space" | "record_store" | "instrument_store" | null;
+            description?: string | null;
+            location?: components["schemas"]["LatLng"] | null;
+            name?: string | null;
+            phone?: string | null;
             website?: string | null;
         };
         PublicProfile: {
@@ -768,6 +1018,9 @@ export interface components {
         };
         PublicProfileList: {
             items: components["schemas"]["PublicProfile"][];
+        };
+        ReviewRequest: {
+            note?: string | null;
         };
         SavedItem: {
             /** Format: uuid */
@@ -1222,7 +1475,7 @@ export interface operations {
             };
         };
     };
-    update: {
+    update_1: {
         parameters: {
             query?: never;
             header: {
@@ -1245,6 +1498,31 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
+    myClaims: {
+        parameters: {
+            query?: {
+                /** @description 1 to 200, default 50 */
+                limit?: number;
+                /** @description next_cursor of the previous page */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PagePlaceClaim"];
                 };
             };
         };
@@ -1344,6 +1622,31 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PageHostedShow"];
+                };
+            };
+        };
+    };
+    mySubmissions: {
+        parameters: {
+            query?: {
+                /** @description 1 to 200, default 50 */
+                limit?: number;
+                /** @description next_cursor of the previous page */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PagePlaceSubmission"];
                 };
             };
         };
@@ -1456,7 +1759,200 @@ export interface operations {
             };
         };
     };
-    get_1: {
+    pendingClaims: {
+        parameters: {
+            query?: {
+                /** @description 1 to 200, default 50 */
+                limit?: number;
+                /** @description next_cursor of the previous page */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PagePlaceClaim"];
+                };
+            };
+        };
+    };
+    approveClaim: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlaceClaim"];
+                };
+            };
+        };
+    };
+    rejectClaim: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlaceClaim"];
+                };
+            };
+        };
+    };
+    submit: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceSubmissionRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlaceSubmission"];
+                };
+            };
+        };
+    };
+    pendingSubmissions: {
+        parameters: {
+            query?: {
+                /** @description 1 to 200, default 50 */
+                limit?: number;
+                /** @description next_cursor of the previous page */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PagePlaceSubmission"];
+                };
+            };
+        };
+    };
+    approveSubmission: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlaceSubmission"];
+                };
+            };
+        };
+    };
+    rejectSubmission: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlaceSubmission"];
+                };
+            };
+        };
+    };
+    get: {
         parameters: {
             query?: never;
             header?: never;
@@ -1474,6 +1970,64 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PlaceDetail"];
+                };
+            };
+        };
+    };
+    update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlaceDetail"];
+                };
+            };
+        };
+    };
+    claim: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceClaimRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlaceClaim"];
                 };
             };
         };
@@ -1693,7 +2247,7 @@ export interface operations {
             };
         };
     };
-    get: {
+    get_1: {
         parameters: {
             query?: never;
             header?: never;

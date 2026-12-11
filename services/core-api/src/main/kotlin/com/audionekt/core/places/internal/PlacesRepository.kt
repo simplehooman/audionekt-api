@@ -58,6 +58,10 @@ data class PlaceDetail(
     val phone: String?,
     val metro: String,
     val sources: List<PlaceSource>,
+    /** Set by the place's managers. */
+    val description: String? = null,
+    /** When a claim on it was first approved; null while nobody manages it. */
+    val claimedAt: OffsetDateTime? = null,
 )
 
 data class Metro(
@@ -155,11 +159,24 @@ class PlacesRepository(
     fun find(id: UUID): PlaceDetail? {
         val sources = sources(listOf(id))[id].orEmpty()
         return jdbc
-            .sql("SELECT $columns, m.slug AS metro FROM places p JOIN metros m ON m.id = p.metro_id WHERE p.id = :id")
-            .param("id", id)
+            .sql(
+                "SELECT $columns, m.slug AS metro, p.description, p.claimed_at FROM places p JOIN metros m ON m.id = p.metro_id WHERE p.id = :id",
+            ).param("id", id)
             .query { rs, _ ->
                 val s = summary(rs, null)
-                PlaceDetail(s.id, s.name, s.category, s.location, s.address, s.website, s.phone, rs.getString("metro"), sources)
+                PlaceDetail(
+                    s.id,
+                    s.name,
+                    s.category,
+                    s.location,
+                    s.address,
+                    s.website,
+                    s.phone,
+                    rs.getString("metro"),
+                    sources,
+                    rs.getString("description"),
+                    rs.getObject("claimed_at", OffsetDateTime::class.java),
+                )
             }.optional()
             .orElse(null)
     }
