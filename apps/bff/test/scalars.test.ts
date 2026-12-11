@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Kind } from "graphql";
-import { DateScalar, DateTimeScalar, GeoJSONScalar } from "../src/scalars.js";
+import { DateScalar, DateTimeScalar, GeoJSONScalar } from "../src/scalars.ts";
 
 describe("DateTime", () => {
   it("keeps the offset it was given", () => {

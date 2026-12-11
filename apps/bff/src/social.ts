@@ -1,15 +1,15 @@
-import { BFF_CLIENT } from "./coreApi.js";
-import type { Context } from "./context.js";
+import { BFF_CLIENT } from "./coreApi.ts";
+import type { Context } from "./context.ts";
 import type {
   BlockedError,
   FriendshipConflictError,
   FriendshipState,
   HandleTakenError,
   MutationResolvers,
-} from "./generated/graphql.js";
-import { friendshipOf, UUID } from "./loaders.js";
-import type { FriendRequestModel, UserModel } from "./models.js";
-import { detail, invalidInput, notFound, resolveResult, unexpected, type Typed } from "./userErrors.js";
+} from "./generated/graphql.ts";
+import { friendshipOf, UUID } from "./loaders.ts";
+import type { FriendRequestModel, UserModel } from "./models.ts";
+import { detail, invalidInput, notFound, resolveResult, unexpected, type Typed } from "./userErrors.ts";
 
 function conflict(message: string, state: FriendshipState): Typed<FriendshipConflictError> {
   return { __typename: "FriendshipConflictError", message, state };

@@ -1,7 +1,7 @@
-import type { Config } from "./config.js";
-import type { CoreApi } from "./coreApi.js";
-import type { Loaders } from "./loaders.js";
-import type { Logger } from "./logger.js";
+import type { Config } from "./config.ts";
+import type { CoreApi } from "./coreApi.ts";
+import type { Loaders } from "./loaders.ts";
+import type { Logger } from "./logger.ts";
 
 /** Per-request resolver context. */
 export interface Context {

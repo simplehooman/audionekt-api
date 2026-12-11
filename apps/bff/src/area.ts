@@ -1,4 +1,4 @@
-import type { AreaInput } from "./generated/graphql.js";
+import type { AreaInput } from "./generated/graphql.ts";
 
 /** The core API's area query parameters (`near`/`radius_m`, `bbox`, `neighborhood`/`metro`). */
 export interface AreaQuery {

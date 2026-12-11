@@ -1,9 +1,9 @@
 import DataLoader from "dataloader";
-import { unwrap, unwrapOrNull, type CoreApi, type CoreApiResult } from "./coreApi.js";
-import type { FriendshipState, SavedItemType } from "./generated/graphql.js";
-import { MAX_FIRST } from "./limits.js";
-import type { Logger } from "./logger.js";
-import type { FriendRequestModel, PlaceModel, ProfileModel, ShowModel, VenueModel, ViewerModel } from "./models.js";
+import { unwrap, unwrapOrNull, type CoreApi, type CoreApiResult } from "./coreApi.ts";
+import type { FriendshipState, SavedItemType } from "./generated/graphql.ts";
+import { MAX_FIRST } from "./limits.ts";
+import type { Logger } from "./logger.ts";
+import type { FriendRequestModel, PlaceModel, ProfileModel, ShowModel, VenueModel, ViewerModel } from "./models.ts";
 
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

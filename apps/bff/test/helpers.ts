@@ -1,9 +1,9 @@
 import http from "node:http";
 import type { AddressInfo } from "node:net";
-import type { Config } from "../src/config.js";
-import { createLogger } from "../src/logger.js";
-import type { Resolvers } from "../src/generated/graphql.js";
-import { createBff, type Bff } from "../src/server.js";
+import type { Config } from "../src/config.ts";
+import { createLogger } from "../src/logger.ts";
+import type { Resolvers } from "../src/generated/graphql.ts";
+import { createBff, type Bff } from "../src/server.ts";
 
 export interface RecordedRequest {
   method: string;

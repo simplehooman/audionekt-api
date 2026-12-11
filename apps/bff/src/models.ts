@@ -1,4 +1,4 @@
-import type { components } from "./generated/core-api.js";
+import type { components } from "./generated/core-api.ts";
 
 /** Shorthand for generated OpenAPI component schemas. */
 type Schemas = components["schemas"];

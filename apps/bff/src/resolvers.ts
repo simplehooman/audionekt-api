@@ -1,8 +1,8 @@
 import type { GraphQLResolveInfo } from "graphql";
-import { areaQuery } from "./area.js";
-import { connection, emptyConnection } from "./connection.js";
-import type { Context } from "./context.js";
-import { unwrap, unwrapOrNull, type CoreApi } from "./coreApi.js";
+import { areaQuery } from "./area.ts";
+import { connection, emptyConnection } from "./connection.ts";
+import type { Context } from "./context.ts";
+import { unwrap, unwrapOrNull, type CoreApi } from "./coreApi.ts";
 import type {
   LocationPrecision,
   ModerationStatus,
@@ -13,9 +13,9 @@ import type {
   ShowVisibility,
   TimeWindowInput,
   UserRole,
-} from "./generated/graphql.js";
-import type { Logger } from "./logger.js";
-import { mapConfig } from "./mapConfig.js";
+} from "./generated/graphql.ts";
+import type { Logger } from "./logger.ts";
+import { mapConfig } from "./mapConfig.ts";
 import {
   type BlockModel,
   type FriendModel,
@@ -27,12 +27,12 @@ import {
   type ShowModel,
   type UserModel,
   type VenueModel,
-} from "./models.js";
-import { DateScalar, DateTimeScalar, GeoJSONScalar } from "./scalars.js";
-import { placeMutations, placeResultTypes, savedItem } from "./places.js";
-import { asShow, showMutations, showResultTypes } from "./shows.js";
-import { socialMutations, socialResultTypes } from "./social.js";
-import { selectedFields, selects } from "./selection.js";
+} from "./models.ts";
+import { DateScalar, DateTimeScalar, GeoJSONScalar } from "./scalars.ts";
+import { placeMutations, placeResultTypes, savedItem } from "./places.ts";
+import { asShow, showMutations, showResultTypes } from "./shows.ts";
+import { socialMutations, socialResultTypes } from "./social.ts";
+import { selectedFields, selects } from "./selection.ts";
 
 /** Fields of the venue summary embedded in every show; selecting only these needs no venue lookup. */
 const VENUE_SUMMARY_FIELDS = new Set(["id", "name", "location", "__typename"]);

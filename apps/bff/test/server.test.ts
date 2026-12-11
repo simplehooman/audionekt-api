@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
-import { resolvers } from "../src/resolvers.js";
-import { FakeCoreApi, startBff, testConfig, type RunningBff } from "./helpers.js";
+import { resolvers } from "../src/resolvers.ts";
+import { FakeCoreApi, startBff, testConfig, type RunningBff } from "./helpers.ts";
 
 const core = new FakeCoreApi();
 let coreUrl: string;

@@ -1,6 +1,6 @@
-import { toGraphQLError, type CoreApiResult } from "./coreApi.js";
-import type { Context } from "./context.js";
-import type { InvalidInputError, NotFoundError } from "./generated/graphql.js";
+import { toGraphQLError, type CoreApiResult } from "./coreApi.ts";
+import type { Context } from "./context.ts";
+import type { InvalidInputError, NotFoundError } from "./generated/graphql.ts";
 
 /** A mutation's expected failure, tagged so its result union can tell it from the changed object. */
 export type Typed<T extends { __typename?: string }> = T & { __typename: NonNullable<T["__typename"]> };

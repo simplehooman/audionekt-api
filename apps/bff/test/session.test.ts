@@ -1,8 +1,8 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
-import { createLogger } from "../src/logger.js";
-import { sessionFrom, toGraphQLError } from "../src/coreApi.js";
-import { RateLimiter, rateLimitMutations } from "../src/rateLimit.js";
-import { FakeCoreApi, startBff, testConfig, type RecordedRequest, type RunningBff } from "./helpers.js";
+import { createLogger } from "../src/logger.ts";
+import { sessionFrom, toGraphQLError } from "../src/coreApi.ts";
+import { RateLimiter, rateLimitMutations } from "../src/rateLimit.ts";
+import { FakeCoreApi, startBff, testConfig, type RecordedRequest, type RunningBff } from "./helpers.ts";
 
 const core = new FakeCoreApi();
 let coreUrl: string;

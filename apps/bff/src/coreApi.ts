@@ -1,7 +1,7 @@
 import { GraphQLError } from "graphql";
 import createClient, { type Client } from "openapi-fetch";
-import type { paths } from "./generated/core-api.js";
-import type { Logger } from "./logger.js";
+import type { paths } from "./generated/core-api.ts";
+import type { Logger } from "./logger.ts";
 
 /** Typed core API client, generated from packages/contracts/openapi/core-api.json. */
 export type CoreApi = Client<paths>;
