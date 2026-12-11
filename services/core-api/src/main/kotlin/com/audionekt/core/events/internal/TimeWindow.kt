@@ -13,11 +13,15 @@ import java.time.format.DateTimeParseException
  * at 23:30 that night in Chicago even though it starts on the 16th in UTC.
  */
 sealed interface Bound {
+    /** Exact timestamp bound in UTC. */
     data class At(
+        /** UTC instant marking this bound. */
         val instant: OffsetDateTime,
     ) : Bound
 
+    /** Calendar date bound interpreted in each show's local timezone. */
     data class OnDate(
+        /** Local calendar date marking this bound. */
         val date: LocalDate,
     ) : Bound
 
@@ -47,7 +51,9 @@ sealed interface Bound {
  * TBA shows match through the end of their local date (see [notBefore]).
  */
 data class TimeWindow(
+    /** Inclusive lower bound of the show window. */
     val from: Bound,
+    /** Inclusive upper bound of the show window. */
     val to: Bound,
 ) {
     /** SQL conditions on a shows alias [s]; parameters go into [params]. */

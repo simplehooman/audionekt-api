@@ -22,7 +22,9 @@ const ChicagoCommunityAreasURL = "https://data.cityofchicago.org/resource/igwz-8
 // Neighborhoods loads neighborhood boundaries for the metro. For Chicago these are
 // the 77 official community areas.
 type Neighborhoods struct {
-	URL    string
+	// URL is the GeoJSON endpoint or fixture URL to fetch boundaries from.
+	URL string
+	// Client is the HTTP client used to download the GeoJSON dataset.
 	Client *HTTPClient
 	// Expected is the feature count the dataset must have; a run with any other count
 	// fails without writing. 0 disables the check.
@@ -31,6 +33,7 @@ type Neighborhoods struct {
 
 func init() { Register(neighborhoodsFromEnv{}) }
 
+// neighborhoodsFromEnv is the registered neighborhoods source that reads config on Sync.
 type neighborhoodsFromEnv struct{}
 
 func (neighborhoodsFromEnv) Name() string { return "neighborhoods" }
@@ -73,7 +76,9 @@ func NeighborhoodsFromEnv() (*Neighborhoods, error) {
 // Name implements Source.
 func (*Neighborhoods) Name() string { return "neighborhoods" }
 
+// geoJSONFeatures decodes the FeatureCollection envelope returned by neighborhood datasets.
 type geoJSONFeatures struct {
+	// Features lists each neighborhood feature with its metadata properties and raw geometry.
 	Features []struct {
 		Properties map[string]any  `json:"properties"`
 		Geometry   json.RawMessage `json:"geometry"`

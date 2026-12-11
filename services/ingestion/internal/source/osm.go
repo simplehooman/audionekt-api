@@ -32,9 +32,12 @@ var OSMTags = []OSMTag{
 
 // OSMTag maps Key=Value (and, if set, one of the studio=* values) to a category.
 type OSMTag struct {
+	// Key and Value are the required OpenStreetMap tag key and value.
 	Key, Value string
-	Studio     []string
-	Category   string
+	// Studio optionally restricts the match to specific `studio=*` sub-tag values.
+	Studio []string
+	// Category is the normalized Audionekt place category assigned on match.
+	Category string
 }
 
 const (
@@ -45,14 +48,19 @@ const (
 // OSM syncs music places inside the metro bounds from the Overpass API: one bounded
 // query per run, matched into places through UpsertPlace.
 type OSM struct {
+	// Endpoint is the Overpass API interpreter URL.
 	Endpoint string
-	Client   *HTTPClient
-	Match    MatchConfig
-	Now      func() time.Time
+	// Client is the rate-limited HTTP client used to call Overpass.
+	Client *HTTPClient
+	// Match configures deduplication against existing places.
+	Match MatchConfig
+	// Now returns the sync timestamp; nil defaults to time.Now.
+	Now func() time.Time
 }
 
 func init() { Register(osmFromEnv{}) }
 
+// osmFromEnv is the registered OSM source that reads config from the environment on Sync.
 type osmFromEnv struct{}
 
 func (osmFromEnv) Name() string { return "osm" }
@@ -184,20 +192,30 @@ func (o *OSM) Sync(ctx context.Context, deps Deps) (Counts, error) {
 	return counts, nil
 }
 
+// overpassResponse decodes the top-level JSON payload returned by the Overpass API.
 type overpassResponse struct {
-	Remark   string            `json:"remark"`
+	// Remark carries server-side warnings or timeout notices from Overpass.
+	Remark string `json:"remark"`
+	// Elements holds the raw JSON for each returned OSM node, way, or relation.
 	Elements []json.RawMessage `json:"elements"`
 }
 
+// osmElement decodes the fields used from one Overpass element.
 type osmElement struct {
-	Type   string   `json:"type"`
-	ID     int64    `json:"id"`
-	Lat    *float64 `json:"lat"`
-	Lon    *float64 `json:"lon"`
+	// Type is the OSM element kind ("node", "way", or "relation").
+	Type string `json:"type"`
+	// ID is the numeric OpenStreetMap element identifier.
+	ID int64 `json:"id"`
+	// Lat is the node latitude in WGS 84 degrees, when present.
+	Lat *float64 `json:"lat"`
+	// Lon is the node longitude in WGS 84 degrees, when present.
+	Lon *float64 `json:"lon"`
+	// Center holds the computed centroid for ways and relations.
 	Center *struct {
 		Lat float64 `json:"lat"`
 		Lon float64 `json:"lon"`
 	} `json:"center"`
+	// Tags maps OSM tag keys to their string values.
 	Tags map[string]string `json:"tags"`
 }
 

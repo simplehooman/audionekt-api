@@ -33,11 +33,15 @@ private const val SHOW_VISIBILITY =
         "public point (location_precision approximate) unless the caller hosts it or reveal_exact_to allows them; " +
         "area filters and distance use that same point."
 
+/** REST endpoints for querying venues and shows. */
 @RestController
 @Tag(name = "events")
 class EventsController(
+    /** Places module API for resolving geographic area filters. */
     private val places: PlacesApi,
+    /** Repository serving venue and show queries. */
     private val repository: EventsRepository,
+    /** Resolves the current viewer's visibility and feature-flag permissions. */
     private val viewers: Viewers,
 ) {
     @GetMapping("/venues")

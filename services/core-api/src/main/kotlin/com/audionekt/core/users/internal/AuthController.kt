@@ -61,11 +61,15 @@ data class DevLoginRequest(
     val handle: String,
 )
 
+/** REST endpoints for session inspection, logout, and local dev login. */
 @RestController
 @Tag(name = "auth")
 class AuthController(
+    /** Users service managing accounts and current-session lookups. */
     private val users: UsersService,
+    /** Auth configuration controlling dev login and cookie settings. */
     private val authProperties: AuthProperties,
+    /** Helper that stores the authenticated user in Spring Session JDBC. */
     private val sessionSignIn: SessionSignIn,
 ) {
     @GetMapping("/me")

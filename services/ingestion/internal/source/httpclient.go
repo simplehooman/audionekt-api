@@ -19,7 +19,9 @@ var ErrBudgetExhausted = errors.New("per-run call budget exhausted")
 // HTTPClient is a polite client for upstream APIs: a client-side rate limit, a per-run
 // call budget, and retries with exponential backoff on 429 and 5xx.
 type HTTPClient struct {
-	HTTP    *http.Client
+	// HTTP is the underlying standard HTTP client; defaults to a 60s timeout client.
+	HTTP *http.Client
+	// Limiter throttles outgoing requests when non-nil.
 	Limiter *rate.Limiter
 	// Budget is the maximum number of requests (retries included); 0 means unlimited.
 	Budget int
@@ -27,8 +29,10 @@ type HTTPClient struct {
 	MaxAttempts int
 	// BaseBackoff doubles after each failed attempt. Defaults to 1s.
 	BaseBackoff time.Duration
-	UserAgent   string
+	// UserAgent is sent in the User-Agent header when non-empty.
+	UserAgent string
 
+	// calls counts total HTTP attempts executed by this client.
 	calls atomic.Int64
 }
 
@@ -37,7 +41,9 @@ func (c *HTTPClient) Calls() int { return int(c.calls.Load()) }
 
 // StatusError is a non-retryable (or finally failed) HTTP response.
 type StatusError struct {
+	// Code is the HTTP status code returned by the upstream server.
 	Code int
+	// Body is the truncated response body returned with the error status.
 	Body string
 }
 

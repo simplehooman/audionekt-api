@@ -10,8 +10,10 @@ import com.audionekt.core.places.api.PlacesApi
 import org.springframework.stereotype.Service
 import java.util.UUID
 
+/** Internal implementation of [PlacesApi] backed by [PlacesRepository]. */
 @Service
 class PlacesService(
+    /** Repository used to look up neighborhoods. */
     private val repository: PlacesRepository,
 ) : PlacesApi {
     override fun findNeighborhood(
