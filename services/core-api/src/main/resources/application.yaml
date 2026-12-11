@@ -24,6 +24,9 @@ spring:
 server:
   port: ${PORT:8080}
   shutdown: graceful
+  # Off on purpose, also on Kubernetes (where Boot would turn on Tomcat's): forwarded headers are
+  # applied by TrustedForwardedHeaderFilter, and only from audionekt.proxy.trusted.
+  forward-headers-strategy: none
   servlet:
     session:
       cookie:
@@ -33,6 +36,9 @@ server:
         secure: ${AUTH_COOKIE_SECURE:true}
 
 audionekt:
+  proxy:
+    # IPs, CIDRs, loopback, linklocal or uniquelocal; empty trusts no X-Forwarded-* at all.
+    trusted: ${TRUSTED_PROXIES:}
   auth:
     # Local-only; off by default. App refuses to start if true with a production profile.
     dev-login: ${AUTH_DEV_LOGIN:false}
