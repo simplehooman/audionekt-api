@@ -95,6 +95,11 @@ Music events (`classificationName=Music`) from the Discovery API v2, upserted in
 
 When a record is its place's only source, the place follows it (name, address, location). Otherwise a record only fills place columns that are still empty.
 
+Users own some places (core API place submissions and claims), and syncs never overwrite them:
+
+- A place created from a user submission (a `place_sources` row with `source = 'user'`) is never modified. OSM and Overture records can still link to it as extra sources.
+- A claimed place (`claimed_at` set) keeps the fields its managers edit: `website`, `phone`, `address_line1`, `address_line2` (and `description`, which syncs never touch). Its other columns and its own `place_sources` rows follow the rules above.
+
 ### `osm`
 
 One Overpass query per run, bounded by `metros.bounds`, with `out center tags` so ways and relations use their center point. The tag table is `source.OSMTags`:
