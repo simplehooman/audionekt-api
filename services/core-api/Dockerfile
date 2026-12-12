@@ -5,9 +5,12 @@ FROM eclipse-temurin:25-jdk-noble AS build
 WORKDIR /src
 COPY gradlew settings.gradle.kts build.gradle.kts gradle.properties ./
 COPY gradle gradle
-RUN --mount=type=cache,target=/root/.gradle ./gradlew --no-daemon dependencies > /dev/null
+# Maven Central rate-limits shared CI runners (HTTP 429), so Gradle runs get retried with
+# backoff. A real build failure fails all attempts the same way.
+COPY gradle-retry.sh ./
+RUN --mount=type=cache,target=/root/.gradle ./gradle-retry.sh dependencies > /dev/null
 COPY src src
-RUN --mount=type=cache,target=/root/.gradle ./gradlew --no-daemon bootJar \
+RUN --mount=type=cache,target=/root/.gradle ./gradle-retry.sh bootJar \
  && java -Djarmode=tools -jar build/libs/core-api.jar extract --layers --launcher --destination /app
 
 FROM eclipse-temurin:25-jre-noble
