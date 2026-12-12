@@ -143,6 +143,17 @@ tasks:
     cmds:
       - ./deploy/tests/k8s-smoke.sh
 
+  k8s:policy-test:
+    desc: Check the NetworkPolicies on the deployed cluster (an app=intruder pod can't reach core-api)
+    cmds:
+      - ./deploy/tests/policy-test.sh
+
+  k8s:dev:
+    desc: Run Tilt against the k3d cluster, rebuilding and redeploying on save (after k8s:up and k8s:secrets)
+    deps: [env]
+    cmds:
+      - tilt up
+
   k8s:lint:
     desc: Lint and render the Helm charts and check their security and secret rules (helm, yq)
     cmds:

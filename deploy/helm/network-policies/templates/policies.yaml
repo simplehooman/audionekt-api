@@ -1,0 +1,58 @@
+# Nothing reaches a pod in the namespace unless a policy below allows it. Kubelet probes come
+# from the node and are not affected (k3s's policy controller always allows them).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  labels:
+    {{- include "network-policies.labels" . | nindent 4 }}
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+{{- range .Values.edge }}
+---
+# The ingress controller may reach {{ . }}.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ . }}-from-ingress
+  labels:
+    {{- include "network-policies.labels" $ | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app: {{ . }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ $.Values.ingressController.namespace }}
+          podSelector:
+            matchLabels:
+              {{- toYaml $.Values.ingressController.podLabels | nindent 14 }}
+      ports:
+        - port: http
+{{- end }}
+---
+# Only {{ join " and " .Values.coreApiClients }} pods may reach core-api.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: core-api-from-clients
+  labels:
+    {{- include "network-policies.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app: core-api
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - key: app
+                operator: In
+                values: {{ toJson .Values.coreApiClients }}
+      ports:
+        - port: http

@@ -2,7 +2,8 @@
 # Lints and renders every chart, then checks the rules from P4-11 and P4-12 (`task k8s:lint`):
 # one ServiceAccount each, probes, requests and limits, non-root and read-only root
 # filesystem, no Secret or default password in a chart, no Ingress for the core API, two
-# realtime replicas behind /ws, and ingestion's CronJobs and seed hook Job.
+# realtime replicas behind /ws, ingestion's CronJobs and seed hook Job, and the P4-13
+# NetworkPolicies.
 # Needs helm and yq (mikefarah).
 set -euo pipefail
 cd "$(dirname "$0")/../helm"
@@ -99,6 +100,25 @@ url=$(helm template bff bff --set image.tag=test | yq ea 'select(.kind == "Confi
 # Traefik's long idle timeout for WebSockets.
 idle=$(yq '.spec.valuesContent' ../k3d/traefik.yaml | yq '.ports.web.transport.respondingTimeouts.idleTimeout')
 [ "$idle" = 3600s ] || bad "traefik web idleTimeout is $idle"
+
+# NetworkPolicies: default-deny ingress, the ingress controller to the edge apps, and only the
+# BFF and realtime to core-api.
+helm lint --strict network-policies >/dev/null || bad "network-policies: helm lint"
+np=$(helm template network-policies network-policies --namespace audionekt)
+npq() { printf '%s\n' "$np" | yq ea "$1" -; }
+[ "$(npq '[.metadata.name] | .[]' | sort | tr '\n' ' ')" = "bff-from-ingress core-api-from-clients default-deny-ingress martin-from-ingress realtime-from-ingress " ] \
+  || bad "network-policies: unexpected policies"
+[ "$(npq 'select(.metadata.name == "default-deny-ingress") | (.spec.podSelector | length) + (.spec.ingress | length)')" = 0 ] \
+  || bad "default-deny-ingress must select every pod and allow nothing"
+[ "$(npq 'select(.metadata.name == "core-api-from-clients") | .spec.ingress[0].from[0].podSelector.matchExpressions[0].values | sort | join(",")')" = bff,realtime ] \
+  || bad "core-api must accept only bff and realtime"
+[ "$(npq 'select(.metadata.name == "core-api-from-clients") | .spec.ingress | length')" = 1 ] || bad "core-api has extra allow rules"
+for app in bff realtime martin; do
+  [ "$(npq "select(.metadata.name == \"$app-from-ingress\") | .spec.ingress[0].from[0].podSelector.matchLabels[\"app.kubernetes.io/name\"]")" = traefik ] \
+    || bad "$app-from-ingress must admit only Traefik"
+done
+[ "$(npq 'select(.spec.podSelector.matchLabels.app == "ingestion")' | wc -c)" -le 1 ] || bad "ingestion must need nothing inbound"
+[ $fail = 0 ] && echo "ok: network-policies"
 
 # A missing image tag is an error, not a silently broken Deployment.
 if helm template core-api core-api >/dev/null 2>&1; then bad "core-api renders without image.tag"; fi

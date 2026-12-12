@@ -14,6 +14,7 @@ Docker (or OrbStack), Task, plus:
 | [Helm](https://helm.sh) 3.x | `brew install helm` | the charts |
 | [kubectl](https://kubernetes.io/docs/tasks/tools/) | `brew install kubectl` | everything else |
 | [yq](https://github.com/mikefarah/yq) 4.x | `brew install yq` | `task k8s:lint` only |
+| [Tilt](https://tilt.dev) 0.38+ | `brew install tilt` | `task k8s:dev` only |
 
 Port 80 must be free for the ingress, and 5111 for the registry.
 
@@ -24,7 +25,9 @@ task infra:up     # Postgres, RabbitMQ and Redis in Compose (not the app service
 task k8s:up       # k3d cluster "audionekt" + registry; switches kubectl to k3d-audionekt
 task k8s:secrets  # Secrets from .env (rerun after changing it)
 task k8s:deploy   # build and push the images, install the charts, wait for them
+task k8s:dev      # instead of k8s:deploy: Tilt builds, deploys and redeploys on save (UI at http://localhost:10350)
 task k8s:test     # ingress smoke checks, including WebSocket delivery across both realtime replicas
+task k8s:policy-test  # NetworkPolicy checks: an app=intruder pod can't reach core-api, the BFF can
 task k8s:lint     # helm lint and render checks, no cluster needed
 task k8s:down     # delete the cluster; Compose keeps running
 ```
@@ -59,17 +62,55 @@ kubectl -n audionekt delete job test-osm
 
 Two replicas behind the `realtime` Service. They share the `realtime.notifications` queue and fan out through Redis, so a notification reaches a socket on either replica. Traefik proxies the WebSocket upgrade on `/ws`. `task k8s:deploy` gives Traefik's web entrypoint a 1 h idle timeout (`k3d/traefik.yaml`), and realtime pings every 25 s, so a socket stays open until the client or replica closes it.
 
+## Tilt
+
+`task k8s:dev` runs `tilt up` with the root `Tiltfile`. It builds every image, pushes it to the k3d registry and deploys every chart with the same settings `task k8s:deploy` takes from `.env`. Press space for the UI, where resources are grouped by label:
+
+| Label | Resources |
+| --- | --- |
+| `api` | core-api, bff, realtime |
+| `tiles` | martin |
+| `ingestion` | ingestion-seed and the four CronJobs |
+| `cluster` | network-policies, traefik-config |
+
+- **BFF: live update.** Tilt builds it from `deploy/tilt/bff.Dockerfile`, which runs the TypeScript sources with `tsx watch`. Saving a file under `apps/bff/src` copies it into the pod and the server restarts in about a second, with no image build. Changing `package.json`, `tsconfig.json` or the lockfile rebuilds the image. The dev pod's root filesystem is writable, so Tilt can copy files into it.
+- **core-api, realtime, ingestion:** these are compiled, so saving rebuilds the image and rolls out the pod.
+- **Seed Job:** Tilt applies it as a plain Job once core-api is up, rather than as a Helm hook.
+
+Tilt applies the rendered manifests itself, not as Helm releases. Use one way at a time: run `tilt down` before `task k8s:deploy`, and `helm -n audionekt uninstall core-api bff martin realtime ingestion network-policies` before `task k8s:dev`.
+
+## Network policies
+
+`deploy/helm/network-policies` (installed first by `task k8s:deploy`). Pods are matched by their `app` label, and ports by each container's named port, `http`.
+
+| Policy | Selects | Allows in |
+| --- | --- | --- |
+| `default-deny-ingress` | every pod in `audionekt` | nothing; anything not allowed below is dropped |
+| `bff-from-ingress`, `realtime-from-ingress`, `martin-from-ingress` | `app=bff`, `app=realtime`, `app=martin` | Traefik (`kube-system`, `app.kubernetes.io/name=traefik`), on `http` |
+| `core-api-from-clients` | `app=core-api` | pods labeled `app=bff` or `app=realtime`, on `http` |
+
+- **Ingestion** gets nothing: its Jobs only connect out.
+- **Martin** gets only Traefik, which serves `/tiles`.
+- **Probes:** kubelet probes come from the node, and k3s's NetworkPolicy controller always lets them through, so every probe keeps working under default-deny. `task k8s:policy-test` checks this by requiring every Deployment to be ready.
+- **Egress** is open. Pods reach Compose, DNS and each other's Services freely; only inbound traffic is filtered.
+
+**Label-based trust is coarse.** Any pod in the namespace labeled `app=bff` is let into core-api. In Phase 10, Istio's `AuthorizationPolicy` replaces this with mTLS identities: only the `bff` and `realtime` ServiceAccounts, with `GET /actuator/health/*` left open for probes (ADR-0009).
+
+`task k8s:policy-test` runs a throwaway `busybox` pod labeled `app=intruder`. It must resolve core-api but fail to reach core-api, the BFF, realtime and Martin. It then checks that the BFF pod reaches core-api and every Deployment is ready. Run `task k8s:test` too, for the ingress paths.
+
 ## Layout
 
 | Path | What |
 | --- | --- |
 | `k3d/traefik.yaml` | Traefik settings (`HelmChartConfig`): the web entrypoint's 1 h idle timeout |
 | `k3d/cluster.yaml` | Cluster config: one server, port 80 → Traefik, registry `audionekt-registry` (host `localhost:5111`), network `k3d-audionekt` |
+| `helm/network-policies` | The namespace's NetworkPolicies |
+| `tilt/bff.Dockerfile` | The BFF's dev image for Tilt's live update |
 | `helm/audionekt-lib` | Library chart: labels, ServiceAccount, ConfigMap, Service, Deployment, Ingress, and the pod spec for Jobs |
 | `helm/core-api`, `helm/bff`, `helm/martin`, `helm/realtime`, `helm/ingestion` | One chart per service; their `values.yaml` are the local settings |
 | `scripts/` | What the `k8s:*` and `infra:up` tasks run |
 | `compose.k3d-linux.yml` | Linux only: also publishes the stateful services on the k3d network's gateway |
-| `tests/` | `charts.sh` (`task k8s:lint`) and `k8s-smoke.sh` (`task k8s:test`) |
+| `tests/` | `charts.sh` (`task k8s:lint`), `k8s-smoke.sh` (`task k8s:test`) and `policy-test.sh` (`task k8s:policy-test`) |
 
 Every chart gets:
 - **Its own ServiceAccount**, with no API token mounted. Istio identities attach to these in Phase 10.
@@ -77,7 +118,7 @@ Every chart gets:
 - **Resources:** requests and limits.
 - **Security context:** non-root, read-only root filesystem (with a writable `/tmp` emptyDir), no privilege escalation, all capabilities dropped, RuntimeDefault seccomp.
 - **Config** from its ConfigMap (`env` in values) and **secrets** from `<chart>-secrets`.
-- **An `app=<chart>` label**, which NetworkPolicies (P4-13) select on.
+- **An `app=<chart>` label**, which the NetworkPolicies select on.
 
 ## Secrets
 
