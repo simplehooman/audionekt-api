@@ -3,6 +3,8 @@ apiVersion: k3d.io/v1alpha5
 kind: Simple
 metadata:
   name: audionekt
+# Pinned: `deploy / lint` validates the charts against this Kubernetes version (kubeconform).
+image: rancher/k3s:v1.35.5-k3s1
 servers: 1
 agents: 0
 # Created up front by `task infra:up` on Linux, so Compose can publish the stateful services

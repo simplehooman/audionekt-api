@@ -155,9 +155,10 @@ tasks:
       - tilt up
 
   k8s:lint:
-    desc: Lint and render the Helm charts and check their security and secret rules (helm, yq)
+    desc: Lint and render the Helm charts, check their security and secret rules, and validate them against the cluster's Kubernetes version (helm, yq, kubeconform)
     cmds:
       - ./deploy/tests/charts.sh
+      - ./deploy/tests/kubeconform.sh
 
   gen:
     desc: Generate code from contracts (BFF resolver types, core API client, schema module)

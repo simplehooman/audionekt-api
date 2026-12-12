@@ -1,0 +1,117 @@
+# Kubernetes deploy CI (deploy/README.md). Runs on every PR and push to main, and nightly on
+# main. Jobs only do work when deploy/, the Tiltfile or this workflow changed; the nightly
+# run always does, since service changes that touch nothing here can still break the
+# cluster. Skipped jobs report success, so these job names are safe to mark as required:
+#   deploy / lint
+#   deploy / k3d smoke
+name: deploy
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: deploy-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+env:
+  HELM_VERSION: v3.22.2
+  KUBECONFORM_VERSION: v0.8.0
+  K3D_VERSION: v5.9.0
+  TASK_VERSION: 3.55.0
+
+jobs:
+  changes:
+    name: deploy / changes
+    runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || steps.filter.outputs.deploy == 'true' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v4
+        id: filter
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        with:
+          filters: |
+            deploy:
+              - 'deploy/**'
+              - 'Tiltfile'
+              - '.github/workflows/deploy.yml'
+
+  # helm lint and the chart rules (charts.sh), then kubeconform against the Kubernetes
+  # version deploy/k3d/cluster.yaml pins (kubeconform.sh); no cluster.
+  lint:
+    name: deploy / lint
+    needs: changes
+    if: needs.changes.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: azure/setup-helm@v4
+        with:
+          version: ${{ env.HELM_VERSION }}
+      - name: Install kubeconform
+        run: |
+          cd "$RUNNER_TEMP"
+          base=https://github.com/yannh/kubeconform/releases/download/$KUBECONFORM_VERSION
+          curl -fsSLO "$base/kubeconform-linux-amd64.tar.gz"
+          curl -fsSLO "$base/CHECKSUMS"
+          grep ' kubeconform-linux-amd64.tar.gz$' CHECKSUMS | sha256sum -c -
+          tar xzf kubeconform-linux-amd64.tar.gz kubeconform
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      # yq (mikefarah) is preinstalled on GitHub's Ubuntu runners.
+      - run: yq --version && kubeconform -v
+      - run: ./deploy/tests/charts.sh
+      - run: ./deploy/tests/kubeconform.sh
+
+  # The whole k3d path from deploy/README.md: Compose for the stateful services, every chart
+  # with fixture data, then the ingress smoke checks and the NetworkPolicy test.
+  smoke:
+    name: deploy / k3d smoke
+    needs: changes
+    if: needs.changes.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: go-task/setup-task@v2
+        with:
+          version: ${{ env.TASK_VERSION }}
+      - uses: azure/setup-helm@v4
+        with:
+          version: ${{ env.HELM_VERSION }}
+      # k8s-smoke.sh's WebSocket delivery check is a Node script.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - name: Install k3d
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/k3d" "https://github.com/k3d-io/k3d/releases/download/$K3D_VERSION/k3d-linux-amd64"
+          chmod +x "$RUNNER_TEMP/k3d"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      # Fixture data (INGEST_MODE=fixtures from .env.example). The smoke test signs in through
+      # the BFF with dev login to check WebSocket delivery; deploy.sh reads it from .env.
+      - run: cp .env.example .env && sed -i 's/^AUTH_DEV_LOGIN=.*/AUTH_DEV_LOGIN=true/' .env
+      - run: task infra:up
+      - run: task k8s:up
+      - run: task k8s:secrets
+      - run: task k8s:deploy
+      - run: task k8s:test
+      - run: task k8s:policy-test
+      - name: Cluster state
+        if: failure()
+        run: |
+          kubectl -n audionekt get all,netpol,jobs,events -o wide || true
+          kubectl -n audionekt logs --all-containers --prefix --tail=200 -l 'app in (core-api,bff,realtime,martin,ingestion)' || true
+          docker compose logs postgres rabbitmq redis || true
+      - if: always()
+        run: k3d cluster delete audionekt || true
