@@ -198,6 +198,9 @@ func FlywayVersion(root string) (string, error) {
 	return string(m[1]), nil
 }
 
+// RepoRoot is the repository root (the directory holding go.work).
+func RepoRoot() (string, error) { return repoRoot() }
+
 // repoRoot walks up from the working directory to the directory holding go.work.
 func repoRoot() (string, error) {
 	dir, err := os.Getwd()

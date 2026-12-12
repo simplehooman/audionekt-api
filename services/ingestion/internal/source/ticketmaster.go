@@ -14,6 +14,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"golang.org/x/time/rate"
+
+	"github.com/simplehooman/audionekt-api/services/ingestion/internal/outbox"
 )
 
 // Ticketmaster syncs music events for the metro from the Discovery API v2 into venues
@@ -603,9 +605,15 @@ func upsertTMVenue(ctx context.Context, tx pgx.Tx, v venueRow, metroID string, s
 	return id, result(inserted, changed), err
 }
 
+// upsertTMShow upserts one show and, in the same transaction, writes its show.* event to the
+// outbox when it was created or its status or start time changed.
 func upsertTMShow(ctx context.Context, tx pgx.Tx, s showRow, venueID string, syncedAt time.Time) (upsertResult, error) {
+	var showID string
 	var inserted, changed bool
+	var oldStatus *string
+	var oldStartsAt *time.Time
 	err := tx.QueryRow(ctx, `
+		WITH old AS (SELECT status, starts_at FROM shows WHERE source = 'ticketmaster' AND source_id = $13)
 		INSERT INTO shows (venue_id, name, starts_at, local_date, timezone, time_tba, status, genre, sub_genre,
 		                   performers, ticket_url, image_url, source, source_id, last_synced_at)
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'ticketmaster', $13, $14)
@@ -622,11 +630,28 @@ func upsertTMShow(ctx context.Context, tx pgx.Tx, s showRow, venueID string, syn
 		        (EXCLUDED.venue_id, EXCLUDED.name, EXCLUDED.starts_at, EXCLUDED.local_date, EXCLUDED.timezone, EXCLUDED.time_tba,
 		         EXCLUDED.status, EXCLUDED.genre, EXCLUDED.sub_genre, EXCLUDED.performers, EXCLUDED.ticket_url, EXCLUDED.image_url)
 		        THEN now() ELSE shows.updated_at END
-		RETURNING xmax = 0, updated_at = now()`,
+		RETURNING shows.id, xmax = 0, updated_at = now(), (SELECT status FROM old), (SELECT starts_at FROM old)`,
 		venueID, s.Name, s.StartsAt, s.LocalDate, s.Timezone, s.TimeTBA, s.Status, s.Genre, s.SubGenre,
 		s.Performers, s.TicketURL, s.Image, s.SourceID, syncedAt,
-	).Scan(&inserted, &changed)
-	return result(inserted, changed), err
+	).Scan(&showID, &inserted, &changed, &oldStatus, &oldStartsAt)
+	if err != nil {
+		return resultUnchanged, err
+	}
+	res := result(inserted, changed)
+	if res == resultUnchanged {
+		return res, nil
+	}
+	var before *outbox.ShowState
+	if !inserted && oldStatus != nil && oldStartsAt != nil {
+		before = &outbox.ShowState{Status: *oldStatus, StartsAt: *oldStartsAt}
+	}
+	after := outbox.ShowState{Status: s.Status, StartsAt: s.StartsAt}
+	if eventType, data, ok := outbox.ShowEvent(showID, &venueID, "ticketmaster", before, after); ok {
+		if err := outbox.Write(ctx, tx, eventType, syncedAt, data); err != nil {
+			return resultUnchanged, fmt.Errorf("outbox: %w", err)
+		}
+	}
+	return res, nil
 }
 
 func result(inserted, changed bool) upsertResult {

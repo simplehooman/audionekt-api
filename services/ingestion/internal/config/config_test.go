@@ -52,6 +52,9 @@ func TestParseRejectsBadValues(t *testing.T) {
 		"interval": {"INGEST_INTERVAL_OSM": "soon"},
 		"negative": {"INGEST_INTERVAL_TICKETMASTER": "-1h"},
 		"mode":     {"INGEST_MODE": "replay"},
+		"mq port":  {"RABBITMQ_PORT": "x"},
+		"relay":    {"INGEST_OUTBOX_RELAY_INTERVAL": "0s"},
+		"retain":   {"INGEST_OUTBOX_RETENTION": "a week"},
 		"port":     {"DB_PORT": "x"},
 	} {
 		if _, err := parse(env(m)); err == nil {
@@ -71,5 +74,25 @@ func TestParseLiveModeSchedulesLiveSources(t *testing.T) {
 	c, err = parse(env(map[string]string{"INGEST_MODE": "live", "INGEST_SOURCES": "ticketmaster"}))
 	if err != nil || strings.Join(c.Sources, ",") != "ticketmaster" {
 		t.Errorf("Sources = %q, %v", c.Sources, err)
+	}
+}
+
+func TestParseOutbox(t *testing.T) {
+	c, err := parse(env(map[string]string{}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.AMQPURL != "amqp://audionekt:@localhost:5672" || c.RelayInterval != 5*time.Second || c.OutboxRetention != 7*24*time.Hour {
+		t.Errorf("defaults: %q %v %v", c.AMQPURL, c.RelayInterval, c.OutboxRetention)
+	}
+	c, err = parse(env(map[string]string{
+		"RABBITMQ_HOST": "rabbitmq", "RABBITMQ_PORT": "5673", "RABBITMQ_USERNAME": "u", "RABBITMQ_PASSWORD": "p/w",
+		"INGEST_OUTBOX_RELAY_INTERVAL": "1s", "INGEST_OUTBOX_RETENTION": "48h",
+	}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.AMQPURL != "amqp://u:p%2Fw@rabbitmq:5673" || c.RelayInterval != time.Second || c.OutboxRetention != 48*time.Hour {
+		t.Errorf("overrides: %q %v %v", c.AMQPURL, c.RelayInterval, c.OutboxRetention)
 	}
 }

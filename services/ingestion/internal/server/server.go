@@ -1,5 +1,6 @@
 // Package server is the long-running `serve` mode: a /healthz endpoint, a one-off
-// seed of an empty database, and a scheduler that runs each source on its interval.
+// seed of an empty database, a scheduler that runs each source on its interval, and the
+// outbox relay.
 package server
 
 import (
@@ -12,6 +13,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/simplehooman/audionekt-api/services/ingestion/internal/outbox"
 	"github.com/simplehooman/audionekt-api/services/ingestion/internal/runlog"
 	"github.com/simplehooman/audionekt-api/services/ingestion/internal/source"
 )
@@ -28,6 +30,10 @@ type Server struct {
 	Interval func(name string) time.Duration
 	// Seed runs once, in order, at start-up when the database has no venues.
 	Seed []source.Source
+	// Relay publishes outbox events every RelayInterval; nil disables it.
+	Relay *outbox.Relay
+	// RelayInterval is the time between relay runs.
+	RelayInterval time.Duration
 
 	// seeding tracks whether the initial seed is currently in progress.
 	seeding atomic.Bool
@@ -70,6 +76,9 @@ func (s *Server) Run(ctx context.Context) error {
 		s.seeding.Store(true)
 	}
 	var wg sync.WaitGroup
+	if s.Relay != nil {
+		wg.Go(func() { s.Relay.Run(ctx, s.RelayInterval) })
+	}
 	wg.Go(func() {
 		if len(s.Seed) > 0 {
 			s.seed(ctx)

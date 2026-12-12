@@ -40,6 +40,8 @@ jobs:
               - 'services/core-api/src/main/resources/db/migration/**'
               - 'services/core-api/build.gradle.kts'
               - 'infra/postgres/**'
+              # Outbox tests validate every event against these schemas.
+              - 'packages/contracts/events/**'
               - '.github/workflows/ingestion.yml'
 
   lint:
