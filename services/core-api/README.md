@@ -147,6 +147,16 @@ Domain events go to RabbitMQ's `audionekt.events` topic exchange, wrapped in the
 - Broker settings come from `RABBITMQ_HOST`, `RABBITMQ_PORT`, `RABBITMQ_USERNAME` and `RABBITMQ_PASSWORD`; Compose passes its own broker's.
 - `NotificationEvents` maps each event to its envelope; the root package's `Events.kt` holds the envelope, exchange and outbox jobs. Tests validate sent messages against the JSON Schemas (`EventsOutboxIntegrationTest`, `EventsBrokerDownIntegrationTest`).
 
+### Consumed: show changes
+
+The core API consumes ingestion's `show.updated` and `show.cancelled` (`ShowChanges` in `notifications`) and notifies the users who saved the show.
+
+- It declares its own durable queue, `core-api.show-changes`, bound to both types, and the dead-letter queue `core-api.show-changes.dlq`.
+- A cancellation creates `show_cancelled`; a start time change creates `show_rescheduled`. A status-only change (e.g. to postponed) creates nothing. Only savers who may still see the show are notified (ADR-0008). The summary is the show's id and name, never a location.
+- Idempotent: the event id goes into `processed_events` (consumer `core-api.show-changes`) in the same transaction as the notifications, so a redelivered event creates nothing.
+- A message that fails, whether from a schema mismatch or anything else, is retried `NOTIFICATIONS_SHOW_CHANGE_RETRIES` times (default `3`). Backoff starts at `NOTIFICATIONS_SHOW_CHANGE_RETRY_BACKOFF` (default `PT1S`) and doubles. The message is then logged with its event id and dead-lettered, so it never blocks the queue.
+- Messages are checked against `packages/contracts/events/show.*.v1.json` in code. `ShowChangesTest` checks that the code accepts exactly what the schemas accept; `ShowChangesIntegrationTest` covers the queue end to end.
+
 ## Feature flags
 
 Flags are evaluated only here (ADR-0008), with LaunchDarkly's server-side Java SDK, through the `FeatureFlags` component in the root package `com.audionekt.core` (outside the five modules, so any module can use it). Every flag is a `Flag` entry with its LaunchDarkly key and is off by default. `GET /me` returns them as `features`, e.g. `"features": { "diy-shows": false }`.

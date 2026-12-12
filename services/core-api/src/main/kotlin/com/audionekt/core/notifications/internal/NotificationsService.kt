@@ -102,6 +102,30 @@ class NotificationsService(
         return created
     }
 
+    /**
+     * Notifies the savers of [change]'s show who may still see it: `show_cancelled` or
+     * `show_rescheduled`, once per event. Records the event in `processed_events` in the same
+     * transaction, so a redelivery creates nothing. Returns how many notifications it created.
+     */
+    @Transactional
+    fun onShowChange(change: ShowChange): Int {
+        if (!repository.markProcessed(change.eventId, ShowChanges.QUEUE)) {
+            log.debug("Show change event {} already processed", change.eventId)
+            return 0
+        }
+        val kind = change.kind ?: return 0
+        val show = events.showRefs(listOf(change.showId)).singleOrNull() ?: return 0
+        val summary = NotificationSummary(showId = show.id, showName = show.name)
+        var created = 0
+        social.saversOf(SavedItemType.SHOW, listOf(show.id))[show.id].orEmpty().forEach { userId ->
+            val user = users.findUser(userId) ?: return@forEach
+            if (show.id !in events.visibleShowIds(user, listOf(show.id))) return@forEach
+            if (notifier.notify(userId, kind, summary, "${kind.value}:${change.eventId}") != null) created++
+        }
+        if (created > 0) log.info("Created {} {} notifications for show {}", created, kind.value, show.id)
+        return created
+    }
+
     fun list(
         cursor: String?,
         limit: Int,
