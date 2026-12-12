@@ -216,10 +216,17 @@ services:
       REDIS_PASSWORD: ${REDIS_PASSWORD:?set in .env}
       REALTIME_ALLOWED_ORIGINS: ${REALTIME_ALLOWED_ORIGINS:?set in .env}
       REALTIME_LOG_LEVEL: ${REALTIME_LOG_LEVEL:-info}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: ${RABBITMQ_DEFAULT_USER:?set in .env}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS:?set in .env}
     ports:
       - "127.0.0.1:${REALTIME_PORT:-8095}:8095"
     depends_on:
       redis:
+        condition: service_healthy
+      # notification.created events come from RabbitMQ (the consumer reconnects if it drops).
+      rabbitmq:
         condition: service_healthy
       # Every handshake validates its session cookie with the core API's GET /me.
       core-api:

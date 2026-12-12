@@ -43,7 +43,7 @@ Ingestion runs in `INGEST_MODE=fixtures` by default: every source reads `service
 
 Ingestion only, from `services/ingestion`: `go vet ./...`, `golangci-lint run`, `go test -race ./...`. Ingestion tests that need Postgres use `internal/testdb`, which builds `infra/postgres` and applies the core API's migrations with the `flyway/flyway` image at core-api's pinned version; never copy the schema into Go.
 
-Realtime only, from `services/realtime`: `go vet ./...`, `golangci-lint run`, `go test -race ./...` (Testcontainers Redis and a fake core API). See `services/realtime/README.md`.
+Realtime only, from `services/realtime`: `go vet ./...`, `golangci-lint run`, `go test -race ./...` (Testcontainers Redis and RabbitMQ, and a fake core API). See `services/realtime/README.md`.
 
 BFF only, from `apps/bff`: `pnpm lint` (ESLint and `tsc --noEmit`), `pnpm test` (Vitest), `pnpm gen` (same as `task gen`). TypeScript packages share one pnpm workspace and lockfile at the repo root (`pnpm-workspace.yaml`); run `pnpm install` there. The BFF implements `packages/contracts/graphql/schema.graphql` and calls the core API through a client typed from `packages/contracts/openapi/core-api.json`; everything under `apps/bff/src/generated` comes from `task gen` and is committed, so rerun it after either contract changes. Its tests run against a fake core API on a local port, never the real stack. See `apps/bff/README.md`.
 
