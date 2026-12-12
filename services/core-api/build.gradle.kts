@@ -30,6 +30,10 @@ dependencies {
     implementation(platform(SpringBootPlugin.BOM_COORDINATES))
     implementation(platform("org.springframework.modulith:spring-modulith-bom:$springModulithVersion"))
     implementation("org.springframework.modulith:spring-modulith-api")
+    // Event publication registry (transactional outbox, JDBC) and its externalization to RabbitMQ.
+    implementation("org.springframework.modulith:spring-modulith-starter-jdbc")
+    implementation("org.springframework.modulith:spring-modulith-events-amqp")
+    implementation("org.springframework.boot:spring-boot-starter-rabbitmq")
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("org.springframework.boot:spring-boot-starter-security")
     implementation("org.springframework.boot:spring-boot-starter-security-oauth2-client")
@@ -56,6 +60,9 @@ dependencies {
     testImplementation("org.springframework.boot:spring-boot-testcontainers")
     testImplementation("org.testcontainers:testcontainers-junit-jupiter")
     testImplementation("org.testcontainers:testcontainers-postgresql")
+    testImplementation("org.testcontainers:testcontainers-rabbitmq")
+    testImplementation("org.testcontainers:testcontainers-toxiproxy")
+    testImplementation("com.networknt:json-schema-validator:3.0.9")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
@@ -68,6 +75,8 @@ tasks.withType<Test> {
     systemProperty("audionekt.postgis.dockerfile-dir", rootDir.resolve("../../infra/postgres").canonicalPath)
     // OpenApiContractTest compares the served spec with the committed one.
     systemProperty("audionekt.openapi.file", openApiSpec.path)
+    // Event tests validate published messages against the contracts' JSON Schemas.
+    systemProperty("audionekt.events.schema-dir", rootDir.resolve("../../packages/contracts/events").canonicalPath)
 }
 
 tasks.test {

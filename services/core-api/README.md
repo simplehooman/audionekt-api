@@ -137,6 +137,16 @@ Users grow the places layer ([ADR-0007](../../docs/adr/0007-data-ingestion.md));
 | `PATCH /places/{id}` | managers, admins | Managers: `description`, `website`, `phone`, `address_line1`, `address_line2` (null clears). `name`, `category`, `location`: admins only (403). |
 | `GET /me/submissions`, `GET /me/claims` | signed in | Mine, newest first, with `status` and the `review_note`. |
 
+## Events
+
+Domain events go to RabbitMQ's `audionekt.events` topic exchange, wrapped in the envelope from `packages/contracts/events` with the routing key equal to the event type (ADR-0005). Today that's `notification.created`, sent for every new notification.
+
+- Spring Modulith's event publication registry is the transactional outbox: publishing an event writes an `event_publication` row (V15) in the same transaction, and the event is sent only after it commits. A rolled-back transaction sends nothing.
+- If the broker is down, the row stays incomplete and is resent on startup and every `EVENTS_RESUBMIT_INTERVAL` (default `PT1M`). Resends keep the same envelope `id`, so consumers drop duplicates.
+- Sent rows are deleted after `EVENTS_RETENTION` (default `P7D`).
+- Broker settings come from `RABBITMQ_HOST`, `RABBITMQ_PORT`, `RABBITMQ_USERNAME` and `RABBITMQ_PASSWORD`; Compose passes its own broker's.
+- `NotificationEvents` maps each event to its envelope; the root package's `Events.kt` holds the envelope, exchange and outbox jobs. Tests validate sent messages against the JSON Schemas (`EventsOutboxIntegrationTest`, `EventsBrokerDownIntegrationTest`).
+
 ## Feature flags
 
 Flags are evaluated only here (ADR-0008), with LaunchDarkly's server-side Java SDK, through the `FeatureFlags` component in the root package `com.audionekt.core` (outside the five modules, so any module can use it). Every flag is a `Flag` entry with its LaunchDarkly key and is off by default. `GET /me` returns them as `features`, e.g. `"features": { "diy-shows": false }`.
