@@ -6,6 +6,7 @@ package server
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net"
 	"net/http"
@@ -108,26 +109,38 @@ func (s *Server) Run(ctx context.Context) error {
 	return err
 }
 
-// seed runs every seed source once, in order, if there are no venues yet. Failures
-// are logged and recorded in ingestion_runs; the seed carries on with the next source.
+// seed runs Seed for serve, logging a failure; serve carries on either way.
 func (s *Server) seed(ctx context.Context) {
+	if _, err := Seed(ctx, s.Deps, s.Seed); err != nil {
+		s.Deps.Log.Error("seed failed", "error", err)
+	}
+}
+
+// Seed runs each of srcs once, in order, if there are no venues yet, and reports whether
+// it ran. A failed source is logged and recorded in ingestion_runs, and the seed carries
+// on with the next one; Seed returns the first failure.
+func Seed(ctx context.Context, deps source.Deps, srcs []source.Source) (bool, error) {
 	var seeded bool
-	if err := s.Deps.DB.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM venues)`).Scan(&seeded); err != nil {
-		s.Deps.Log.Error("seed check failed", "error", err)
-		return
+	if err := deps.DB.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM venues)`).Scan(&seeded); err != nil {
+		return false, fmt.Errorf("seed check: %w", err)
 	}
 	if seeded {
-		return
+		deps.Log.Info("database has venues: no seed needed")
+		return false, nil
 	}
-	s.Deps.Log.Info("database has no venues: seeding", "sources", names(s.Seed))
+	deps.Log.Info("database has no venues: seeding", "sources", names(srcs))
 	start := time.Now()
-	for _, src := range s.Seed {
-		if ctx.Err() != nil {
-			return
+	var first error
+	for _, src := range srcs {
+		if err := ctx.Err(); err != nil {
+			return true, err
 		}
-		_, _ = runlog.Run(ctx, s.Deps, src)
+		if _, err := runlog.Run(ctx, deps, src); err != nil && first == nil {
+			first = fmt.Errorf("seed %s: %w", src.Name(), err)
+		}
 	}
-	s.Deps.Log.Info("seed finished", "duration_ms", time.Since(start).Milliseconds())
+	deps.Log.Info("seed finished", "duration_ms", time.Since(start).Milliseconds())
+	return true, first
 }
 
 func (s *Server) interval(name string) time.Duration {

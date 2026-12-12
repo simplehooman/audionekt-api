@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -163,10 +164,38 @@ func TestSeedSkippedWhenVenuesExist(t *testing.T) {
 	}
 	var order []string
 	var mu sync.Mutex
-	s := &Server{Deps: source.Deps{DB: db.Pool, Log: Discard}, Seed: []source.Source{recorder{"seed-a", &order, &mu, nil}}}
-	s.seed(context.Background())
-	if len(order) != 0 {
-		t.Errorf("seed ran with venues present: %v", order)
+	ran, err := Seed(context.Background(), source.Deps{DB: db.Pool, Log: Discard}, []source.Source{recorder{"seed-a", &order, &mu, nil}})
+	if ran || err != nil || len(order) != 0 {
+		t.Errorf("Seed with venues present = %v, %v; ran %v", ran, err, order)
+	}
+}
+
+// failing is a source whose sync always fails.
+type failing struct {
+	// name is the source name.
+	name string
+}
+
+func (f failing) Name() string { return f.name }
+func (f failing) Sync(context.Context, source.Deps) (source.Counts, error) {
+	return source.Counts{}, errors.New("boom")
+}
+
+func TestSeedCarriesOnAfterAFailureAndReturnsIt(t *testing.T) {
+	db.Truncate(t, "shows", "venues", "ingestion_runs")
+	var order []string
+	var mu sync.Mutex
+	srcs := []source.Source{recorder{"seed-a", &order, &mu, nil}, failing{"seed-bad"}, recorder{"seed-c", &order, &mu, nil}}
+	ran, err := Seed(context.Background(), source.Deps{DB: db.Pool, Log: Discard}, srcs)
+	if !ran || err == nil || !strings.Contains(err.Error(), "seed-bad") {
+		t.Fatalf("Seed = %v, %v; want ran and the seed-bad failure", ran, err)
+	}
+	if got := strings.Join(order, ","); got != "seed-a,seed-c" {
+		t.Errorf("ran %s, want seed-a,seed-c", got)
+	}
+	var status string
+	if err := db.Pool.QueryRow(context.Background(), `SELECT status FROM ingestion_runs WHERE source = 'seed-bad'`).Scan(&status); err != nil || status != "failed" {
+		t.Errorf("seed-bad run = %q, %v; want failed", status, err)
 	}
 }
 

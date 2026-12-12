@@ -10,7 +10,7 @@ import (
 )
 
 func TestUsageErrors(t *testing.T) {
-	for _, args := range [][]string{{}, {"bogus"}, {"sync"}, {"sync", "nope"}, {"sync", "a", "b"}} {
+	for _, args := range [][]string{{}, {"bogus"}, {"sync"}, {"sync", "nope"}, {"sync", "a", "b"}, {"seed", "x"}} {
 		var u usageError
 		if err := run(context.Background(), args, &bytes.Buffer{}); !errors.As(err, &u) {
 			t.Errorf("%q: err = %v, want a usage error", args, err)

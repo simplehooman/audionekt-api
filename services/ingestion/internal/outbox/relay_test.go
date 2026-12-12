@@ -234,3 +234,43 @@ func TestRunRelaysUntilCancelled(t *testing.T) {
 		t.Fatal("Run did not return after cancel")
 	}
 }
+
+func TestDrainPublishesThenCleansUp(t *testing.T) {
+	db.Truncate(t, "ingestion_outbox")
+	deliveries := broker.Consume(t, "show.updated")
+	writeShows(t, 2)
+	if _, err := db.Pool.Exec(t.Context(), `
+		INSERT INTO ingestion_outbox (id, type, payload, created_at, published_at)
+		VALUES (gen_random_uuid(), 'show.updated', '{}', now() - interval '30 days', now() - interval '8 days')`); err != nil {
+		t.Fatal(err)
+	}
+	publisher := &AMQP{URL: broker.URL}
+	defer publisher.Close()
+	published, deleted, err := newRelay(publisher).Drain(t.Context())
+	if err != nil || published != 2 || deleted != 1 {
+		t.Fatalf("Drain = %d published, %d deleted, %v; want 2, 1", published, deleted, err)
+	}
+	receive(t, deliveries, 2)
+	if n := unpublished(t); n != 0 {
+		t.Errorf("%d rows left unpublished", n)
+	}
+}
+
+func TestDrainCleansUpWhenTheBrokerIsDown(t *testing.T) {
+	db.Truncate(t, "ingestion_outbox")
+	writeShows(t, 1)
+	if _, err := db.Pool.Exec(t.Context(), `
+		INSERT INTO ingestion_outbox (id, type, payload, created_at, published_at)
+		VALUES (gen_random_uuid(), 'show.updated', '{}', now() - interval '30 days', now() - interval '8 days')`); err != nil {
+		t.Fatal(err)
+	}
+	publisher := &AMQP{URL: "amqp://guest:guest@127.0.0.1:1/"}
+	defer publisher.Close()
+	published, deleted, err := newRelay(publisher).Drain(t.Context())
+	if err == nil || published != 0 || deleted != 1 {
+		t.Fatalf("Drain = %d published, %d deleted, %v; want 0, 1 and an error", published, deleted, err)
+	}
+	if n := unpublished(t); n != 1 {
+		t.Errorf("%d rows unpublished, want 1", n)
+	}
+}

@@ -16,6 +16,7 @@ One binary, `ingestion`:
 | --- | --- |
 | `serve` | Serves `/healthz` (checks Postgres) on `INGEST_HTTP_PORT`. If the database has no venues, first seeds it by running neighborhoods, ticketmaster, osm and overture once, in that order (`/healthz` is 503 `SEEDING` meanwhile). Then runs each of `INGEST_SOURCES` one interval after its last successful run. Relays [outbox events](#events) every `INGEST_OUTBOX_RELAY_INTERVAL` |
 | `sync <source>` | Runs one sync, relays the outbox, then exits (non-zero if the sync failed; a broker outage only logs a warning) |
+| `seed` | The seed `serve` runs: if the database has no venues, runs neighborhoods, ticketmaster, osm and overture once, in that order; otherwise does nothing. Then relays the outbox and exits, non-zero if a source failed. For a Kubernetes Job, where nothing runs `serve` |
 | `sources` | Lists registered sources |
 | `healthcheck` | Exits 0 if the local `/healthz` is UP; used by the container healthcheck |
 
@@ -51,7 +52,7 @@ Environment only; see [.env.example](../../.env.example).
 | `INGEST_NEIGHBORHOODS_EXPECTED` | `77` for the Chicago default | Required feature count (0 = no check) |
 | `RABBITMQ_HOST`, `RABBITMQ_PORT`, `RABBITMQ_USERNAME`, `RABBITMQ_PASSWORD` | `localhost`, `5672`, `audionekt`, empty | Broker the outbox relay publishes to |
 | `INGEST_OUTBOX_RELAY_INTERVAL` | `5s` | Time between `serve`'s relay runs |
-| `INGEST_OUTBOX_RETENTION` | `168h` | Published outbox rows older than this are deleted (hourly, by `serve`) |
+| `INGEST_OUTBOX_RETENTION` | `168h` | Published outbox rows older than this are deleted (hourly by `serve`, and at the end of every `sync` and `seed`) |
 
 ## Fixtures vs live
 
