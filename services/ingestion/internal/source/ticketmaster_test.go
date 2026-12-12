@@ -13,6 +13,9 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/simplehooman/audionekt-api/services/ingestion/internal/eventschema"
+	"github.com/simplehooman/audionekt-api/services/ingestion/internal/outbox"
 )
 
 var tmNow = func() time.Time { return time.Date(2026, 12, 7, 12, 0, 0, 0, time.UTC) }
@@ -50,7 +53,7 @@ func fixtureServer(t *testing.T, path string, edit func(map[string]any)) *httpte
 	return srv
 }
 
-func resetEvents(t *testing.T) { db.Truncate(t, "shows", "venues") }
+func resetEvents(t *testing.T) { db.Truncate(t, "shows", "venues", "ingestion_outbox") }
 
 func TestTicketmasterMapsFixture(t *testing.T) {
 	resetEvents(t)
@@ -179,6 +182,147 @@ func TestTicketmasterStatusChangeIsAnUpdateAndVanishedShowsStay(t *testing.T) {
 	_ = db.Pool.QueryRow(t.Context(), `SELECT count(*) FROM shows WHERE source_id = 'vvG1fZ9KbXmCancel'`).Scan(&wilco)
 	if status != "postponed" || wilco != 1 {
 		t.Errorf("status = %q, wilco rows = %d", status, wilco)
+	}
+}
+
+// outboxEvent is one ingestion_outbox row as the tests read it.
+type outboxEvent struct {
+	// Type is the event type.
+	Type string
+	// Data is the envelope's data.
+	Data struct {
+		ShowID  string `json:"show_id"`
+		VenueID string `json:"venue_id"`
+		Status  string `json:"status"`
+		Changes struct {
+			Status   *outbox.Change[string]    `json:"status"`
+			StartsAt *outbox.Change[time.Time] `json:"starts_at"`
+		} `json:"changes"`
+	}
+}
+
+// outboxEvents returns the outbox rows in publish order, validating each envelope.
+func outboxEvents(t *testing.T) []outboxEvent {
+	t.Helper()
+	rows, err := db.Pool.Query(t.Context(), `SELECT type, payload FROM ingestion_outbox ORDER BY created_at, id`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rows.Close()
+	var events []outboxEvent
+	for rows.Next() {
+		var typ string
+		var payload []byte
+		if err := rows.Scan(&typ, &payload); err != nil {
+			t.Fatal(err)
+		}
+		eventschema.Validate(t, payload)
+		var e outboxEvent
+		if err := json.Unmarshal(payload, &e); err != nil {
+			t.Fatal(err)
+		}
+		if e.Type != typ {
+			t.Errorf("row type %s holds a %s envelope", typ, e.Type)
+		}
+		events = append(events, e)
+	}
+	return events
+}
+
+func showID(t *testing.T, sourceID string) string {
+	t.Helper()
+	var id string
+	if err := db.Pool.QueryRow(t.Context(), `SELECT id::text FROM shows WHERE source = 'ticketmaster' AND source_id = $1`, sourceID).Scan(&id); err != nil {
+		t.Fatal(err)
+	}
+	return id
+}
+
+func TestTicketmasterWritesShowEventsToTheOutbox(t *testing.T) {
+	resetEvents(t)
+	fixture := "testdata/ticketmaster/events_page.json"
+	if _, err := newTM(fixtureServer(t, fixture, nil).URL).Sync(t.Context(), testDeps()); err != nil {
+		t.Fatal(err)
+	}
+	created := outboxEvents(t)
+	var shows int
+	_ = db.Pool.QueryRow(t.Context(), `SELECT count(*) FROM shows`).Scan(&shows)
+	if len(created) != shows {
+		t.Fatalf("%d events for %d new shows", len(created), shows)
+	}
+	for _, e := range created {
+		if e.Type != "show.created" || e.Data.ShowID == "" || e.Data.VenueID == "" || e.Data.Status == "" {
+			t.Errorf("event = %+v", e)
+		}
+	}
+
+	// An unchanged rerun writes nothing.
+	if _, err := newTM(fixtureServer(t, fixture, nil).URL).Sync(t.Context(), testDeps()); err != nil {
+		t.Fatal(err)
+	}
+	if n := len(outboxEvents(t)); n != len(created) {
+		t.Fatalf("unchanged rerun: %d events, want %d", n, len(created))
+	}
+
+	// Kurt Vile is postponed, the rescheduled show moves 90 minutes later, the TBA show is
+	// cancelled and Wilco's name changes (not a published field).
+	byID := func(doc map[string]any, id string) map[string]any {
+		for _, e := range doc["_embedded"].(map[string]any)["events"].([]any) {
+			if ev := e.(map[string]any); ev["id"] == id {
+				return ev
+			}
+		}
+		t.Fatalf("no fixture event %s", id)
+		return nil
+	}
+	srv := fixtureServer(t, fixture, func(doc map[string]any) {
+		byID(doc, "vvG1HZ9KbV6xYj")["dates"].(map[string]any)["status"] = map[string]any{"code": "postponed"}
+		byID(doc, "vvG1HZ9KbResched")["dates"].(map[string]any)["start"].(map[string]any)["localTime"] = "21:30:00"
+		byID(doc, "vvG1HZ9KbTbaTime")["dates"].(map[string]any)["status"] = map[string]any{"code": "cancelled"}
+		byID(doc, "vvG1fZ9KbXmCancel")["name"] = "Wilco (renamed)"
+	})
+	if _, err := newTM(srv.URL).Sync(t.Context(), testDeps()); err != nil {
+		t.Fatal(err)
+	}
+	changes := map[string]outboxEvent{}
+	for _, e := range outboxEvents(t)[len(created):] {
+		changes[e.Data.ShowID] = e
+	}
+	if len(changes) != 3 {
+		t.Fatalf("changes = %+v, want 3 events", changes)
+	}
+	kv := changes[showID(t, "vvG1HZ9KbV6xYj")]
+	if kv.Type != "show.updated" || kv.Data.Changes.Status == nil || kv.Data.Changes.Status.To != "postponed" || kv.Data.Changes.StartsAt != nil {
+		t.Errorf("postponed = %+v", kv)
+	}
+	moved := changes[showID(t, "vvG1HZ9KbResched")]
+	if moved.Type != "show.updated" || moved.Data.Changes.Status != nil || moved.Data.Changes.StartsAt == nil ||
+		moved.Data.Changes.StartsAt.To.Sub(moved.Data.Changes.StartsAt.From) != 90*time.Minute {
+		t.Errorf("moved = %+v", moved)
+	}
+	tba := changes[showID(t, "vvG1HZ9KbTbaTime")]
+	if tba.Type != "show.cancelled" || tba.Data.Changes.Status == nil || tba.Data.Changes.Status.To != "cancelled" {
+		t.Errorf("cancelled = %+v", tba)
+	}
+}
+
+func TestTicketmasterRollsBackTheOutboxWithThePage(t *testing.T) {
+	resetEvents(t)
+	// A show whose venue_id is gone makes the page's transaction fail after some upserts.
+	tx, err := db.Pool.Begin(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = tx.Rollback(t.Context()) }()
+	row := showRow{SourceID: "rollback-test", Name: "x", StartsAt: time.Now().UTC(), LocalDate: time.Now().UTC(), Timezone: "UTC", Status: "scheduled"}
+	if _, err := upsertTMShow(t.Context(), tx, row, "00000000-0000-0000-0000-000000000000", time.Now()); err == nil {
+		t.Fatal("expected a foreign key error")
+	}
+	_ = tx.Rollback(t.Context())
+	var n int
+	_ = db.Pool.QueryRow(t.Context(), `SELECT count(*) FROM ingestion_outbox`).Scan(&n)
+	if n != 0 {
+		t.Errorf("%d outbox rows survived a rolled-back upsert", n)
 	}
 }
 

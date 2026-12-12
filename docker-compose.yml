@@ -128,11 +128,20 @@ services:
       INGEST_OVERTURE_MIN_CONFIDENCE: ${INGEST_OVERTURE_MIN_CONFIDENCE:-0.5}
       INGEST_NEIGHBORHOODS_URL: ${INGEST_NEIGHBORHOODS_URL:-}
       INGEST_NEIGHBORHOODS_EXPECTED: ${INGEST_NEIGHBORHOODS_EXPECTED:-}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: ${RABBITMQ_DEFAULT_USER:?set in .env}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS:?set in .env}
+      INGEST_OUTBOX_RELAY_INTERVAL: ${INGEST_OUTBOX_RELAY_INTERVAL:-5s}
+      INGEST_OUTBOX_RETENTION: ${INGEST_OUTBOX_RETENTION:-168h}
     ports:
       - "127.0.0.1:${INGEST_PORT:-8090}:8090"
     depends_on:
       # core-api runs the Flyway migrations; ingestion writes to the tables they create.
       core-api:
+        condition: service_healthy
+      # The outbox relay publishes show events there (it retries while the broker is down).
+      rabbitmq:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "/ingestion", "healthcheck"]

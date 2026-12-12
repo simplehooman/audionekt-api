@@ -14,8 +14,8 @@ One binary, `ingestion`:
 
 | Command | What it does |
 | --- | --- |
-| `serve` | Serves `/healthz` (checks Postgres) on `INGEST_HTTP_PORT`. If the database has no venues, first seeds it by running neighborhoods, ticketmaster, osm and overture once, in that order (`/healthz` is 503 `SEEDING` meanwhile). Then runs each of `INGEST_SOURCES` one interval after its last successful run |
-| `sync <source>` | Runs one sync, then exits (non-zero on failure) |
+| `serve` | Serves `/healthz` (checks Postgres) on `INGEST_HTTP_PORT`. If the database has no venues, first seeds it by running neighborhoods, ticketmaster, osm and overture once, in that order (`/healthz` is 503 `SEEDING` meanwhile). Then runs each of `INGEST_SOURCES` one interval after its last successful run. Relays [outbox events](#events) every `INGEST_OUTBOX_RELAY_INTERVAL` |
+| `sync <source>` | Runs one sync, relays the outbox, then exits (non-zero if the sync failed; a broker outage only logs a warning) |
 | `sources` | Lists registered sources |
 | `healthcheck` | Exits 0 if the local `/healthz` is UP; used by the container healthcheck |
 
@@ -49,6 +49,9 @@ Environment only; see [.env.example](../../.env.example).
 | `INGEST_OVERTURE_MIN_CONFIDENCE` | `0.5` | Skip places below this confidence |
 | `INGEST_NEIGHBORHOODS_URL` | Chicago community areas | GeoJSON FeatureCollection of neighborhood boundaries |
 | `INGEST_NEIGHBORHOODS_EXPECTED` | `77` for the Chicago default | Required feature count (0 = no check) |
+| `RABBITMQ_HOST`, `RABBITMQ_PORT`, `RABBITMQ_USERNAME`, `RABBITMQ_PASSWORD` | `localhost`, `5672`, `audionekt`, empty | Broker the outbox relay publishes to |
+| `INGEST_OUTBOX_RELAY_INTERVAL` | `5s` | Time between `serve`'s relay runs |
+| `INGEST_OUTBOX_RETENTION` | `168h` | Published outbox rows older than this are deleted (hourly, by `serve`) |
 
 ## Fixtures vs live
 
@@ -140,6 +143,19 @@ Loads the City of Chicago [Boundaries - Community Areas](https://data.cityofchic
 - **Geometry:** must be a Polygon or MultiPolygon. Invalid geometry is repaired with `ST_MakeValid` (logged), and everything is stored as a MultiPolygon in SRID 4326.
 - **Upsert:** by `(metro_id, slug)` in one transaction. A row is updated only when its name or boundary changed (`ST_Equals`), so reruns are no-ops.
 
+## Events
+
+Ticketmaster writes a `show.created`, `show.updated` or `show.cancelled` event ([schemas](../../packages/contracts/events)) to `ingestion_outbox` in the same transaction as the show upsert (ADR-0005):
+
+| Upsert | Event |
+| --- | --- |
+| New show | `show.created` |
+| Status became `cancelled` | `show.cancelled` (`changes.status`, plus `changes.starts_at` if it also moved) |
+| Status or start time otherwise changed | `show.updated` with the changed fields |
+| Anything else (name, image, performers, or nothing) | none |
+
+Events carry IDs, the source, status and start times, never a location. The relay (`internal/outbox`) publishes unpublished rows in `(created_at, id)` order to the `audionekt.events` topic exchange, routing key = event type, as persistent JSON messages with `message_id` = event ID. It waits for each publisher confirm, marks the rows published, and stops at the first failure, so rows stay in the outbox while RabbitMQ is down and go out, still in order, on the next run. Delivery is at least once; consumers deduplicate on the event ID. An advisory lock keeps `serve`'s relay and a `sync`'s from running at once.
+
 ## Adding a source
 
 Add one file under `internal/source` that implements `source.Source` and calls `source.Register` from `init()`, plus its tests. `Sync` must be idempotent (upsert by source ID). The core API owns the schema: new tables go in a core-api migration ticket.
@@ -150,4 +166,4 @@ Add one file under `internal/source` that implements `source.Source` and calls `
 go test -race ./...
 ```
 
-Tests that need Postgres use `internal/testdb` from `TestMain`: it builds `infra/postgres` with Testcontainers, then runs the `flyway/flyway` image, at the version core-api pins in `build.gradle.kts`, against `services/core-api/src/main/resources/db/migration`. Tests never call live upstream APIs; sources test against committed fixtures.
+Tests that need Postgres use `internal/testdb` from `TestMain`: it builds `infra/postgres` with Testcontainers, then runs the `flyway/flyway` image, at the version core-api pins in `build.gradle.kts`, against `services/core-api/src/main/resources/db/migration`. Tests never call live upstream APIs; sources test against committed fixtures. Outbox tests also start RabbitMQ (`internal/testmq`, the image `docker-compose.yml` runs) and validate every event against `packages/contracts/events` (`internal/eventschema`).

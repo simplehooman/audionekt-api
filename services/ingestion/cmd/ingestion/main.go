@@ -17,6 +17,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/simplehooman/audionekt-api/services/ingestion/internal/config"
+	"github.com/simplehooman/audionekt-api/services/ingestion/internal/outbox"
 	"github.com/simplehooman/audionekt-api/services/ingestion/internal/runlog"
 	"github.com/simplehooman/audionekt-api/services/ingestion/internal/server"
 	"github.com/simplehooman/audionekt-api/services/ingestion/internal/source"
@@ -25,8 +26,9 @@ import (
 const usage = `usage: ingestion <command>
 
 commands:
-  serve            serve /healthz, seed an empty database, run INGEST_SOURCES on schedule
-  sync <source>    run one sync of <source>, then exit
+  serve            serve /healthz, seed an empty database, run INGEST_SOURCES on schedule,
+                   relay outbox events to RabbitMQ
+  sync <source>    run one sync of <source>, relay its outbox events, then exit
   sources          list the registered sources
   healthcheck      exit 0 if the local /healthz is UP (for container healthchecks)
 `
@@ -76,6 +78,7 @@ func run(ctx context.Context, args []string, stdout io.Writer) error {
 		}
 		return withDB(ctx, cfg, log, func(deps source.Deps) error {
 			_, err := runlog.Run(ctx, deps, src)
+			relayOnce(ctx, cfg, deps)
 			return err
 		})
 	case "serve":
@@ -97,7 +100,12 @@ func run(ctx context.Context, args []string, stdout io.Writer) error {
 		}
 		log.Info("ingestion mode", "mode", cfg.Mode)
 		return withDB(ctx, cfg, log, func(deps source.Deps) error {
-			s := &server.Server{Addr: cfg.HTTPAddr, Deps: deps, Sources: srcs, Interval: cfg.Interval, Seed: seed}
+			publisher := &outbox.AMQP{URL: cfg.AMQPURL}
+			defer publisher.Close()
+			s := &server.Server{
+				Addr: cfg.HTTPAddr, Deps: deps, Sources: srcs, Interval: cfg.Interval, Seed: seed,
+				Relay: newRelay(cfg, deps, publisher), RelayInterval: cfg.RelayInterval,
+			}
 			if err := s.Run(ctx); err != nil {
 				log.Error("serve failed", "error", err)
 				return err
@@ -117,6 +125,23 @@ func withDB(ctx context.Context, cfg config.Config, log *slog.Logger, fn func(so
 	}
 	defer pool.Close()
 	return fn(source.Deps{DB: pool, Log: log})
+}
+
+func newRelay(cfg config.Config, deps source.Deps, publisher outbox.Publisher) *outbox.Relay {
+	return &outbox.Relay{DB: deps.DB, Publisher: publisher, Log: deps.Log, Retention: cfg.OutboxRetention}
+}
+
+// relayOnce publishes what a sync wrote to the outbox. A broker failure doesn't fail the
+// sync: the events stay in the outbox and serve's relay publishes them.
+func relayOnce(ctx context.Context, cfg config.Config, deps source.Deps) {
+	publisher := &outbox.AMQP{URL: cfg.AMQPURL}
+	defer publisher.Close()
+	n, err := newRelay(cfg, deps, publisher).Flush(ctx)
+	if err != nil {
+		deps.Log.Warn("outbox relay failed; unpublished events stay for serve to relay", "published", n, "error", err)
+		return
+	}
+	deps.Log.Info("outbox events published", "events", n)
 }
 
 func healthcheck(ctx context.Context, addr string) error {
