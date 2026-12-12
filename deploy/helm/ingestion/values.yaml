@@ -1,0 +1,65 @@
+# Ingestion on the local k3d cluster (deploy/README.md): one CronJob per source running
+# `sync <source>`, and a post-install/post-upgrade Job running `seed`, which seeds an empty
+# database and does nothing otherwise. Each run publishes its outbox events to RabbitMQ and
+# cleans up old ones before it exits, so no long-running Deployment is needed. Postgres and
+# RabbitMQ run in Compose and are reached through host.k3d.internal. DB_USER, DB_PASSWORD,
+# RABBITMQ_USERNAME, RABBITMQ_PASSWORD and TICKETMASTER_API_KEY come from ingestion-secrets.
+name: ingestion
+
+image:
+  repository: audionekt-registry:5111/ingestion
+  tag: ""
+  pullPolicy: IfNotPresent
+
+# distroless nonroot. DuckDB (overture) keeps its extensions under /tmp, an emptyDir.
+securityContext:
+  runAsUser: 65532
+  runAsGroup: 65532
+  readOnlyRootFilesystem: true
+
+secret: true
+
+env:
+  DB_HOST: host.k3d.internal
+  DB_PORT: "5432"
+  DB_NAME: audionekt
+  DB_SSLMODE: disable
+  RABBITMQ_HOST: host.k3d.internal
+  RABBITMQ_PORT: "5672"
+  # fixtures: the committed files baked into the image, no keys or network (as in Compose).
+  INGEST_MODE: fixtures
+  INGEST_METRO: chicago
+  INGEST_LOG_LEVEL: info
+  INGEST_OUTBOX_RETENTION: 168h
+
+# Cron schedules for P1-8's intervals (ticketmaster 6h, osm and overture 168h, neighborhoods
+# 720h), in timeZone. Set suspend: true on a source to keep its CronJob but stop its runs.
+timeZone: America/Chicago
+cronJobs:
+  ticketmaster:
+    schedule: "0 */6 * * *"
+  osm:
+    schedule: "0 3 * * 1"
+  overture:
+    schedule: "30 3 * * 1"
+  neighborhoods:
+    schedule: "0 4 1 * *"
+
+# Shared by every CronJob's Jobs. A run that overlaps the previous one is skipped (Forbid);
+# ingestion also takes a per-source advisory lock.
+jobs:
+  backoffLimit: 2
+  activeDeadlineSeconds: 3600
+  startingDeadlineSeconds: 600
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+
+# The seed Job; Helm waits for it on install and upgrade.
+seed:
+  enabled: true
+  backoffLimit: 2
+  activeDeadlineSeconds: 1800
+
+resources:
+  requests: { cpu: 100m, memory: 128Mi }
+  limits: { cpu: "1", memory: 1Gi }

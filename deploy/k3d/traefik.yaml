@@ -1,0 +1,15 @@
+# Settings for the Traefik that k3s bundles (`task k8s:deploy` applies it; k3s reinstalls
+# Traefik with them). A 1 h idle timeout on the web entrypoint, so long-lived WebSockets on
+# /ws (realtime) aren't cut. Reads and writes keep Traefik's defaults.
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata:
+  name: traefik
+  namespace: kube-system
+spec:
+  valuesContent: |-
+    ports:
+      web:
+        transport:
+          respondingTimeouts:
+            idleTimeout: 3600s

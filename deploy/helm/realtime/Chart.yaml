@@ -1,0 +1,10 @@
+apiVersion: v2
+name: realtime
+description: The audionekt realtime service (Go). WebSockets at /ws through the ingress; two replicas.
+type: application
+version: 0.1.0
+appVersion: dev
+dependencies:
+  - name: audionekt-lib
+    version: 0.1.0
+    repository: file://../audionekt-lib

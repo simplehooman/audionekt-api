@@ -1,0 +1,60 @@
+# Realtime on the local k3d cluster (deploy/README.md). Two replicas share the
+# realtime.notifications queue and fan out through Redis, so a notification reaches a socket
+# on either one. Redis and RabbitMQ run in Compose and are reached through
+# host.k3d.internal. REDIS_PASSWORD, RABBITMQ_USERNAME and RABBITMQ_PASSWORD come from the
+# realtime-secrets Secret.
+name: realtime
+replicas: 2
+
+image:
+  repository: audionekt-registry:5111/realtime
+  tag: ""
+  pullPolicy: IfNotPresent
+
+containerPort: 8095
+service:
+  port: 8095
+
+# distroless nonroot.
+securityContext:
+  runAsUser: 65532
+  runAsGroup: 65532
+  readOnlyRootFilesystem: true
+
+secret: true
+
+env:
+  REALTIME_HTTP_PORT: "8095"
+  # Every handshake checks its session cookie with the core API's GET /me.
+  CORE_API_URL: http://core-api:8080
+  REDIS_ADDR: host.k3d.internal:6379
+  RABBITMQ_HOST: host.k3d.internal
+  RABBITMQ_PORT: "5672"
+  # The web app's origin, and the ingress host itself.
+  REALTIME_ALLOWED_ORIGINS: http://localhost:3000,http://audionekt.localhost
+  REALTIME_LOG_LEVEL: info
+
+probes:
+  # /healthz needs only the process; /readyz also needs Redis.
+  liveness:
+    httpGet: { path: /healthz, port: http }
+    periodSeconds: 10
+    timeoutSeconds: 3
+    failureThreshold: 3
+  readiness:
+    httpGet: { path: /readyz, port: http }
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+
+resources:
+  requests: { cpu: 50m, memory: 64Mi }
+  limits: { cpu: 500m, memory: 256Mi }
+
+# Traefik proxies the WebSocket upgrade as is. Realtime pings every 25s, and the web
+# entrypoint's timeouts are raised for long-lived sockets (deploy/k3d/traefik.yaml).
+ingress:
+  enabled: true
+  className: traefik
+  host: audionekt.localhost
+  paths: [/ws]
