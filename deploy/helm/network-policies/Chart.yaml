@@ -1,0 +1,6 @@
+apiVersion: v2
+name: network-policies
+description: NetworkPolicies for the audionekt namespace (P4-13). Default-deny ingress, then one allow rule per path.
+type: application
+version: 0.1.0
+appVersion: dev
