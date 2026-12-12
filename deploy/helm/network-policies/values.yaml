@@ -1,0 +1,15 @@
+# Who may reach which pod in the namespace (deploy/README.md, "Network policies"). Pods are
+# selected by their app label; ports are each container's named port, http. Egress is open.
+# Istio's AuthorizationPolicy replaces this label-based trust with mTLS identities (Phase 10).
+
+# The ingress controller: the Traefik that k3s bundles.
+ingressController:
+  namespace: kube-system
+  podLabels:
+    app.kubernetes.io/name: traefik
+
+# Apps the ingress controller may reach.
+edge: [bff, realtime, martin]
+
+# The only apps that may reach core-api.
+coreApiClients: [bff, realtime]

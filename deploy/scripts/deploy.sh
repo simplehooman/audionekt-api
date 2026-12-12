@@ -42,6 +42,7 @@ ingestion_tag=$(build ingestion services/ingestion)
 # Traefik's long idle timeout for /ws; k3s rolls Traefik out again only when it changes.
 kubectl apply -f deploy/k3d/traefik.yaml
 
+install network-policies
 install core-api \
   --set image.repository="$cluster_registry/core-api" --set image.tag="$core_tag" \
   --set-string env.AUTH_DEV_LOGIN="${AUTH_DEV_LOGIN:-false}" \
