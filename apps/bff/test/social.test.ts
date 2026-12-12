@@ -12,6 +12,7 @@ const DAVE = "44444444-4444-4444-8444-444444444444";
 const REQ_FROM_BOB = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const REQ_TO_CAROL = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
 const SESSION = { cookie: "AUDIONEKT_SESSION=s-me" };
+const CHICAGO = { id: "00000000-0000-4000-8000-00000000c41c", slug: "chicago", name: "Chicago" };
 
 const handles: Record<string, string> = { [ME]: "me", [ALICE]: "alice", [BOB]: "bob", [CAROL]: "carol", [DAVE]: "dave" };
 
@@ -167,6 +168,46 @@ async function mutate(mutation: string) {
   return body.data?.result as Record<string, unknown>;
 }
 
+describe("homeMetro", () => {
+  const METRO = { ...CHICAGO, timezone: "America/Chicago", center: { lat: 41.88, lng: -87.63 } };
+
+  it("resolves the home metros of every listed user with one metro lookup", async () => {
+    relationships();
+    core.routes.set("/me", () => ({ status: 200, body: { ...me(), home_metro_id: CHICAGO.id } }));
+    core.routes.set("/users", (request) => ({
+      status: 200,
+      body: {
+        items: request.query
+          .getAll("ids")
+          .filter((id) => id in handles)
+          .map((id) => ({ ...profile(id), home_metro_id: id === DAVE ? null : CHICAGO.id })),
+      },
+    }));
+    core.routes.set("/metros", () => ({ status: 200, body: { items: [METRO] } }));
+    const { body } = await bff.graphql(
+      `{ viewer { homeMetro { slug name } friends { nodes { user { homeMetro { slug } } } } }
+         alice: user(id: "${ALICE}") { homeMetro { slug } } dave: user(id: "${DAVE}") { homeMetro { slug } } }`,
+      undefined,
+      SESSION,
+    );
+    expect(body.errors).toBeUndefined();
+    expect(body.data).toEqual({
+      viewer: { homeMetro: { slug: "chicago", name: "Chicago" }, friends: { nodes: [{ user: { homeMetro: { slug: "chicago" } } }] } },
+      alice: { homeMetro: { slug: "chicago" } },
+      dave: { homeMetro: null },
+    });
+    expect(calls("/metros")).toHaveLength(1);
+    expect(calls("/metros")[0]?.query.getAll("ids")).toEqual([CHICAGO.id]);
+  });
+
+  it("is null for a metro the core API no longer knows", async () => {
+    core.routes.set("/me", () => ({ status: 200, body: { ...me(), home_metro_id: "99999999-9999-4999-8999-999999999999" } }));
+    core.routes.set("/metros", () => ({ status: 200, body: { items: [] } }));
+    const { body } = await bff.graphql("{ viewer { homeMetro { slug } } }", undefined, SESSION);
+    expect(body).toEqual({ data: { viewer: { homeMetro: null } } });
+  });
+});
+
 describe("updateProfile", () => {
   const UPDATE = `
     __typename
@@ -207,6 +248,31 @@ describe("updateProfile", () => {
       message: "display name must be 1 to 50 characters",
       field: "displayName",
     });
+  });
+
+  it("sets the home metro by slug and clears it with null", async () => {
+    core.routes.set("/metros/chicago", () => ({ status: 200, body: { ...CHICAGO, timezone: "America/Chicago", center: { lat: 41.88, lng: -87.63 } } }));
+    core.routes.set("/metros", () => ({ status: 200, body: { items: [{ ...CHICAGO, timezone: "America/Chicago", center: { lat: 41.88, lng: -87.63 } }] } }));
+    core.routes.set("/me", () => ({ status: 200, body: { ...me(), home_metro_id: CHICAGO.id } }));
+    let { body } = await bff.graphql(
+      `mutation { updateProfile(input: { homeMetro: "chicago" }) { ... on Viewer { homeMetro { slug } } } }`,
+      undefined,
+      SESSION,
+    );
+    expect(body.data?.updateProfile).toEqual({ homeMetro: { slug: "chicago" } });
+    expect(JSON.parse(calls("/me", "PATCH")[0]?.body ?? "")).toEqual({ home_metro_id: CHICAGO.id });
+
+    core.routes.set("/me", () => ({ status: 200, body: { ...me(), home_metro_id: null } }));
+    ({ body } = await bff.graphql(`mutation { updateProfile(input: { homeMetro: null }) { ... on Viewer { homeMetro { slug } } } }`, undefined, SESSION));
+    expect(body.data?.updateProfile).toEqual({ homeMetro: null });
+    expect(JSON.parse(calls("/me", "PATCH")[1]?.body ?? "")).toEqual({ home_metro_id: null });
+  });
+
+  it("rejects an unknown home metro without changing the profile", async () => {
+    core.routes.set("/metros/atlantis", () => ({ status: 404, body: { status: 404 } }));
+    const { body } = await bff.graphql(`mutation { updateProfile(input: { homeMetro: "atlantis" }) { ${UPDATE} } }`, undefined, SESSION);
+    expect(body.data?.updateProfile).toEqual({ __typename: "InvalidInputError", message: "No metro atlantis", field: "homeMetro" });
+    expect(calls("/me", "PATCH")).toEqual([]);
   });
 
   it("keeps unexpected failures as top-level errors", async () => {

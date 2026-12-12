@@ -2,6 +2,7 @@
 # Postgres image changed. Skipped jobs report success, so these job names are safe to
 # mark as required checks:
 #   infra / stack smoke test
+#   infra / helm charts
 #   infra-postgres / image build (amd64, arm64)
 name: infra
 
@@ -24,6 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       stack: ${{ steps.filter.outputs.stack }}
+      charts: ${{ steps.filter.outputs.charts }}
       postgres: ${{ steps.filter.outputs.postgres }}
     steps:
       - uses: actions/checkout@v7
@@ -44,6 +46,9 @@ jobs:
               - 'package.json'
               - 'pnpm-lock.yaml'
               - 'pnpm-workspace.yaml'
+              - '.github/workflows/infra.yml'
+            charts:
+              - 'deploy/**'
               - '.github/workflows/infra.yml'
             postgres:
               - 'infra/postgres/**'
@@ -69,6 +74,22 @@ jobs:
         run: docker compose logs
       - if: always()
         run: task reset
+
+  # Lint and render checks for the Helm charts (deploy/tests/charts.sh); no cluster.
+  charts:
+    name: infra / helm charts
+    needs: changes
+    if: needs.changes.outputs.charts == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.22.2
+      # yq (mikefarah) is preinstalled on GitHub's Ubuntu runners.
+      - run: yq --version
+      - run: ./deploy/tests/charts.sh
 
   # One job per architecture rather than a matrix: a skipped matrix job reports an
   # unexpanded name, which would never satisfy a required check.

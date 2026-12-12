@@ -9,6 +9,8 @@ import { unwrapResolverError } from "@apollo/server/errors";
 import { expressMiddleware } from "@as-integrations/express5";
 import cors from "cors";
 import express from "express";
+import { Redis } from "ioredis";
+import { register } from "prom-client";
 import { authProxy } from "./authProxy.ts";
 import type { Config } from "./config.ts";
 import type { Context } from "./context.ts";
@@ -18,7 +20,7 @@ import type { Resolvers } from "./generated/graphql.ts";
 import { typeDefs } from "./generated/schema.ts";
 import { depthLimit, firstLimit } from "./limits.ts";
 import type { Logger } from "./logger.ts";
-import { RateLimiter, rateLimitMutations, rateLimitRequests } from "./rateLimit.ts";
+import { type RateLimiter, RedisRateLimiter, rateLimitMutations, rateLimitRequests } from "./rateLimit.ts";
 import { resolvers as defaultResolvers } from "./resolvers.ts";
 
 /** Origins Apollo Sandbox runs from, allowed outside production so it can call /graphql. */
@@ -45,13 +47,25 @@ export interface BffOptions {
   resolvers?: Resolvers;
   /** Optional `fetch` implementation override for tests. */
   fetch?: typeof globalThis.fetch;
+  /** Optional rate limiter override for tests; defaults to the Redis one at `config.redisAddr`. */
+  rateLimiter?: RateLimiter;
 }
 
-export async function createBff({ config, log, resolvers = defaultResolvers, fetch = globalThis.fetch }: BffOptions): Promise<Bff> {
+export async function createBff({
+  config,
+  log,
+  resolvers = defaultResolvers,
+  fetch = globalThis.fetch,
+  rateLimiter,
+}: BffOptions): Promise<Bff> {
   const app = express();
   app.disable("x-powered-by");
+  // req.ip is the X-Forwarded-For client only when the request came through a trusted proxy.
+  app.set("trust proxy", config.trustedProxies.length > 0 ? config.trustedProxies : false);
   const httpServer = http.createServer(app);
-  const limiter = new RateLimiter(config.rateLimitPerMinute);
+  const redis = rateLimiter === undefined ? await connectRedis(config, log) : undefined;
+  const limiter =
+    rateLimiter ?? new RedisRateLimiter({ redis: redis as Redis, limit: config.rateLimitPerMinute, log: log.child({ component: "rate-limit" }) });
 
   const apollo = new ApolloServer<Context>({
     typeDefs,
@@ -115,6 +129,11 @@ export async function createBff({ config, log, resolvers = defaultResolvers, fet
     }
   });
 
+  // Prometheus metrics, including bff_rate_limit_fail_open_total.
+  app.get("/metrics", async (_req, res) => {
+    res.type(register.contentType).send(await register.metrics());
+  });
+
   // Credentialed CORS (the session cookie) for the configured origins only; Sandbox too outside production.
   const corsOptions = {
     origin: config.production ? config.corsOrigins : [...config.corsOrigins, ...SANDBOX_ORIGINS],
@@ -166,6 +185,40 @@ export async function createBff({ config, log, resolvers = defaultResolvers, fet
         httpServer.once("error", reject);
         httpServer.listen(port, () => resolve((httpServer.address() as AddressInfo).port));
       }),
-    stop: () => apollo.stop(),
+    stop: async () => {
+      await apollo.stop();
+      redis?.disconnect();
+    },
   };
+}
+
+/**
+ * Redis for the shared rate-limit counters. Commands fail fast instead of queueing while Redis is
+ * down, so the limiter fails open right away rather than holding requests; the client keeps
+ * reconnecting in the background.
+ */
+async function connectRedis(config: Config, log: Logger): Promise<Redis> {
+  const separator = config.redisAddr.lastIndexOf(":");
+  const redis = new Redis({
+    host: config.redisAddr.slice(0, separator).replace(/^\[|\]$/g, ""),
+    port: Number(config.redisAddr.slice(separator + 1)),
+    ...(config.redisPassword === "" ? {} : { password: config.redisPassword }),
+    enableOfflineQueue: false,
+    maxRetriesPerRequest: 0,
+    commandTimeout: 500,
+    connectTimeout: 2000,
+    retryStrategy: (attempt) => Math.min(attempt * 200, 2000),
+    lazyConnect: true,
+  });
+  let down = false;
+  redis.on("error", (error: Error) => {
+    if (!down) log.warn({ err: error }, "Redis connection error");
+    down = true;
+  });
+  redis.on("ready", () => {
+    down = false;
+  });
+  // Start with a live connection when Redis is up; if not, start anyway and keep retrying.
+  await redis.connect().catch(() => undefined);
+  return redis;
 }

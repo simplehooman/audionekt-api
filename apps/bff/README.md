@@ -42,6 +42,9 @@ Environment only; Compose fills these from `.env` (see `.env.example`).
 | `NODE_ENV` | | `production` turns off introspection, Sandbox and stack traces |
 | `LOG_LEVEL` | `info` | `trace` … `fatal`, or `silent` |
 | `RATE_LIMIT_PER_MINUTE` | `60` | Requests per minute per client IP to `/auth/*`, and GraphQL mutations per minute per IP |
+| `REDIS_ADDR` | `localhost:6379` | Redis `host:port` for the shared rate-limit counters |
+| `REDIS_PASSWORD` | none | |
+| `TRUSTED_PROXIES` | none | Comma-separated IPs, CIDRs or `loopback`/`linklocal`/`uniquelocal`; `X-Forwarded-For` sets the client IP only for requests from these |
 
 Logs are JSON lines on stdout (pino). Every request gets an `x-request-id` (the caller's, if it sends a sane one, otherwise a UUID). The ID is logged, returned in the response header and forwarded to the core API. `SIGTERM`/`SIGINT` stop accepting connections and let in-flight requests finish.
 
@@ -53,7 +56,7 @@ The core API owns sign-in and sessions ([ADR-0006](../../docs/adr/0006-identity.
 - **`X-Audionekt-Client: bff`** is sent on every GraphQL-driven core API call. The `/auth/*` proxy passes the browser's header through but never adds it, so `POST /auth/logout` and `POST /auth/dev-login` need the header from the client. A custom header forces a CORS preflight, which only `CORS_ORIGINS` pass.
 - **Session cookie:** only `AUDIONEKT_SESSION` is forwarded from the browser, on every core API call; other cookies stay with the BFF. Each GraphQL request builds its own client and DataLoaders, so cached data never crosses users.
 - **CORS:** `CORS_ORIGINS` (plus Apollo Sandbox outside production) with `credentials: true`. Apollo's CSRF prevention stays on: GraphQL requests need `content-type: application/json` or an `apollo-require-preflight` header.
-- **Rate limit (temporary):** `RATE_LIMIT_PER_MINUTE` per client IP, in one-minute windows, for `/auth/*` (`429` with `Retry-After`) and for GraphQL mutations (`RATE_LIMITED` error, HTTP 429). Counts live in each process's memory; they move to Redis in Phase 4.
+- **Rate limit:** `RATE_LIMIT_PER_MINUTE` per client IP for `/auth/*` (`429` with `Retry-After`) and for GraphQL mutations (`RATE_LIMITED` error, HTTP 429). It is a one-minute sliding window in Redis (`REDIS_ADDR`, `REDIS_PASSWORD`), one Lua script per request, so the limit holds across BFF instances. The client IP is the TCP peer, or the `X-Forwarded-For` client when the request came through a proxy listed in `TRUSTED_PROXIES`; otherwise that header is ignored. **If Redis is down the limiter fails open**: requests are allowed, a warning is logged once per outage and `bff_rate_limit_fail_open_total` on `GET /metrics` counts them. Losing rate limiting for a while is better than losing sign-in and every mutation.
 - **Core API errors:** `401` becomes `UNAUTHENTICATED` and `403` becomes `FORBIDDEN` (in addition to the mapping under [Guardrails and errors](#guardrails-and-errors)).
 
 Trying it locally with `AUTH_DEV_LOGIN=true` in `.env`, from a shell:
@@ -125,7 +128,7 @@ Resolvers return core API objects (`src/models.ts`, wired up as codegen `mappers
 | `isSaved` on `Show`, `Venue`, `Place` | `GET /me/saved?type=`, every page, once per type per request; false signed out |
 | `Viewer.saved(type)` | `GET /me/saved`, then batched `GET /shows?ids=`, `/venues?ids=` and `/places?ids=` for the items |
 | `Viewer.submissions`, `claims` | `GET /me/submissions`, `GET /me/claims` |
-| `Place.description`, `claimedAt` | From `place(id)` and `updatePlace`; elsewhere `GET /places/{id}`, one call per place |
+| `Place.description`, `claimedAt` | On every place row the core API returns (lists and detail); no extra call |
 | `PlaceSubmission.place`, `PlaceClaim.place` | Batched `GET /places?ids=` (DataLoader) |
 | `save`, `unsave` | `PUT` / `DELETE /me/saved/{type}/{id}`, then the item through its loader |
 | `submitPlace`, `claimPlace`, `updatePlace` | `POST /places/submissions`, `POST /places/{id}/claims`, `PATCH /places/{id}` |
@@ -140,7 +143,7 @@ Resolvers return core API objects (`src/models.ts`, wired up as codegen `mappers
 - **Friendship is batched.** The core API has no per-user friendship lookup, so the first `User.friendship` in a request loads the viewer's friends and pending requests (200 per page) and every other user is answered from that. After a mutation the changed user's state is primed and the rest reloaded.
 - **Mutation errors:** expected failures are result-union members implementing `UserError`: `HandleTakenError` (`409` on `PATCH /me`), `InvalidInputError` (`400`, with the input field), `NotFoundError` (`404`, a malformed id, or a request id that isn't the viewer's to decline or cancel), `BlockedError` and `FriendshipConflictError` (a `409`, told apart by the viewer's current relationships). Signed out (`401`) and everything else stay top-level errors.
 - **Show mutations** check `GET /me` first: with the `diy-shows` flag off they return `FeatureDisabled` without calling the show endpoints. A missing or outdated waiver and bad input are `InvalidInputError`, someone else's or an unknown show is `NotFoundError`, and editing a cancelled show is `ShowCancelledError`.
-- **Saved state is batched.** The core API has no saved-item lookup, so the first `isSaved` of a type in a request loads every saved item of that type (200 per page). `places(first: 50) { nodes { isSaved } }` is two core API calls. `save` and `unsave` reload it.
+- **Saved state is batched.** Every `isSaved` of a type in a request is one `GET /me/saved?type=&ids=` for just those ids (200 at a time), however many items the viewer saved. `places(first: 50) { nodes { isSaved } }` is two core API calls. `save` and `unsave` clear it.
 - **Places and moderation:** a likely duplicate (`409` with `existing_place_id`) is `DuplicatePlaceError` with the existing place. A repeat claim, or a claim on a place the viewer already manages, is `ClaimConflictError`. Reviewing something already reviewed is `ReviewConflictError`. The BFF doesn't check who is an admin or a manager: the core API's `403` becomes a top-level `FORBIDDEN`, for `moderationQueue`, the review mutations and `updatePlace`.
 - **Scalars:** `DateTime` is passed through with its offset (e.g. `2030-01-15T20:00:00-06:00`); `Date` is `YYYY-MM-DD`, a show's local date.
 - **Logging:** every core API call is logged at `info` as `core API call` with method, path and query, status and duration, under the request's `requestId`.
@@ -148,6 +151,6 @@ Resolvers return core API objects (`src/models.ts`, wired up as codegen `mappers
 
 ## Tests
 
-Vitest, in `test/`. The tests start the BFF on a free port against `FakeCoreApi`, a local HTTP server that records requests. They never call the real stack or anything off the machine. Fixtures are typed with the generated core API schemas, so a contract change breaks them at compile time.
+Vitest, in `test/`. The tests start the BFF on a free port against `FakeCoreApi`, a local HTTP server that records requests. They never call the real stack or anything off the machine. `test/rateLimit.test.ts` runs the Redis limiter against a Testcontainers Redis (`redis:8.8-alpine`, the Compose image); the other tests swap in a limiter that allows everything. Fixtures are typed with the generated core API schemas, so a contract change breaks them at compile time.
 
 Against the real stack, `task test:stack` asks the running BFF for Logan Square record stores (seeded by ingestion's fixtures) and checks that they come back with their sources. With `AUTH_DEV_LOGIN=true` (as in CI) it also dev-logs in through `/auth/dev-login` and checks that `viewer` returns that user, and null without the cookie. It runs in CI's `infra / stack smoke test`; Vitest stays offline.

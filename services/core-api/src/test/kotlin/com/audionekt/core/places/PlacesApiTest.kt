@@ -264,8 +264,28 @@ class PlacesApiTest : IntegrationTest() {
         assertEquals(41.8781, chicago["center"]["lat"].asDouble(), 1e-6)
         assertEquals(-87.6298, chicago["center"]["lng"].asDouble(), 1e-6)
         assertTrue(!chicago.has("distance_m"))
+        assertEquals(chicagoId(), UUID.fromString(chicago["id"].asString()))
         problem("/metros/atlantis", 404)
     }
+
+    @Test
+    fun `metros by id come back in order, skipping unknown ids`() {
+        val chicago = chicagoId()
+        val unknown = UUID.randomUUID()
+        val page = getJson("/metros?ids=$unknown,$chicago,$chicago")
+        assertEquals(listOf("chicago"), page["items"].list().map { it["slug"].asString() })
+        assertEquals(chicago.toString(), page["items"][0]["id"].asString())
+        assertEquals("America/Chicago", page["items"][0]["timezone"].asString())
+        assertTrue(page["next_cursor"].isNull)
+        assertEquals(0, getJson("/metros?ids=$unknown")["items"].size())
+        val tooMany = List(201) { UUID.randomUUID() }.joinToString(",")
+        for (url in listOf("/metros?ids=$tooMany", "/metros?ids=", "/metros?ids=nope")) {
+            assertEquals("ids", problem(url, 400)["parameter"].asString(), url)
+        }
+        problem("/metros", 400)
+    }
+
+    private fun chicagoId(): UUID = jdbc.sql("SELECT id FROM metros WHERE slug = 'chicago'").query(UUID::class.java).single()
 
     @Test
     fun `nearest metro snaps within 150 km and 404s beyond`() {
@@ -323,6 +343,39 @@ class PlacesApiTest : IntegrationTest() {
         }
         val params = paths["/places"]["get"]["parameters"].list().map { it["name"].asString() }.toSet()
         assertTrue(params.containsAll(setOf("category", "near", "radius_m", "bbox", "neighborhood", "limit", "cursor", "ids")), "$params")
+    }
+
+    @Test
+    fun `summaries carry description and claimed_at, like the detail`() {
+        val claimed = placeAt("Claimed", 100.0)
+        val plain = placeAt("Plain", 200.0)
+        val at = java.time.OffsetDateTime.parse("2026-11-01T12:00:00Z")
+        jdbc
+            .sql("UPDATE places SET description = 'Two live rooms', claimed_at = :at WHERE id = :id")
+            .param("at", at)
+            .param("id", claimed)
+            .update()
+        for (url in listOf("/places?ids=$claimed,$plain", "/places", "/places?near=$lat,$lng&radius_m=1000")) {
+            val items = getJson(url)["items"].list().associateBy { it["name"].asString() }
+            assertEquals("Two live rooms", items.getValue("Claimed")["description"].asString(), url)
+            assertEquals(
+                at.toInstant(),
+                java.time.OffsetDateTime
+                    .parse(items.getValue("Claimed")["claimed_at"].asString())
+                    .toInstant(),
+                url,
+            )
+            assertTrue(items.getValue("Plain")["description"].isNull, url)
+            assertTrue(items.getValue("Plain")["claimed_at"].isNull, url)
+        }
+        val detail = getJson("/places/$claimed")
+        assertEquals("Two live rooms", detail["description"].asString())
+        assertEquals(
+            at.toInstant(),
+            java.time.OffsetDateTime
+                .parse(detail["claimed_at"].asString())
+                .toInstant(),
+        )
     }
 
     @Test

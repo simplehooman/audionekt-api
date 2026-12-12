@@ -53,6 +53,10 @@ data class PlaceSummary(
     @get:JsonInclude(JsonInclude.Include.NON_NULL) val distanceM: Double?,
     /** The open data sources the place came from, with license and attribution. */
     val sources: List<PlaceSource> = emptyList(),
+    /** Set by the place's managers. */
+    val description: String? = null,
+    /** When a claim on it was first approved; null while nobody manages it. */
+    val claimedAt: OffsetDateTime? = null,
 )
 
 /** Provenance and attribution metadata for an upstream data source backing a place. */
@@ -109,8 +113,10 @@ data class Metro(
     val distanceM: Double,
 )
 
-/** Metro area detail returned by `GET /metros/{slug}`. */
+/** Metro area detail returned by `GET /metros/{slug}` and `GET /metros?ids=`. */
 data class MetroDetail(
+    /** Metro id, as in a profile's `home_metro_id`. */
+    val id: UUID,
     /** URL-safe metro identifier (for example, `chicago`). */
     val slug: String,
     /** Metro display name. */
@@ -140,7 +146,8 @@ class PlacesRepository(
     private val columns =
         """
         p.id, p.name, p.category, ST_Y(p.location::geometry) AS lat, ST_X(p.location::geometry) AS lng,
-        p.address_line1, p.address_line2, p.city, p.state, p.postal_code, p.country, p.website, p.phone
+        p.address_line1, p.address_line2, p.city, p.state, p.postal_code, p.country, p.website, p.phone,
+        p.description, p.claimed_at
         """
 
     fun byIds(ids: List<UUID>): List<PlaceSummary> =
@@ -207,7 +214,7 @@ class PlacesRepository(
         val sources = sources(listOf(id))[id].orEmpty()
         return jdbc
             .sql(
-                "SELECT $columns, m.slug AS metro, p.description, p.claimed_at FROM places p JOIN metros m ON m.id = p.metro_id WHERE p.id = :id",
+                "SELECT $columns, m.slug AS metro FROM places p JOIN metros m ON m.id = p.metro_id WHERE p.id = :id",
             ).param("id", id)
             .query { rs, _ ->
                 val s = summary(rs, null)
@@ -221,8 +228,8 @@ class PlacesRepository(
                     s.phone,
                     rs.getString("metro"),
                     sources,
-                    rs.getString("description"),
-                    rs.getObject("claimed_at", OffsetDateTime::class.java),
+                    s.description,
+                    s.claimedAt,
                 )
             }.optional()
             .orElse(null)
@@ -256,19 +263,35 @@ class PlacesRepository(
         return map { it.copy(sources = byPlace[it.id].orEmpty()) }
     }
 
+    private val metroColumns = "id, slug, name, timezone, ST_Y(center::geometry) AS lat, ST_X(center::geometry) AS lng"
+
     fun metro(slug: String): MetroDetail? =
         jdbc
-            .sql("SELECT slug, name, timezone, ST_Y(center::geometry) AS lat, ST_X(center::geometry) AS lng FROM metros WHERE slug = :slug")
+            .sql("SELECT $metroColumns FROM metros WHERE slug = :slug")
             .param("slug", slug)
-            .query { rs, _ ->
-                MetroDetail(
-                    rs.getString("slug"),
-                    rs.getString("name"),
-                    rs.getString("timezone"),
-                    LatLng(rs.getDouble("lat"), rs.getDouble("lng")),
-                )
-            }.optional()
+            .query { rs, _ -> metroDetail(rs) }
+            .optional()
             .orElse(null)
+
+    /** Metros in [ids], in that order, skipping unknown ids. */
+    fun metrosByIds(ids: List<UUID>): List<MetroDetail> =
+        Ids.ordered(
+            ids,
+            jdbc
+                .sql("SELECT $metroColumns FROM metros WHERE id IN (:ids)")
+                .param("ids", ids)
+                .query { rs, _ -> metroDetail(rs) }
+                .list(),
+        ) { it.id }
+
+    private fun metroDetail(rs: ResultSet) =
+        MetroDetail(
+            rs.getObject("id", UUID::class.java),
+            rs.getString("slug"),
+            rs.getString("name"),
+            rs.getString("timezone"),
+            LatLng(rs.getDouble("lat"), rs.getDouble("lng")),
+        )
 
     fun nearestMetro(
         point: LatLng,
@@ -388,6 +411,8 @@ class PlacesRepository(
         rs.getString("website"),
         rs.getString("phone"),
         distance,
+        description = rs.getString("description"),
+        claimedAt = rs.getObject("claimed_at", OffsetDateTime::class.java),
     )
 
     private fun invalidCursor(): Nothing =

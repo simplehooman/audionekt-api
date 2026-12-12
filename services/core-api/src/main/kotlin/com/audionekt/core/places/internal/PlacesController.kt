@@ -85,6 +85,13 @@ class PlacesController(
         repository.nearestMetro(LatLng.of(lat, lng, "lat,lng"), SNAP_RADIUS_M)
             ?: throw NotFoundException("no metro within ${SNAP_RADIUS_M / 1000} km")
 
+    @GetMapping("/metros")
+    @Operation(summary = "Metros by id, e.g. to resolve a profile's home_metro_id")
+    fun metros(
+        @Parameter(description = "Comma-separated metro ids, at most 200: returns those metros in this order, skipping unknown ids")
+        @RequestParam ids: List<String>,
+    ): Page<MetroDetail> = Page(repository.metrosByIds(Ids.parse(ids, "ids")!!), null)
+
     @GetMapping("/metros/{slug}")
     @Operation(summary = "A metro by slug")
     fun metro(

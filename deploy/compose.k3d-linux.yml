@@ -1,0 +1,13 @@
+# Linux only (`task infra:up` adds it): also publish the stateful services on the k3d
+# network's gateway, which host.k3d.internal resolves to there. Docker Desktop and OrbStack
+# route host.k3d.internal to the host's loopback, so the 127.0.0.1 ports already work.
+services:
+  postgres:
+    ports:
+      - "${K3D_HOST_IP:?}:${POSTGRES_PORT:-5432}:5432"
+  rabbitmq:
+    ports:
+      - "${K3D_HOST_IP:?}:${RABBITMQ_PORT:-5672}:5672"
+  redis:
+    ports:
+      - "${K3D_HOST_IP:?}:${REDIS_PORT:-6379}:6379"

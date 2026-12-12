@@ -197,6 +197,45 @@ class SavedItemsIntegrationTest : IntegrationTest() {
     }
 
     @Test
+    fun `ids returns which of them the viewer saved, in one lookup`() {
+        val ann = login("ann")
+        val host = login("host")
+        val venueId = venue()
+        val showId = listedShow(venueId)
+        val placeId = place()
+        val unsaved = place()
+        val unknown = UUID.randomUUID()
+        for (path in listOf("show/$showId", "venue/$venueId", "place/$placeId")) ann.put("/me/saved/$path")
+        login("bob").put("/me/saved/place/$unsaved")
+
+        assertEquals(
+            listOf("place:$placeId", "venue:$venueId", "show:$showId"),
+            ann.saved("?ids=$showId,$unknown,$venueId,$placeId,$unsaved"),
+        )
+        assertEquals(listOf("place:$placeId"), ann.saved("?type=place&ids=$placeId,$unsaved&ids=$showId"))
+        assertEquals(emptyList<String>(), ann.saved("?type=show&ids=$placeId"))
+        ann.get("/me/saved?ids=$placeId").andExpect { jsonPath("$.next_cursor") { value(null) } }
+
+        // Items the viewer can no longer see are left out here too.
+        val hidden = friendsOnlyShow(host)
+        ann.post("/friends/requests", """{"user_id":"${host.id}"}""")
+        host.post("/friends/requests", """{"user_id":"${ann.id}"}""")
+        ann.put("/me/saved/show/$hidden").andExpect { status { isNoContent() } }
+        assertEquals(listOf("show:$hidden"), ann.saved("?ids=$hidden"))
+        host.delete("/friends/${ann.id}")
+        assertEquals(emptyList<String>(), ann.saved("?ids=$hidden"))
+
+        val tooMany = List(201) { UUID.randomUUID() }.joinToString(",")
+        for (query in listOf("ids=$tooMany", "ids=", "ids=nope", "ids=$placeId&limit=5", "ids=$placeId&cursor=x")) {
+            ann.get("/me/saved?$query").andExpect {
+                status { isBadRequest() }
+                jsonPath("$.parameter") { value("ids") }
+            }
+        }
+        ann.get("/me/saved?type=gear&ids=$placeId").andExpect { jsonPath("$.parameter") { value("type") } }
+    }
+
+    @Test
     fun `unknown types and items are rejected`() {
         val ann = login("ann")
         ann.put("/me/saved/gear/${UUID.randomUUID()}").andExpect {

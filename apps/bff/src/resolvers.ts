@@ -67,11 +67,6 @@ async function fullProfile(user: UserModel, { loaders }: Context) {
 
 const moderationStatus = ({ status }: { status: string }) => status.toUpperCase() as ModerationStatus;
 
-/** `description` and `claimed_at` are only on the detail; list rows need one lookup per place. */
-async function placeDetail(place: PlaceModel, { loaders }: Context) {
-  return "metro" in place ? place : await loaders.placeDetail.load(place.id);
-}
-
 function distance(row: { distance_m?: number | null } | object): number | null {
   return "distance_m" in row ? (row.distance_m ?? null) : null;
 }
@@ -183,12 +178,17 @@ export const resolvers: Resolvers = {
       ((await fullProfile(user, context))?.roles ?? []).map((role) => role.toUpperCase() as UserRole),
     genres: async (user, _args, context) => (await fullProfile(user, context))?.genres ?? [],
     links: async (user, _args, context) => (await fullProfile(user, context))?.links ?? [],
+    homeMetro: async (user, _args, context) => {
+      const metroId = (await fullProfile(user, context))?.home_metro_id;
+      return metroId ? context.loaders.metro.load(metroId) : null;
+    },
     friendship: (user, _args, { loaders }) => loaders.friendship.load(user.id),
   },
   Viewer: {
     ...profileFields,
     bio: ({ bio }) => bio ?? null,
     roles: ({ roles }) => roles.map((role) => role.toUpperCase() as UserRole),
+    homeMetro: ({ home_metro_id }, _args, { loaders }) => (home_metro_id ? loaders.metro.load(home_metro_id) : null),
     isAdmin: ({ is_admin }) => is_admin,
     createdAt: ({ created_at }) => created_at,
     features: ({ features }) => ({ diyShows: features["diy-shows"] }),
@@ -268,14 +268,9 @@ export const resolvers: Resolvers = {
   Place: {
     category: ({ category }) => category.toUpperCase() as PlaceCategory,
     distanceM: distance,
-    description: async (place, _args, context) => {
-      const detail = await placeDetail(place, context);
-      return detail && "metro" in detail ? (detail.description ?? null) : null;
-    },
-    claimedAt: async (place, _args, context) => {
-      const detail = await placeDetail(place, context);
-      return detail && "metro" in detail ? (detail.claimed_at ?? null) : null;
-    },
+    // On list rows and the detail alike.
+    description: ({ description }) => description ?? null,
+    claimedAt: ({ claimed_at }) => claimed_at ?? null,
     isSaved: ({ id }, _args, { loaders }) => loaders.isSaved.load({ type: "PLACE", id }),
   },
   Address: {

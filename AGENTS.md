@@ -25,7 +25,7 @@ Prerequisites: Docker (or OrbStack), Task, JDK 25, Go 1.27, Node 26 with pnpm 12
 
 ```sh
 task up          # build and start the local stack, wait until healthy
-task test        # core API, ingestion and BFF tests (Testcontainers); core API coverage summary
+task test        # core API, ingestion, realtime and BFF tests (Testcontainers); core API coverage summary
 task ingest -- <source>  # run one ingestion sync against the running stack (fixtures by default)
 task ingest:live         # run every live source once (network; TICKETMASTER_API_KEY in .env)
 task test:stack  # smoke-test the running stack
@@ -43,6 +43,8 @@ Ingestion runs in `INGEST_MODE=fixtures` by default: every source reads `service
 
 Ingestion only, from `services/ingestion`: `go vet ./...`, `golangci-lint run`, `go test -race ./...`. Ingestion tests that need Postgres use `internal/testdb`, which builds `infra/postgres` and applies the core API's migrations with the `flyway/flyway` image at core-api's pinned version; never copy the schema into Go.
 
+Realtime only, from `services/realtime`: `go vet ./...`, `golangci-lint run`, `go test -race ./...` (Testcontainers Redis and a fake core API). See `services/realtime/README.md`.
+
 BFF only, from `apps/bff`: `pnpm lint` (ESLint and `tsc --noEmit`), `pnpm test` (Vitest), `pnpm gen` (same as `task gen`). TypeScript packages share one pnpm workspace and lockfile at the repo root (`pnpm-workspace.yaml`); run `pnpm install` there. The BFF implements `packages/contracts/graphql/schema.graphql` and calls the core API through a client typed from `packages/contracts/openapi/core-api.json`; everything under `apps/bff/src/generated` comes from `task gen` and is committed, so rerun it after either contract changes. Its tests run against a fake core API on a local port, never the real stack. See `apps/bff/README.md`.
 
 Tests are required for every change:
@@ -50,7 +52,7 @@ Tests are required for every change:
 - Any test that boots the Spring context extends `IntegrationTest`, which runs the app against a Testcontainers Postgres built from `infra/postgres`. There is no in-memory database; don't add one.
 - New modules must keep `ModularityTest` green.
 
-CI (`.github/workflows/core-api.yml`) runs `core-api / lint`, `core-api / build and test` (including the coverage gate) and `core-api / image build (amd64|arm64)` whenever a PR touches the core API or `packages/contracts/openapi`. `.github/workflows/ingestion.yml` does the same for ingestion: `ingestion / lint` (`go vet`, `golangci-lint`), `ingestion / test` (`go test -race`) and `ingestion / image build (amd64|arm64)` on native runners. Otherwise those jobs are skipped. `.github/workflows/contracts.yml` runs `contracts / graphql schema` (SDL validates, everything described) and `contracts / graphql breaking changes` (GraphQL Inspector against the base branch; breaking changes need the `breaking-change` label) when a PR touches `packages/contracts`; see `packages/contracts/README.md`. `.github/workflows/bff.yml` runs `bff / lint` (ESLint, `tsc --noEmit`), `bff / codegen up to date` (`task gen` must leave no diff), `bff / test` (Vitest) and `bff / image build (amd64|arm64)` on native runners when a PR touches `apps/bff`, `packages/contracts` or the pnpm workspace files.
+CI (`.github/workflows/core-api.yml`) runs `core-api / lint`, `core-api / build and test` (including the coverage gate) and `core-api / image build (amd64|arm64)` whenever a PR touches the core API or `packages/contracts/openapi`. `.github/workflows/ingestion.yml` does the same for ingestion: `ingestion / lint` (`go vet`, `golangci-lint`), `ingestion / test` (`go test -race`) and `ingestion / image build (amd64|arm64)` on native runners. `.github/workflows/realtime.yml` mirrors it for realtime (`realtime / lint`, `realtime / test`, `realtime / image build (amd64|arm64)`), also triggered by `packages/contracts/events`. Otherwise those jobs are skipped. `.github/workflows/contracts.yml` runs `contracts / graphql schema` (SDL validates, everything described) and `contracts / graphql breaking changes` (GraphQL Inspector against the base branch; breaking changes need the `breaking-change` label) when a PR touches `packages/contracts`; see `packages/contracts/README.md`. `.github/workflows/bff.yml` runs `bff / lint` (ESLint, `tsc --noEmit`), `bff / codegen up to date` (`task gen` must leave no diff), `bff / test` (Vitest) and `bff / image build (amd64|arm64)` on native runners when a PR touches `apps/bff`, `packages/contracts` or the pnpm workspace files.
 
 ## Ticket rules
 

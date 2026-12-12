@@ -1,0 +1,10 @@
+apiVersion: v2
+name: martin
+description: Martin vector tiles for audionekt, served under /tiles through the Ingress.
+type: application
+version: 0.1.0
+appVersion: 2.1.0
+dependencies:
+  - name: audionekt-lib
+    version: 0.1.0
+    repository: file://../audionekt-lib

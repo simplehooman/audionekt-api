@@ -1,0 +1,28 @@
+# k3d cluster for the local Kubernetes path (ADR-0009). `task k8s:up` creates it.
+apiVersion: k3d.io/v1alpha5
+kind: Simple
+metadata:
+  name: audionekt
+servers: 1
+agents: 0
+# Created up front by `task infra:up` on Linux, so Compose can publish the stateful services
+# on its gateway, which is what host.k3d.internal resolves to there.
+network: k3d-audionekt
+ports:
+  # Traefik ingress: http://audionekt.localhost/
+  - port: 80:80
+    nodeFilters: [loadbalancer]
+registries:
+  # Push to localhost:5111 from the host; nodes pull audionekt-registry:5111/<image>.
+  create:
+    name: audionekt-registry
+    host: 127.0.0.1
+    hostPort: "5111"
+options:
+  k3s:
+    extraArgs:
+      - arg: --disable=metrics-server
+        nodeFilters: [server:*]
+  kubeconfig:
+    updateDefaultKubeconfig: true
+    switchCurrentContext: true

@@ -122,7 +122,9 @@ function stack() {
   core.routes.set("/me/saved", (request) => {
     if (!viewerOf(request)) return { status: 401, body: { status: 401 } };
     const type = request.query.get("type");
-    return { status: 200, body: { items: saved.filter((item) => !type || item.type === type), next_cursor: null } };
+    const ids = request.query.getAll("ids");
+    const items = saved.filter((item) => (!type || item.type === type) && (ids.length === 0 || ids.includes(item.id)));
+    return { status: 200, body: { items, next_cursor: null } };
   });
   for (const [type, id] of [
     ["show", SHOW],
@@ -177,20 +179,18 @@ describe("isSaved", () => {
     expect(nodes.filter((node) => node.isSaved).map((node) => node.id)).toEqual([ids[3], ids[17]]);
     expect(calls("/me/saved")).toHaveLength(1);
     expect(calls("/me/saved")[0]?.query.get("type")).toBe("place");
-    expect(calls("/me/saved")[0]?.query.get("limit")).toBe("200");
+    expect(calls("/me/saved")[0]?.query.getAll("ids")).toEqual(ids);
+    expect(calls("/me/saved")[0]?.query.has("limit")).toBe(false);
   });
 
-  it("follows every page of saved items", async () => {
+  it("asks only about the items being resolved, not every saved item", async () => {
     stack();
-    core.routes.set("/me/saved", (request) =>
-      request.query.get("cursor")
-        ? { status: 200, body: { items: [{ type: "place", id: PLACE, saved_at: "2030-01-01T00:00:00Z" }], next_cursor: null } }
-        : { status: 200, body: { items: [], next_cursor: "c2" } },
-    );
+    saved = [PLACE, placeId(99)].map((id) => ({ type: "place" as const, id, saved_at: "2030-01-01T00:00:00Z" }));
     core.routes.set(`/places/${PLACE}`, () => ({ status: 200, body: placeDetail(PLACE) }));
     const body = await query(`{ place(id: "${PLACE}") { isSaved } }`);
     expect(body.data).toEqual({ place: { isSaved: true } });
-    expect(calls("/me/saved")).toHaveLength(2);
+    expect(calls("/me/saved")).toHaveLength(1);
+    expect(calls("/me/saved")[0]?.query.getAll("ids")).toEqual([PLACE]);
   });
 
   it("is one call per type across shows, venues and places", async () => {
@@ -422,13 +422,15 @@ describe("updatePlace", () => {
 });
 
 describe("Place.description and claimedAt", () => {
-  it("come from the detail, looked up per place outside place(id)", async () => {
+  it("come from the list rows, with no per-place detail lookup", async () => {
     stack();
-    core.routes.set("/places", () => ({ status: 200, body: { items: [place(PLACE)] } }));
-    core.routes.set(`/places/${PLACE}`, () => ({ status: 200, body: placeDetail(PLACE) }));
+    const row = { ...place(PLACE), description: "Vinyl", claimed_at: "2030-01-02T00:00:00Z" };
+    core.routes.set("/places", () => ({ status: 200, body: { items: [row, place(GONE)] } }));
     const body = await query("{ places { nodes { description claimedAt } } }");
-    expect(body.data).toEqual({ places: { nodes: [{ description: "Vinyl", claimedAt: "2030-01-02T00:00:00Z" }] } });
-    expect(calls(`/places/${PLACE}`)).toHaveLength(1);
+    expect(body.data).toEqual({
+      places: { nodes: [{ description: "Vinyl", claimedAt: "2030-01-02T00:00:00Z" }, { description: null, claimedAt: null }] },
+    });
+    expect(core.requests.filter((request) => request.path.startsWith("/places/"))).toEqual([]);
   });
 });
 

@@ -377,6 +377,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/metros": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Metros by id, e.g. to resolve a profile's home_metro_id */
+        get: operations["metros"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/metros/nearest": {
         parameters: {
             query?: never;
@@ -507,7 +524,7 @@ export interface paths {
         put?: never;
         /**
          * Submit a missing place for review
-         * @description Commercial or public locations only (commercial_or_public must be true). A likely duplicate of an existing place (same category, within 75 m, similar name) is a 409 with existing_place_id.
+         * @description Commercial or public locations only (commercial_or_public must be true). A likely duplicate of an existing place (same category, within 75 m, similar name) is a 409 with existing_place_id; a likely duplicate of a pending submission is a 409 with existing_submission_id.
          */
         post: operations["submit"];
         delete?: never;
@@ -917,6 +934,8 @@ export interface components {
         };
         MetroDetail: {
             center: components["schemas"]["LatLng"];
+            /** Format: uuid */
+            id: string;
             name: string;
             slug: string;
             timezone: string;
@@ -959,6 +978,10 @@ export interface components {
         };
         PageHostedShow: {
             items: components["schemas"]["HostedShow"][];
+            next_cursor?: string | null;
+        };
+        PageMetroDetail: {
+            items: components["schemas"]["MetroDetail"][];
             next_cursor?: string | null;
         };
         PageNeighborhoodSummary: {
@@ -1073,6 +1096,9 @@ export interface components {
         PlaceSummary: {
             address: components["schemas"]["Address"];
             category: string;
+            /** Format: date-time */
+            claimed_at?: string | null;
+            description?: string | null;
             /** Format: double */
             distance_m?: number | null;
             /** Format: uuid */
@@ -1719,6 +1745,8 @@ export interface operations {
                 limit?: number;
                 /** @description next_cursor of the previous page */
                 cursor?: string;
+                /** @description Comma-separated item ids, at most 200: returns which of them you saved (of type, when given), on one page. Can't be combined with limit or cursor */
+                ids?: string[];
             };
             header?: never;
             path?: never;
@@ -1831,6 +1859,29 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PagePlaceSubmission"];
+                };
+            };
+        };
+    };
+    metros: {
+        parameters: {
+            query: {
+                /** @description Comma-separated metro ids, at most 200: returns those metros in this order, skipping unknown ids */
+                ids: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageMetroDetail"];
                 };
             };
         };

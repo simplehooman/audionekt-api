@@ -1,9 +1,9 @@
 import DataLoader from "dataloader";
-import { unwrap, unwrapOrNull, type CoreApi, type CoreApiResult } from "./coreApi.ts";
+import { unwrap, type CoreApi, type CoreApiResult } from "./coreApi.ts";
 import type { FriendshipState, SavedItemType } from "./generated/graphql.ts";
 import { MAX_FIRST } from "./limits.ts";
 import type { Logger } from "./logger.ts";
-import type { FriendRequestModel, PlaceModel, ProfileModel, ShowModel, VenueModel, ViewerModel } from "./models.ts";
+import type { FriendRequestModel, MetroModel, PlaceModel, ProfileModel, ShowModel, VenueModel, ViewerModel } from "./models.ts";
 
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -83,15 +83,11 @@ export interface Loaders {
   friendship: DataLoader<string, FriendshipState | null>;
   /** Places by id, via `GET /places?ids=`; null for an unknown or malformed id. */
   place: DataLoader<string, PlaceModel | null>;
+  /** Metros by id (a profile's `home_metro_id`), via `GET /metros?ids=`; null for an unknown or malformed id. */
+  metro: DataLoader<string, MetroModel | null>;
   /**
-   * Place details (`description`, `claimed_at`) by id, via `GET /places/{id}`. The core API has no
-   * batch detail lookup, so this is one call per place.
-   */
-  placeDetail: DataLoader<string, PlaceModel | null>;
-  /**
-   * Whether the viewer saved an item, keyed by `SavedItemType:id`. The core API has no saved-item
-   * lookup, so the first key of a type loads every saved item of that type (`GET /me/saved?type=`,
-   * every page) and the rest are answered from it. False when signed out.
+   * Whether the viewer saved an item, keyed by `SavedItemType:id`: one `GET /me/saved?type=&ids=`
+   * per type for the items being resolved, 200 ids at a time. False when signed out.
    */
   isSaved: DataLoader<SavedKey, boolean, string>;
   /** Forget saved items after `save` or `unsave`. */
@@ -106,17 +102,13 @@ export interface SavedKey {
 export function createLoaders(coreApi: CoreApi, log: Logger): Loaders {
   let relationships: Promise<Relationships | null> | undefined;
   let me: Promise<ViewerModel | null> | undefined;
-  let saved = new Map<SavedItemType, Promise<Set<string> | null>>();
-  const savedIds = (type: SavedItemType) => {
-    let ids = saved.get(type);
-    if (!ids) {
-      const query = (page: { limit: number; cursor?: string }) => ({ type: type.toLowerCase() as Lowercase<SavedItemType>, ...page });
-      ids = everyPage((page) => coreApi.GET("/me/saved", { params: { query: query(page) } }), log).then((items) =>
-        items === null ? null : new Set(items.map((item) => item.id.toLowerCase())),
-      );
-      saved.set(type, ids);
-    }
-    return ids;
+  /** The ids among [ids] the viewer saved as [type]; null when signed out. */
+  const savedAmong = async (type: SavedItemType, ids: string[]): Promise<Set<string> | null> => {
+    const result = await coreApi.GET("/me/saved", {
+      params: { query: { type: type.toLowerCase() as Lowercase<SavedItemType>, ids } },
+    });
+    if (result.response.status === 401) return null;
+    return new Set(unwrap(result, log).items.map((item) => item.id.toLowerCase()));
   };
   const loadRelationships = async (): Promise<Relationships | null> => {
     const [friends, incoming, outgoing] = await Promise.all([
@@ -202,23 +194,31 @@ export function createLoaders(coreApi: CoreApi, log: Logger): Loaders {
       },
       { maxBatchSize: MAX_FIRST },
     ),
-    placeDetail: new DataLoader(async (ids) =>
-      Promise.all(
-        ids.map(async (id) =>
-          UUID.test(id) ? unwrapOrNull(await coreApi.GET("/places/{id}", { params: { path: { id } } }), log) : null,
-        ),
-      ),
+    metro: new DataLoader(
+      async (ids) => {
+        const valid = [...new Set(ids.filter((id) => UUID.test(id)).map((id) => id.toLowerCase()))];
+        if (valid.length === 0) return ids.map(() => null);
+        const page = unwrap(await coreApi.GET("/metros", { params: { query: { ids: valid } } }), log);
+        const byId = new Map(page.items.map((metro) => [metro.id.toLowerCase(), metro]));
+        return ids.map((id) => byId.get(id.toLowerCase()) ?? null);
+      },
+      { maxBatchSize: MAX_FIRST },
     ),
     isSaved: new DataLoader(
       async (keys) => {
-        const types = [...new Set(keys.map((key) => key.type))];
-        const byType = new Map(await Promise.all(types.map(async (type) => [type, await savedIds(type)] as const)));
-        return keys.map((key) => byType.get(key.type)?.has(key.id.toLowerCase()) ?? false);
+        const byType = new Map<SavedItemType, string[]>();
+        for (const { type, id } of keys) {
+          if (UUID.test(id)) byType.set(type, [...new Set([...(byType.get(type) ?? []), id.toLowerCase()])]);
+        }
+        const saved = new Map(
+          await Promise.all([...byType].map(async ([type, ids]) => [type, await savedAmong(type, ids)] as const)),
+        );
+        return keys.map((key) => saved.get(key.type)?.has(key.id.toLowerCase()) ?? false);
       },
-      { cacheKeyFn: (key) => `${key.type}:${key.id.toLowerCase()}` },
+      // The core API takes at most 200 ids per call; DataLoader splits bigger batches.
+      { cacheKeyFn: (key) => `${key.type}:${key.id.toLowerCase()}`, maxBatchSize: MAX_FIRST },
     ),
     resetSaved: () => {
-      saved = new Map();
       loaders.isSaved.clearAll();
     },
   };

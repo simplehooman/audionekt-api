@@ -1,43 +1,95 @@
+import { randomUUID } from "node:crypto";
 import type { ApolloServerPlugin } from "@apollo/server";
 import type { RequestHandler } from "express";
 import { GraphQLError } from "graphql";
+import type { Redis } from "ioredis";
+import { Counter } from "prom-client";
+import type { Logger } from "./logger.ts";
 
-const WINDOW_MS = 60_000;
+/** Counts requests per key against a shared limit. */
+export interface RateLimiter {
+  /** Counts one request for [key]; resolves to how many seconds to wait when over the limit, otherwise 0. */
+  hit(key: string): Promise<number>;
+}
+
+/** Lets every request through; for tests that don't exercise rate limiting. */
+export const allowAll: RateLimiter = { hit: () => Promise.resolve(0) };
+
+/** Requests let through because Redis could not be reached. */
+export const failOpenTotal = new Counter({
+  name: "bff_rate_limit_fail_open_total",
+  help: "Requests allowed without a rate-limit check because Redis was unavailable.",
+});
+
+// Sliding-window log: one sorted-set member per allowed request, scored by Redis server time so every
+// BFF instance shares one clock. Returns 0 when the request is allowed, else milliseconds until the
+// oldest request in the window expires. Rejected requests are not recorded.
+const SLIDING_WINDOW = `
+local limit = tonumber(ARGV[1])
+local window = tonumber(ARGV[2])
+local time = redis.call('TIME')
+local now = tonumber(time[1]) * 1000 + math.floor(tonumber(time[2]) / 1000)
+redis.call('ZREMRANGEBYSCORE', KEYS[1], '-inf', now - window)
+if redis.call('ZCARD', KEYS[1]) < limit then
+  redis.call('ZADD', KEYS[1], now, ARGV[3])
+  redis.call('PEXPIRE', KEYS[1], window)
+  return 0
+end
+local oldest = redis.call('ZRANGE', KEYS[1], 0, 0, 'WITHSCORES')
+return math.max(1, tonumber(oldest[2]) + window - now)
+`;
+
+/** Settings for a `RedisRateLimiter`. */
+export interface RedisRateLimiterOptions {
+  /** Redis connection shared by every BFF instance. */
+  redis: Redis;
+  /** Requests allowed per key in one window. */
+  limit: number;
+  /** Logger for the Redis-unavailable warning. */
+  log: Logger;
+  /** Window length in milliseconds; one minute unless a test shortens it. */
+  windowMs?: number;
+}
 
 /**
- * Fixed one-minute windows per key, in memory. Temporary: each BFF process counts on its own and
- * forgets on restart. It moves to Redis, shared across instances, in Phase 4.
+ * Sliding-window limiter in Redis, so the limit holds across BFF instances. When Redis is unreachable
+ * it fails open: the request is allowed, `bff_rate_limit_fail_open_total` goes up and a warning is
+ * logged once per outage. A Redis blip should not take sign-in and every mutation down with it.
  */
-export class RateLimiter {
-  private readonly windows = new Map<string, { count: number; resetAt: number }>();
+export class RedisRateLimiter implements RateLimiter {
+  private readonly redis: Redis;
+  private readonly limit: number;
+  private readonly log: Logger;
+  private readonly windowMs: number;
+  private failing = false;
 
-  constructor(
-    private readonly perMinute: number,
-    private readonly now: () => number = Date.now,
-  ) {}
-
-  /** Counts one request for [key]; returns how many seconds to wait when over the limit, otherwise 0. */
-  hit(key: string): number {
-    const now = this.now();
-    if (this.windows.size > 10_000) this.sweep(now);
-    let window = this.windows.get(key);
-    if (window === undefined || window.resetAt <= now) {
-      window = { count: 0, resetAt: now + WINDOW_MS };
-      this.windows.set(key, window);
-    }
-    window.count += 1;
-    return window.count > this.perMinute ? Math.ceil((window.resetAt - now) / 1000) : 0;
+  constructor({ redis, limit, log, windowMs = 60_000 }: RedisRateLimiterOptions) {
+    this.redis = redis;
+    this.limit = limit;
+    this.log = log;
+    this.windowMs = windowMs;
   }
 
-  private sweep(now: number): void {
-    for (const [key, window] of this.windows) if (window.resetAt <= now) this.windows.delete(key);
+  async hit(key: string): Promise<number> {
+    let waitMs: number;
+    try {
+      waitMs = Number(await this.redis.eval(SLIDING_WINDOW, 1, `bff:rate-limit:${key}`, this.limit, this.windowMs, randomUUID()));
+    } catch (error) {
+      failOpenTotal.inc();
+      if (!this.failing) this.log.warn({ err: error }, "rate limiter: Redis unavailable, allowing requests");
+      this.failing = true;
+      return 0;
+    }
+    if (this.failing) this.log.info("rate limiter: Redis reachable again");
+    this.failing = false;
+    return waitMs === 0 ? 0 : Math.ceil(waitMs / 1000);
   }
 }
 
 /** Express middleware: 429 problem+json once a client IP goes over the limit. */
 export function rateLimitRequests(limiter: RateLimiter, scope: string): RequestHandler {
-  return (req, res, next) => {
-    const retryAfter = limiter.hit(`${scope}:${req.ip ?? "unknown"}`);
+  return async (req, res, next) => {
+    const retryAfter = await limiter.hit(`${scope}:${req.ip ?? "unknown"}`);
     if (retryAfter === 0) return next();
     res
       .status(429)
@@ -54,7 +106,7 @@ export function rateLimitMutations<TContext extends { ip: string }>(limiter: Rat
       return {
         async didResolveOperation({ operation, contextValue }) {
           if (operation?.operation !== "mutation") return;
-          const retryAfter = limiter.hit(`mutation:${contextValue.ip}`);
+          const retryAfter = await limiter.hit(`mutation:${contextValue.ip}`);
           if (retryAfter === 0) return;
           throw new GraphQLError(`Too many requests; try again in ${retryAfter} s`, {
             extensions: { code: "RATE_LIMITED", retryAfter, http: { status: 429 } },

@@ -3,6 +3,7 @@ import type { AddressInfo } from "node:net";
 import type { Config } from "../src/config.ts";
 import { createLogger } from "../src/logger.ts";
 import type { Resolvers } from "../src/generated/graphql.ts";
+import { allowAll, type RateLimiter } from "../src/rateLimit.ts";
 import { createBff, type Bff } from "../src/server.ts";
 
 export interface RecordedRequest {
@@ -63,6 +64,9 @@ export function testConfig(overrides: Partial<Config> = {}): Config {
     production: false,
     logLevel: "silent",
     rateLimitPerMinute: 1000,
+    redisAddr: "127.0.0.1:1",
+    redisPassword: "",
+    trustedProxies: [],
     ...overrides,
   };
 }
@@ -82,8 +86,18 @@ export interface GraphQLResponse {
   };
 }
 
-export async function startBff(config: Config, resolvers?: Resolvers): Promise<RunningBff> {
-  const bff = await createBff({ config, log: createLogger("silent"), ...(resolvers ? { resolvers } : {}) });
+/** Starts a BFF; `rateLimiter: "redis"` uses the real Redis limiter at `config.redisAddr`, otherwise none. */
+export async function startBff(
+  config: Config,
+  resolvers?: Resolvers,
+  { rateLimiter = allowAll }: { rateLimiter?: RateLimiter | "redis" } = {},
+): Promise<RunningBff> {
+  const bff = await createBff({
+    config,
+    log: createLogger("silent"),
+    ...(resolvers ? { resolvers } : {}),
+    ...(rateLimiter === "redis" ? {} : { rateLimiter }),
+  });
   const port = await bff.listen(0);
   const url = `http://127.0.0.1:${port}`;
   return {

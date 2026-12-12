@@ -4,7 +4,11 @@ packages:
   - packages/*
 
 # Dependency install scripts: esbuild (used by Vitest and tsx) checks its native binary;
-# protobufjs's postinstall only prints a notice.
+# protobufjs's postinstall only prints a notice. ssh2 and cpu-features (from testcontainers' Docker
+# client) only compile optional native speedups; they work without them.
 allowBuilds:
   esbuild: true
   "@apollo/protobufjs": false
+  protobufjs: false
+  ssh2: false
+  cpu-features: false
