@@ -14,6 +14,8 @@ export interface Config {
   martinPublicUrl: string;
   /** MARTIN_BASEMAP=true: Martin serves `basemap` (after `task basemap`), so mapConfig lists it. */
   martinBasemap: boolean;
+  /** Realtime's WebSocket URL as the browser reaches it (`ws://` or `wss://`), served as `clientConfig.realtimeUrl`. */
+  realtimePublicUrl: string;
   /** NODE_ENV=production: no introspection, no Sandbox, no stack traces. */
   production: boolean;
   /** Pino log level (for example, `info` or `debug`). */
@@ -41,6 +43,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       .filter((origin) => origin !== ""),
     martinPublicUrl: url(env, "MARTIN_PUBLIC_URL"),
     martinBasemap: oneOf(env, "MARTIN_BASEMAP", "false", ["true", "false"]) === "true",
+    realtimePublicUrl: url(env, "REALTIME_PUBLIC_URL", ["ws:", "wss:"], "a ws(s)"),
     production: env.NODE_ENV === "production",
     logLevel: oneOf(env, "LOG_LEVEL", "info", LOG_LEVELS),
     rateLimitPerMinute: integer(env, "RATE_LIMIT_PER_MINUTE", 60, 1, 100000),
@@ -83,17 +86,17 @@ function value(env: NodeJS.ProcessEnv, name: string): string | undefined {
   return raw === "" ? undefined : raw;
 }
 
-function url(env: NodeJS.ProcessEnv, name: string): string {
+function url(env: NodeJS.ProcessEnv, name: string, protocols = ["http:", "https:"], kind = "an http(s)"): string {
   const raw = value(env, name);
   if (raw === undefined) throw new Error(`${name} must be set`);
   let parsed: URL;
   try {
     parsed = new URL(raw);
   } catch {
-    throw new Error(`${name} must be an http(s) URL, got ${raw}`);
+    throw new Error(`${name} must be ${kind} URL, got ${raw}`);
   }
-  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-    throw new Error(`${name} must be an http(s) URL, got ${raw}`);
+  if (!protocols.includes(parsed.protocol)) {
+    throw new Error(`${name} must be ${kind} URL, got ${raw}`);
   }
   return parsed.toString().replace(/\/+$/, "");
 }

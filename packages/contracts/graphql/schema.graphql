@@ -788,6 +788,114 @@ type Viewer {
     "`pageInfo.endCursor` of the previous page."
     after: String
   ): PlaceClaimConnection!
+  "The viewer's notifications, newest first."
+  notifications(
+    "Page size, 1 to 200."
+    first: Int = 50
+    "`pageInfo.endCursor` of the previous page."
+    after: String
+  ): NotificationConnection!
+  "How many of the viewer's notifications are unread."
+  unreadNotificationCount: Int!
+}
+
+"""
+What a notification is about.
+"""
+enum NotificationKind {
+  "Someone sent the viewer a friend request."
+  FRIEND_REQUESTED
+  "Someone accepted the viewer's friend request."
+  FRIEND_ACCEPTED
+  "A show the viewer saved starts within 24 hours."
+  SHOW_REMINDER
+  "A show the viewer saved was cancelled."
+  SHOW_CANCELLED
+  "A show the viewer saved moved to another time."
+  SHOW_RESCHEDULED
+}
+
+"""
+How a saved show changed.
+"""
+enum ShowChange {
+  "The show was cancelled."
+  CANCELLED
+  "The show moved to another time."
+  RESCHEDULED
+}
+
+"""
+A user sent the viewer a friend request.
+"""
+type FriendRequestNotification {
+  "Who sent it."
+  from: User!
+}
+
+"""
+A user accepted the viewer's friend request.
+"""
+type FriendAcceptedNotification {
+  "Who accepted it."
+  user: User!
+}
+
+"""
+A show the viewer saved starts soon.
+"""
+type ShowReminderNotification {
+  "The show."
+  show: Show!
+}
+
+"""
+A show the viewer saved was cancelled or rescheduled.
+"""
+type ShowChangedNotification {
+  "The show, as it is now."
+  show: Show!
+  "What changed."
+  change: ShowChange!
+}
+
+"""
+The user or show a notification is about.
+"""
+union NotificationSubject = FriendRequestNotification | FriendAcceptedNotification | ShowReminderNotification | ShowChangedNotification
+
+"""
+Something that happened that the viewer should know about. Created by the core API.
+"""
+type Notification {
+  "Stable identifier."
+  id: ID!
+  "When it was created."
+  createdAt: DateTime!
+  "When the viewer read it, or null while unread."
+  readAt: DateTime
+  "What it is about."
+  kind: NotificationKind!
+  "The user or show it is about, as the viewer may see them now. Null when the viewer can no longer see it."
+  subject: NotificationSubject
+}
+
+"""
+A page of notifications.
+"""
+type NotificationConnection {
+  "Notifications on this page, newest first."
+  nodes: [Notification!]!
+  "Paging state."
+  pageInfo: PageInfo!
+}
+
+"""
+Settings the web client needs at startup.
+"""
+type ClientConfig {
+  "WebSocket URL of the realtime service (`ws://` or `wss://`), where notifications are pushed."
+  realtimeUrl: String!
 }
 
 """
@@ -874,6 +982,8 @@ type Query {
   waiver: Waiver
   "Pending submissions and claims, for admins."
   moderationQueue: ModerationQueue!
+  "Settings the web client needs at startup."
+  clientConfig: ClientConfig!
 }
 
 """
@@ -1309,4 +1419,16 @@ type Mutation {
     "Why, for the claimant."
     note: String!
   ): ReviewClaimResult!
+  "Mark one of the viewer's notifications read. Marking it again is a no-op."
+  markNotificationRead(
+    "`Notification.id` from `viewer.notifications`."
+    id: ID!
+  ): MarkNotificationReadResult!
+  "Mark every notification of the viewer's read."
+  markAllNotificationsRead: Viewer!
 }
+
+"""
+Result of `markNotificationRead`: the viewer, so the client can refetch `unreadNotificationCount`, or `NotFoundError` when the notification isn't the viewer's.
+"""
+union MarkNotificationReadResult = Viewer | NotFoundError

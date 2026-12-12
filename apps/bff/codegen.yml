@@ -30,6 +30,8 @@ generates:
         PlaceSubmission: ../models.ts#PlaceSubmissionModel
         PlaceClaim: ../models.ts#PlaceClaimModel
         ModerationQueue: ../models.ts#ModerationQueueModel
+        Notification: ../models.ts#NotificationModel
+        NotificationSubject: ../models.ts#NotificationSubjectModel
       scalars:
         DateTime: string
         Date: string

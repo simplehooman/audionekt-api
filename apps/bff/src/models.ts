@@ -41,6 +41,14 @@ export type PlaceSubmissionModel = Schemas["PlaceSubmission"];
 export type PlaceClaimModel = Schemas["PlaceClaim"];
 /** `moderationQueue` has nothing of its own; its fields call the core API, which checks the viewer is an admin. */
 export type ModerationQueueModel = Record<string, never>;
+/** A notification as the core API stores it (`GET /me/notifications`). */
+export type NotificationModel = Schemas["Notification"];
+/** A notification's subject with its user or show loaded, tagged for `NotificationSubject`. */
+export type NotificationSubjectModel =
+  | { __typename: "FriendRequestNotification"; from: UserModel }
+  | { __typename: "FriendAcceptedNotification"; user: UserModel }
+  | { __typename: "ShowReminderNotification"; show: ShowModel }
+  | { __typename: "ShowChangedNotification"; show: ShowModel; change: "CANCELLED" | "RESCHEDULED" };
 /** The signed-in user (`GET /me`). */
 export type ViewerModel = Schemas["MeResponse"];
 /** `endCursor` may be a thunk, so batched `Venue.shows` only fetches a cursor when it is selected. */
