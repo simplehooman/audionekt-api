@@ -16,6 +16,20 @@ spring:
     placeholders:
       # Password of the tiles_reader role Martin logs in as (V7). Brackets keep the underscores.
       "[tiles_db_password]": ${TILES_DB_PASSWORD}
+  # Event transport (ADR-0005); Compose runs the broker. Credentials have no defaults.
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME}
+    password: ${RABBITMQ_PASSWORD}
+  modulith:
+    events:
+      # The registry's table comes from Flyway (V15), never from Modulith.
+      jdbc:
+        schema-initialization:
+          enabled: false
+      # Resend publications left incomplete (e.g. broker down) when the app starts.
+      republish-outstanding-events-on-restart: true
   session:
     timeout: ${AUTH_SESSION_TIMEOUT:7d}
     jdbc:
@@ -66,6 +80,12 @@ audionekt:
     jitter-max-m: 400
     regenerate-after-m: 50
     waiver-version: v1
+  # Outbox for domain events sent to RabbitMQ (Events.kt).
+  events:
+    # How often publications still unsent (broker down) are resubmitted.
+    resubmit-interval: ${EVENTS_RESUBMIT_INTERVAL:PT1M}
+    # How long sent publications are kept before they're deleted.
+    retention: ${EVENTS_RETENTION:P7D}
   notifications:
     # How often the show reminder job runs (reminders for saved shows starting within 24 hours).
     reminder-interval: ${NOTIFICATIONS_REMINDER_INTERVAL:PT15M}
