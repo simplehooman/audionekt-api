@@ -61,6 +61,7 @@ export function testConfig(overrides: Partial<Config> = {}): Config {
     corsOrigins: ["http://localhost:3000"],
     martinPublicUrl: "http://localhost:3001",
     martinBasemap: false,
+    realtimePublicUrl: "ws://localhost:8095/ws",
     production: false,
     logLevel: "silent",
     rateLimitPerMinute: 1000,

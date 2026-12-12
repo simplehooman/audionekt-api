@@ -29,6 +29,7 @@ import {
   type VenueModel,
 } from "./models.ts";
 import { DateScalar, DateTimeScalar, GeoJSONScalar } from "./scalars.ts";
+import { notificationMutations, notificationResolvers, notificationResultTypes, viewerNotificationFields } from "./notifications.ts";
 import { placeMutations, placeResultTypes, savedItem } from "./places.ts";
 import { asShow, showMutations, showResultTypes } from "./shows.ts";
 import { socialMutations, socialResultTypes } from "./social.ts";
@@ -128,11 +129,14 @@ export const resolvers: Resolvers = {
     // 404 when signed out or the diy-shows flag is off for the viewer.
     waiver: async (_parent, _args, { coreApi, log }) => unwrapOrNull(await coreApi.GET("/shows/waiver"), log),
     moderationQueue: () => ({}),
+    clientConfig: (_parent, _args, { config }) => ({ realtimeUrl: config.realtimePublicUrl }),
   },
-  Mutation: { ...socialMutations, ...showMutations, ...placeMutations },
+  Mutation: { ...socialMutations, ...showMutations, ...placeMutations, ...notificationMutations },
   ...socialResultTypes,
   ...showResultTypes,
   ...placeResultTypes,
+  ...notificationResultTypes,
+  ...notificationResolvers,
   // The core API answers 403 to non-admins; that becomes a top-level FORBIDDEN.
   ModerationQueue: {
     submissions: async (_queue, { first, after }, { coreApi, log }) => {
@@ -241,6 +245,7 @@ export const resolvers: Resolvers = {
       if (first === 0) return emptyConnection<PlaceClaimModel>();
       return connection(unwrap(await coreApi.GET("/me/claims", { params: { query: page(first, after, 50) } }), log));
     },
+    ...viewerNotificationFields,
   },
   Friend: {
     since: ({ since }) => since,

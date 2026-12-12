@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { loadConfig } from "../src/config.ts";
 
-const base = { CORE_API_URL: "http://core-api:8080/", MARTIN_PUBLIC_URL: "http://localhost:3001" };
+const base = {
+  CORE_API_URL: "http://core-api:8080/",
+  MARTIN_PUBLIC_URL: "http://localhost:3001",
+  REALTIME_PUBLIC_URL: "ws://localhost:8095/ws",
+};
 
 describe("loadConfig", () => {
   it("reads defaults and trims URLs", () => {
@@ -12,6 +16,7 @@ describe("loadConfig", () => {
       corsOrigins: [],
       martinPublicUrl: "http://localhost:3001",
       martinBasemap: false,
+      realtimePublicUrl: "ws://localhost:8095/ws",
       production: false,
       logLevel: "info",
       rateLimitPerMinute: 60,
@@ -30,6 +35,7 @@ describe("loadConfig", () => {
       NODE_ENV: "production",
       LOG_LEVEL: "warn",
       MARTIN_BASEMAP: "true",
+      REALTIME_PUBLIC_URL: "wss://audionekt.example/ws/",
       RATE_LIMIT_PER_MINUTE: "5",
       REDIS_ADDR: "redis:6380",
       REDIS_PASSWORD: "secret",
@@ -42,6 +48,7 @@ describe("loadConfig", () => {
       production: true,
       logLevel: "warn",
       martinBasemap: true,
+      realtimePublicUrl: "wss://audionekt.example/ws",
       rateLimitPerMinute: 5,
       redisAddr: "redis:6380",
       redisPassword: "secret",
@@ -50,7 +57,9 @@ describe("loadConfig", () => {
   });
 
   it.each([
-    [{ MARTIN_PUBLIC_URL: base.MARTIN_PUBLIC_URL }, "CORE_API_URL must be set"],
+    [{ MARTIN_PUBLIC_URL: base.MARTIN_PUBLIC_URL, REALTIME_PUBLIC_URL: base.REALTIME_PUBLIC_URL }, "CORE_API_URL must be set"],
+    [{ ...base, REALTIME_PUBLIC_URL: "" }, "REALTIME_PUBLIC_URL must be set"],
+    [{ ...base, REALTIME_PUBLIC_URL: "http://localhost:8095/ws" }, "REALTIME_PUBLIC_URL must be a ws(s) URL"],
     [{ ...base, CORE_API_URL: "core-api:8080" }, "CORE_API_URL must be an http(s) URL"],
     [{ ...base, MARTIN_PUBLIC_URL: "" }, "MARTIN_PUBLIC_URL must be set"],
     [{ ...base, PORT: "http" }, "PORT must be an integer"],
