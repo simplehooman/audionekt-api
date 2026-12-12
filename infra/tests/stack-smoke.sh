@@ -62,6 +62,42 @@ viewer=$(bff "(async () => {
 })()") || fail "bff dev login and viewer"
 echo "ok: bff sign-in: $viewer"
 
+# Realtime delivery (P4-8): a friend request from one dev user reaches the other's WebSocket
+# (core API -> RabbitMQ -> realtime -> Redis -> socket). Fresh handles each run, so no
+# leftover friendship suppresses the notification. Skipped without AUTH_DEV_LOGIN.
+ws_origin=$(grep -E '^REALTIME_ALLOWED_ORIGINS=' .env | cut -d= -f2- | cut -d, -f1)
+delivery=$(docker compose exec -T -e WS_ORIGIN="${ws_origin:-http://localhost:3000}" bff node -e "(async () => {
+  const base = 'http://127.0.0.1:4000';
+  const login = async (handle) => {
+    const r = await fetch(base + '/auth/dev-login', { method: 'POST', headers: { 'content-type': 'application/json', 'x-audionekt-client': 'bff' }, body: JSON.stringify({ handle }) });
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error('dev login ' + r.status + ' ' + await r.text());
+    return r.headers.getSetCookie().map((c) => c.split(';')[0]).filter((c) => c.startsWith('AUDIONEKT_SESSION=')).join('; ');
+  };
+  const gql = (cookie, query, variables) => fetch(base + '/graphql', { method: 'POST', headers: { 'content-type': 'application/json', cookie }, body: JSON.stringify({ query, variables }) }).then((r) => r.json());
+  const run = Date.now().toString(36);
+  const sender = await login('smoke_a_' + run);
+  if (sender === null) { console.log('skipped (AUTH_DEV_LOGIN is off)'); return; }
+  const recipient = await login('smoke_b_' + run);
+  const me = await gql(recipient, '{ viewer { id } }');
+  const ws = new WebSocket('ws://realtime:8095/ws', { headers: { cookie: recipient, origin: process.env.WS_ORIGIN } });
+  const next = (pred) => new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('no matching message within 10s')), 10000);
+    ws.addEventListener('message', (e) => { const m = JSON.parse(e.data); if (pred(m)) { clearTimeout(timer); resolve(m); } });
+    ws.addEventListener('error', () => reject(new Error('websocket error')));
+  });
+  await next((m) => m.type === 'hello');
+  const sent = Date.now();
+  const pushed = next((m) => m.type === 'notification');
+  const res = await gql(sender, 'mutation (\$id: ID!) { sendFriendRequest(userId: \$id) { __typename } }', { id: me.data.viewer.id });
+  if (res.errors) throw new Error(JSON.stringify(res.errors));
+  const m = await pushed;
+  ws.close();
+  if (m.data?.kind !== 'friend_requested' || m.data?.summary?.actor_handle !== 'smoke_a_' + run || !m.id) throw new Error(JSON.stringify(m));
+  console.log('friend request pushed to the recipient socket in ' + (Date.now() - sent) + ' ms');
+})().catch((e) => { console.error(e.message); process.exit(1); })") || fail "realtime notification delivery"
+echo "ok: realtime: $delivery"
+
 sql() { docker compose exec -T postgres sh -c 'psql -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tA -v ON_ERROR_STOP=1' <<<"$1"; }
 
 migrations=$(sql "SELECT version || ':' || success FROM flyway_schema_history WHERE version IS NOT NULL ORDER BY installed_rank;")

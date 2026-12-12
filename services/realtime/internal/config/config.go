@@ -42,6 +42,10 @@ type Config struct {
 	ShutdownTimeout time.Duration
 	// LogLevel is the minimum slog level: debug, info, warn or error.
 	LogLevel slog.Level
+	// AMQPURL is the RabbitMQ URL notification.created events are consumed from.
+	AMQPURL string
+	// Prefetch is how many unacked notification events an instance holds at once.
+	Prefetch int
 }
 
 // FromEnv reads Config from the environment, applying defaults for unset variables.
@@ -85,7 +89,14 @@ func parse(getenv func(string) string) (Config, error) {
 		MaxMessageBytes: positive("REALTIME_MAX_MESSAGE_BYTES", "4096"),
 		PresenceTTL:     duration("REALTIME_PRESENCE_TTL", "90s"),
 		ShutdownTimeout: duration("REALTIME_SHUTDOWN_TIMEOUT", "10s"),
+		Prefetch:        int(positive("REALTIME_PREFETCH", "32")),
 	}
+	amqpURL := url.URL{
+		Scheme: "amqp",
+		User:   url.UserPassword(get("RABBITMQ_USERNAME", "audionekt"), getenv("RABBITMQ_PASSWORD")),
+		Host:   fmt.Sprintf("%s:%d", get("RABBITMQ_HOST", "localhost"), positive("RABBITMQ_PORT", "5672")),
+	}
+	cfg.AMQPURL = amqpURL.String()
 	if err := cfg.LogLevel.UnmarshalText([]byte(get("REALTIME_LOG_LEVEL", "info"))); err != nil {
 		errs = append(errs, errors.New("REALTIME_LOG_LEVEL: want debug, info, warn or error"))
 	}

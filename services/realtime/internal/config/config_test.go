@@ -22,6 +22,30 @@ func TestDefaults(t *testing.T) {
 	if got := strings.Join(cfg.AllowedOrigins, " "); got != "http://localhost:3000 https://a.example" {
 		t.Fatalf("origins = %q", got)
 	}
+	if cfg.AMQPURL != "amqp://audionekt:@localhost:5672" || cfg.Prefetch != 32 {
+		t.Fatalf("amqp %q, prefetch %d", cfg.AMQPURL, cfg.Prefetch)
+	}
+}
+
+func TestRabbitMQ(t *testing.T) {
+	cfg, err := parse(env(map[string]string{
+		"REALTIME_ALLOWED_ORIGINS": "http://localhost:3000",
+		"RABBITMQ_HOST":            "rabbitmq",
+		"RABBITMQ_PORT":            "5673",
+		"RABBITMQ_USERNAME":        "rt",
+		"RABBITMQ_PASSWORD":        "p@ss/word",
+		"REALTIME_PREFETCH":        "4",
+	}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.AMQPURL != "amqp://rt:p%40ss%2Fword@rabbitmq:5673" || cfg.Prefetch != 4 {
+		t.Fatalf("amqp %q, prefetch %d", cfg.AMQPURL, cfg.Prefetch)
+	}
+	if _, err := parse(env(map[string]string{"REALTIME_ALLOWED_ORIGINS": "http://localhost:3000", "REALTIME_PREFETCH": "0"})); err == nil ||
+		!strings.Contains(err.Error(), "REALTIME_PREFETCH") {
+		t.Fatalf("prefetch 0: %v", err)
+	}
 }
 
 func TestInvalid(t *testing.T) {

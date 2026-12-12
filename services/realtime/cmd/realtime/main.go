@@ -1,4 +1,5 @@
-// Command realtime holds authenticated WebSocket connections and tracks presence in Redis.
+// Command realtime holds authenticated WebSocket connections, tracks presence in Redis and
+// pushes notifications from RabbitMQ to connected users.
 package main
 
 import (
@@ -11,12 +12,14 @@ import (
 	"os"
 	"os/signal"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
 
 	"github.com/redis/go-redis/v9"
 	"github.com/simplehooman/audionekt-api/services/realtime/internal/auth"
 	"github.com/simplehooman/audionekt-api/services/realtime/internal/config"
+	"github.com/simplehooman/audionekt-api/services/realtime/internal/delivery"
 	"github.com/simplehooman/audionekt-api/services/realtime/internal/hub"
 	"github.com/simplehooman/audionekt-api/services/realtime/internal/presence"
 	"github.com/simplehooman/audionekt-api/services/realtime/internal/server"
@@ -65,12 +68,20 @@ func run(ctx context.Context, args []string, stdout io.Writer) error {
 		rdb := redis.NewClient(&redis.Options{Addr: cfg.RedisAddr, Password: cfg.RedisPassword})
 		defer func() { _ = rdb.Close() }()
 		pres := presence.New(rdb, cfg.PresenceTTL)
+		h := hub.New()
+		sub := delivery.NewSubscriber(rdb, h, log)
+		h.SetWatcher(sub)
+		consumer := &delivery.Consumer{URL: cfg.AMQPURL, Prefetch: cfg.Prefetch, Redis: rdb, Log: log}
+		var wg sync.WaitGroup
+		defer wg.Wait()
+		wg.Go(func() { sub.Run(ctx) })
+		wg.Go(func() { consumer.Run(ctx) })
 		s := &server.Server{
 			Config:   cfg,
 			Auth:     auth.New(cfg.CoreAPIURL, cfg.SessionCookie, nil),
 			Presence: pres,
 			Redis:    pres,
-			Hub:      hub.New(),
+			Hub:      h,
 			Log:      log,
 		}
 		if err := s.Run(ctx); err != nil {

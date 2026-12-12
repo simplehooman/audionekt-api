@@ -40,10 +40,21 @@ type Hello struct {
 	HeartbeatSeconds int `json:"heartbeat_seconds"`
 }
 
+// Watcher is told when a user's first connection on this instance opens and when their
+// last one closes. Calls are made in order with the hub's lock held, so they must not block.
+type Watcher interface {
+	// Online reports that userID now has a connection on this instance.
+	Online(userID string)
+	// Offline reports that userID's last connection on this instance closed.
+	Offline(userID string)
+}
+
 // Hub tracks this instance's open connections by user.
 type Hub struct {
-	// mu guards conns.
+	// mu guards conns and watcher.
 	mu sync.Mutex
+	// watcher, if set, follows which users are connected.
+	watcher Watcher
 	// conns maps user ID to that user's open connections.
 	conns map[string]map[*Conn]struct{}
 	// closing is set once Shutdown starts; new connections are refused.
@@ -57,6 +68,13 @@ func New() *Hub {
 	return &Hub{conns: map[string]map[*Conn]struct{}{}}
 }
 
+// SetWatcher sets w to follow which users are connected. Call it before serving.
+func (h *Hub) SetWatcher(w Watcher) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.watcher = w
+}
+
 func (h *Hub) register(c *Conn) bool {
 	h.mu.Lock()
 	defer h.mu.Unlock()
@@ -67,6 +85,9 @@ func (h *Hub) register(c *Conn) bool {
 	if set == nil {
 		set = map[*Conn]struct{}{}
 		h.conns[c.userID] = set
+		if h.watcher != nil {
+			h.watcher.Online(c.userID)
+		}
 	}
 	set[c] = struct{}{}
 	h.wg.Add(1)
@@ -80,6 +101,9 @@ func (h *Hub) unregister(c *Conn) {
 		delete(set, c)
 		if len(set) == 0 {
 			delete(h.conns, c.userID)
+			if h.watcher != nil {
+				h.watcher.Offline(c.userID)
+			}
 		}
 	}
 	h.wg.Done()
@@ -92,6 +116,11 @@ func (h *Hub) Send(userID string, m Message) int {
 	if err != nil {
 		return 0
 	}
+	return h.SendRaw(userID, b)
+}
+
+// SendRaw is Send for a message that is already encoded.
+func (h *Hub) SendRaw(userID string, b []byte) int {
 	h.mu.Lock()
 	targets := make([]*Conn, 0, len(h.conns[userID]))
 	for c := range h.conns[userID] {
