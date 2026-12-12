@@ -1,0 +1,22 @@
+{{- if .Values.seed.enabled }}
+# Seeds an empty database after every install and upgrade (`ingestion seed` does nothing
+# when there are venues). Helm waits for it; the previous one is deleted first.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "audionekt.name" . }}-seed
+  labels:
+    {{- include "audionekt.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  backoffLimit: {{ .Values.seed.backoffLimit }}
+  activeDeadlineSeconds: {{ .Values.seed.activeDeadlineSeconds }}
+  template:
+    metadata:
+      labels:
+        {{- include "audionekt.labels" . | nindent 8 }}
+    spec:
+      {{- include "audionekt.jobPodSpec" (dict "root" . "args" (list "seed")) | nindent 6 }}
+{{- end }}

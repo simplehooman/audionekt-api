@@ -1,0 +1,35 @@
+{{- range $source, $job := .Values.cronJobs }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ printf "%s-%s" (include "audionekt.name" $) $source }}
+  labels:
+    {{- include "audionekt.labels" $ | nindent 4 }}
+    audionekt.com/source: {{ $source }}
+spec:
+  schedule: {{ required (printf "cronJobs.%s.schedule is required" $source) $job.schedule | quote }}
+  timeZone: {{ $.Values.timeZone | quote }}
+  suspend: {{ $job.suspend | default false }}
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: {{ $.Values.jobs.startingDeadlineSeconds }}
+  successfulJobsHistoryLimit: {{ $.Values.jobs.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ $.Values.jobs.failedJobsHistoryLimit }}
+  jobTemplate:
+    metadata:
+      labels:
+        {{- include "audionekt.labels" $ | nindent 8 }}
+        audionekt.com/source: {{ $source }}
+    spec:
+      backoffLimit: {{ $.Values.jobs.backoffLimit }}
+      activeDeadlineSeconds: {{ $.Values.jobs.activeDeadlineSeconds }}
+      template:
+        metadata:
+          labels:
+            {{- include "audionekt.labels" $ | nindent 12 }}
+            audionekt.com/source: {{ $source }}
+          annotations:
+            checksum/config: {{ include "audionekt.configMap" $ | sha256sum }}
+        spec:
+          {{- include "audionekt.jobPodSpec" (dict "root" $ "args" (list "sync" $source)) | nindent 10 }}
+{{- end }}

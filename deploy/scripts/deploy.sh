@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Builds the core API and BFF images, pushes them to the k3d registry and installs every
-# chart (`task k8s:deploy`). Run `task k8s:secrets` first.
+# Builds the core API, BFF, realtime and ingestion images, pushes them to the k3d registry and
+# installs every chart (`task k8s:deploy`). Run `task k8s:secrets` first.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 namespace=${K8S_NAMESPACE:-audionekt}
@@ -36,6 +36,11 @@ install() {
 echo "building images"
 core_tag=$(build core-api services/core-api)
 bff_tag=$(build bff . apps/bff/Dockerfile)
+realtime_tag=$(build realtime services/realtime)
+ingestion_tag=$(build ingestion services/ingestion)
+
+# Traefik's long idle timeout for /ws; k3s rolls Traefik out again only when it changes.
+kubectl apply -f deploy/k3d/traefik.yaml
 
 install core-api \
   --set image.repository="$cluster_registry/core-api" --set image.tag="$core_tag" \
@@ -44,4 +49,12 @@ install core-api \
   --set-string env.DB_NAME="${POSTGRES_DB:?set in .env}"
 install bff --set image.repository="$cluster_registry/bff" --set image.tag="$bff_tag"
 install martin --set-string env.POSTGRES_DB="$POSTGRES_DB"
+# .env's web app origins plus the ingress host (commas escaped for --set-string).
+origins="${REALTIME_ALLOWED_ORIGINS:-http://localhost:3000},http://audionekt.localhost"
+install realtime --set image.repository="$cluster_registry/realtime" --set image.tag="$realtime_tag" \
+  --set-string env.REALTIME_ALLOWED_ORIGINS="${origins//,/\\,}"
+# After core-api, whose migrations create ingestion's tables. Helm waits for the seed Job.
+install ingestion --set image.repository="$cluster_registry/ingestion" --set image.tag="$ingestion_tag" \
+  --set-string env.DB_NAME="$POSTGRES_DB" --set-string env.INGEST_MODE="${INGEST_MODE:-fixtures}"
+kubectl -n "$namespace" get cronjobs
 kubectl -n "$namespace" get pods

@@ -26,7 +26,7 @@ env:
   CORS_ORIGINS: http://localhost:3000
   MARTIN_PUBLIC_URL: http://audionekt.localhost/tiles
   MARTIN_BASEMAP: "false"
-  # Realtime's ingress route comes with its chart (P4-12).
+  # clientConfig.realtimeUrl: the realtime chart's /ws ingress route.
   REALTIME_PUBLIC_URL: ws://audionekt.localhost/ws
   # Anything but production keeps introspection and Apollo Sandbox on.
   NODE_ENV: development

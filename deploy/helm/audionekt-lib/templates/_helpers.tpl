@@ -183,3 +183,50 @@ spec:
           {{- end }}
 {{- end -}}
 {{- end -}}
+
+{{/*
+Pod spec for a run-to-completion pod (CronJob or Job), with the same rules as the Deployment:
+its ServiceAccount, no API token, non-root, read-only root filesystem with a /tmp emptyDir,
+no privilege escalation, all capabilities dropped. No ports or probes. Call it with
+(dict "root" $ "args" (list "sync" "osm")).
+*/}}
+{{- define "audionekt.jobPodSpec" -}}
+{{- $root := .root -}}
+serviceAccountName: {{ include "audionekt.name" $root }}
+automountServiceAccountToken: false
+restartPolicy: Never
+securityContext:
+  runAsNonRoot: true
+  runAsUser: {{ $root.Values.securityContext.runAsUser }}
+  runAsGroup: {{ $root.Values.securityContext.runAsGroup }}
+  fsGroup: {{ $root.Values.securityContext.runAsGroup }}
+  seccompProfile:
+    type: RuntimeDefault
+containers:
+  - name: {{ include "audionekt.name" $root }}
+    image: {{ printf "%s:%s" (required "image.repository is required" $root.Values.image.repository) (required "image.tag is required" (toString $root.Values.image.tag)) | quote }}
+    imagePullPolicy: {{ $root.Values.image.pullPolicy }}
+    args:
+      {{- toYaml .args | nindent 6 }}
+    envFrom:
+      - configMapRef:
+          name: {{ include "audionekt.name" $root }}
+      {{- if $root.Values.secret }}
+      - secretRef:
+          name: {{ include "audionekt.secretName" $root }}
+      {{- end }}
+    securityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: {{ $root.Values.securityContext.readOnlyRootFilesystem }}
+      capabilities:
+        drop: ["ALL"]
+    resources:
+      {{- required "resources is required" $root.Values.resources | toYaml | nindent 6 }}
+    volumeMounts:
+      - name: tmp
+        mountPath: /tmp
+volumes:
+  - name: tmp
+    emptyDir:
+      sizeLimit: 1Gi
+{{- end -}}
