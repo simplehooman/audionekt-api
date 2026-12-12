@@ -237,6 +237,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My notifications, newest first */
+        get: operations["list_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/notifications/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark all my notifications read */
+        post: operations["markAllRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/notifications/unread-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How many of my notifications are unread */
+        get: operations["unreadCount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/notifications/{id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark one of my notifications read (idempotent); 404 if it isn't mine */
+        post: operations["markRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/saved": {
         parameters: {
             query?: never;
@@ -877,6 +945,25 @@ export interface components {
             name: string;
             slug: string;
         };
+        Notification: {
+            /** Format: date-time */
+            created_at: string;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "friend_requested" | "friend_accepted" | "show_reminder" | "show_cancelled" | "show_rescheduled";
+            /** Format: date-time */
+            read_at?: string | null;
+            summary: components["schemas"]["NotificationSummary"];
+        };
+        NotificationSummary: {
+            actor_handle?: string | null;
+            /** Format: uuid */
+            actor_id?: string | null;
+            /** Format: uuid */
+            show_id?: string | null;
+            show_name?: string | null;
+        };
         PageBlockedUser: {
             items: components["schemas"]["BlockedUser"][];
             next_cursor?: string | null;
@@ -899,6 +986,10 @@ export interface components {
         };
         PageNeighborhoodSummary: {
             items: components["schemas"]["NeighborhoodSummary"][];
+            next_cursor?: string | null;
+        };
+        PageNotification: {
+            items: components["schemas"]["Notification"][];
             next_cursor?: string | null;
         };
         PagePlaceClaim: {
@@ -1086,6 +1177,10 @@ export interface components {
         TargetUser: {
             /** Format: uuid */
             user_id: string;
+        };
+        UnreadCount: {
+            /** Format: int64 */
+            count: number;
         };
         UpdateProfileRequest: {
             bio?: string | null;
@@ -1550,6 +1645,95 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["PagePlaceClaim"];
                 };
+            };
+        };
+    };
+    list_2: {
+        parameters: {
+            query?: {
+                /** @description 1 to 200, default 50 */
+                limit?: number;
+                /** @description next_cursor of the previous page */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageNotification"];
+                };
+            };
+        };
+    };
+    markAllRead: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    unreadCount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UnreadCount"];
+                };
+            };
+        };
+    };
+    markRead: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

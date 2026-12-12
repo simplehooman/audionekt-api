@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component
 import java.time.Duration
 import java.util.UUID
 
-// Feature flags live in the application's root package, outside the five domain modules, so
+// Feature flags live in the application's root package, outside the domain modules, so
 // every module can use them (ADR-0008). Flags are evaluated only in the core API (and the BFF
 // if ever needed) to stay within LaunchDarkly's free-plan service-connection limit.
 

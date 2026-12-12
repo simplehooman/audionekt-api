@@ -17,7 +17,7 @@ This file is the source of truth for coding agents (Devin, Claude Code) working 
 
 Local infrastructure (Postgres + PostGIS, RabbitMQ, Redis, Martin) and the core API run via `docker-compose.yml`, configured by `.env` (copied from `.env.example`).
 
-Inside the core API (`com.audionekt.core`), the top-level modules are `users`, `social`, `places`, `events` and `listings`. Each one exposes only its `api` package; `ModularityTest` fails the build on any other cross-module access. See `docs/conventions/modules.md`. Migrations live in `services/core-api/src/main/resources/db/migration` (Flyway); see `docs/conventions/database.md`.
+Inside the core API (`com.audionekt.core`), the top-level modules are `users`, `social`, `places`, `events`, `listings` and `notifications`. Each one exposes only its `api` package; `ModularityTest` fails the build on any other cross-module access. See `docs/conventions/modules.md`. Migrations live in `services/core-api/src/main/resources/db/migration` (Flyway); see `docs/conventions/database.md`.
 
 ## Running and testing
 

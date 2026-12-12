@@ -21,6 +21,12 @@ interface UsersApi {
 
     /** Public summaries keyed by user id; unknown ids are omitted. */
     fun findSummaries(userIds: Collection<UUID>): Map<UUID, UserSummary>
+
+    /**
+     * Identity of any user, for work done outside their request (e.g. a scheduled job deciding
+     * what they may see), or null if no such user exists.
+     */
+    fun findUser(userId: UUID): CurrentUser?
 }
 
 /** Minimal identity of the currently signed-in user, exposed to other modules. */

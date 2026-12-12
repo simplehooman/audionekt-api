@@ -72,6 +72,20 @@ class SavedItemsRepository(
             .update()
     }
 
+    /** Users who saved each of [ids], keyed by item id. */
+    fun savers(
+        type: SavedItemType,
+        ids: Collection<UUID>,
+    ): Map<UUID, Set<UUID>> =
+        jdbc
+            .sql("SELECT item_id, user_id FROM saved_items WHERE item_type = :type AND item_id IN (:ids)")
+            .param("type", type.value)
+            .param("ids", ids)
+            .query { rs, _ -> rs.getObject("item_id", UUID::class.java) to rs.getObject("user_id", UUID::class.java) }
+            .list()
+            .groupBy({ it.first }, { it.second })
+            .mapValues { it.value.toSet() }
+
     /** [userId]'s saved items among [ids] (of [type], when given), newest first. */
     fun among(
         userId: UUID,

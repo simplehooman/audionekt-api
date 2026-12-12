@@ -60,6 +60,9 @@ audionekt:
     jitter-max-m: 400
     regenerate-after-m: 50
     waiver-version: v1
+  notifications:
+    # How often the show reminder job runs (reminders for saved shows starting within 24 hours).
+    reminder-interval: ${NOTIFICATIONS_REMINDER_INTERVAL:PT15M}
 
 management:
   endpoints:

@@ -38,6 +38,9 @@ class UsersService(
 
     override fun findSummaries(userIds: Collection<UUID>): Map<UUID, UserSummary> = repository.findSummaries(userIds)
 
+    override fun findUser(userId: UUID): CurrentUser? =
+        repository.findById(userId)?.let { CurrentUser(id = it.id, handle = it.handle, isAdmin = it.isAdmin) }
+
     fun requireCurrentUserRecord(): UserRecord {
         val principal =
             SecurityContextHolder.getContext().authentication?.principal as? AuthenticatedUser
