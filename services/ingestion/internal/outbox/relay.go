@@ -2,6 +2,7 @@ package outbox
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"time"
@@ -121,6 +122,18 @@ func (r *Relay) Cleanup(ctx context.Context) (int64, error) {
 		return 0, err
 	}
 	return tag.RowsAffected(), nil
+}
+
+// Drain is what a one-shot command (`sync`, `seed`) runs before it exits: Flush, then
+// Cleanup, which runs even if Flush failed. It returns how many rows each published and
+// deleted, and both errors.
+func (r *Relay) Drain(ctx context.Context) (published int, deleted int64, err error) {
+	published, flushErr := r.Flush(ctx)
+	deleted, cleanupErr := r.Cleanup(ctx)
+	if cleanupErr != nil {
+		cleanupErr = fmt.Errorf("cleanup: %w", cleanupErr)
+	}
+	return published, deleted, errors.Join(flushErr, cleanupErr)
 }
 
 // Run flushes every interval, and cleans up hourly, until ctx is cancelled. Failures are

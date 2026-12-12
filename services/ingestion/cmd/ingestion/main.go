@@ -29,6 +29,7 @@ commands:
   serve            serve /healthz, seed an empty database, run INGEST_SOURCES on schedule,
                    relay outbox events to RabbitMQ
   sync <source>    run one sync of <source>, relay its outbox events, then exit
+  seed             seed an empty database as serve does, relay its outbox events, then exit
   sources          list the registered sources
   healthcheck      exit 0 if the local /healthz is UP (for container healthchecks)
 `
@@ -81,6 +82,19 @@ func run(ctx context.Context, args []string, stdout io.Writer) error {
 			relayOnce(ctx, cfg, deps)
 			return err
 		})
+	case "seed":
+		if len(args) != 1 {
+			return usageError("seed takes no arguments")
+		}
+		seed, err := seedSources()
+		if err != nil {
+			return err
+		}
+		return withDB(ctx, cfg, log, func(deps source.Deps) error {
+			_, err := server.Seed(ctx, deps, seed)
+			relayOnce(ctx, cfg, deps)
+			return err
+		})
 	case "serve":
 		srcs := make([]source.Source, 0, len(cfg.Sources))
 		for _, name := range cfg.Sources {
@@ -90,13 +104,9 @@ func run(ctx context.Context, args []string, stdout io.Writer) error {
 			}
 			srcs = append(srcs, src)
 		}
-		seed := make([]source.Source, 0, len(config.LiveSources))
-		for _, name := range config.LiveSources {
-			src, err := source.Lookup(name)
-			if err != nil {
-				return err
-			}
-			seed = append(seed, src)
+		seed, err := seedSources()
+		if err != nil {
+			return err
 		}
 		log.Info("ingestion mode", "mode", cfg.Mode)
 		return withDB(ctx, cfg, log, func(deps source.Deps) error {
@@ -117,6 +127,19 @@ func run(ctx context.Context, args []string, stdout io.Writer) error {
 	}
 }
 
+// seedSources returns config.LiveSources, the sources a seed runs, in order.
+func seedSources() ([]source.Source, error) {
+	seed := make([]source.Source, 0, len(config.LiveSources))
+	for _, name := range config.LiveSources {
+		src, err := source.Lookup(name)
+		if err != nil {
+			return nil, err
+		}
+		seed = append(seed, src)
+	}
+	return seed, nil
+}
+
 func withDB(ctx context.Context, cfg config.Config, log *slog.Logger, fn func(source.Deps) error) error {
 	pool, err := pgxpool.New(ctx, cfg.DatabaseURL)
 	if err != nil {
@@ -131,17 +154,18 @@ func newRelay(cfg config.Config, deps source.Deps, publisher outbox.Publisher) *
 	return &outbox.Relay{DB: deps.DB, Publisher: publisher, Log: deps.Log, Retention: cfg.OutboxRetention}
 }
 
-// relayOnce publishes what a sync wrote to the outbox. A broker failure doesn't fail the
-// sync: the events stay in the outbox and serve's relay publishes them.
+// relayOnce publishes what a sync or seed wrote to the outbox and deletes published rows
+// past their retention. A failure doesn't fail the command: unpublished events stay in the
+// outbox for the next sync or serve's relay.
 func relayOnce(ctx context.Context, cfg config.Config, deps source.Deps) {
 	publisher := &outbox.AMQP{URL: cfg.AMQPURL}
 	defer publisher.Close()
-	n, err := newRelay(cfg, deps, publisher).Flush(ctx)
+	n, deleted, err := newRelay(cfg, deps, publisher).Drain(ctx)
 	if err != nil {
-		deps.Log.Warn("outbox relay failed; unpublished events stay for serve to relay", "published", n, "error", err)
+		deps.Log.Warn("outbox relay failed; unpublished events stay for the next relay", "published", n, "deleted", deleted, "error", err)
 		return
 	}
-	deps.Log.Info("outbox events published", "events", n)
+	deps.Log.Info("outbox events published", "events", n, "deleted", deleted)
 }
 
 func healthcheck(ctx context.Context, addr string) error {
