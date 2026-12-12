@@ -108,6 +108,17 @@ class NotificationsRepository(
             .update()
     }
 
+    /** Records that [consumer] handled [eventId]; false if it already had. */
+    fun markProcessed(
+        eventId: UUID,
+        consumer: String,
+    ): Boolean =
+        jdbc
+            .sql("INSERT INTO processed_events (event_id, consumer) VALUES (:event, :consumer) ON CONFLICT DO NOTHING")
+            .param("event", eventId)
+            .param("consumer", consumer)
+            .update() == 1
+
     fun deleteByDedupeKey(
         userId: UUID,
         dedupeKey: String,

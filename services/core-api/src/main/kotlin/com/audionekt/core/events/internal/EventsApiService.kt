@@ -37,6 +37,17 @@ class EventsApiService(
             .list()
     }
 
+    override fun showRefs(showIds: Collection<UUID>): List<ShowRef> =
+        if (showIds.isEmpty()) {
+            emptyList()
+        } else {
+            jdbc
+                .sql("SELECT id, name FROM shows WHERE id IN (:ids)")
+                .param("ids", showIds)
+                .query { rs, _ -> ShowRef(rs.getObject("id", UUID::class.java), rs.getString("name")) }
+                .list()
+        }
+
     override fun visibleShowIds(
         viewer: CurrentUser,
         showIds: Collection<UUID>,

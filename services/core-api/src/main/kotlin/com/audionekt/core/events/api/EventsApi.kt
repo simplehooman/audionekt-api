@@ -15,6 +15,9 @@ interface EventsApi {
      */
     fun showsDueReminder(now: OffsetDateTime): List<ShowRef>
 
+    /** Id and name of each of [showIds] that exists, in no particular order. */
+    fun showRefs(showIds: Collection<UUID>): List<ShowRef>
+
     /** The subset of [showIds] that [viewer] may see (ADR-0008). */
     fun visibleShowIds(
         viewer: CurrentUser,

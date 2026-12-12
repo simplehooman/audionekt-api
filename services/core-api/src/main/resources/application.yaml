@@ -89,6 +89,10 @@ audionekt:
   notifications:
     # How often the show reminder job runs (reminders for saved shows starting within 24 hours).
     reminder-interval: ${NOTIFICATIONS_REMINDER_INTERVAL:PT15M}
+    # show.updated/show.cancelled events that fail are retried this often (backoff doubling from
+    # the given wait), then logged and sent to core-api.show-changes.dlq.
+    show-change-retries: ${NOTIFICATIONS_SHOW_CHANGE_RETRIES:3}
+    show-change-retry-backoff: ${NOTIFICATIONS_SHOW_CHANGE_RETRY_BACKOFF:PT1S}
 
 management:
   endpoints:

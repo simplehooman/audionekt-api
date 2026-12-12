@@ -15,6 +15,10 @@ import java.time.OffsetDateTime
 data class NotificationsProperties(
     /** How often the show reminder job runs; it first runs one interval after startup. */
     val reminderInterval: Duration = Duration.ofMinutes(15),
+    /** How many times a failing show change event is retried before it is dead-lettered. */
+    val showChangeRetries: Int = 3,
+    /** Wait before the first retry of a show change event; it doubles per retry, up to 10x this. */
+    val showChangeRetryBackoff: Duration = Duration.ofSeconds(1),
 )
 
 /** Enables scheduling and binds [NotificationsProperties]. */
