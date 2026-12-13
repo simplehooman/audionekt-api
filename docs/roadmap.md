@@ -1,6 +1,6 @@
 # Roadmap
 
-The API layer is built first and alone. No frontend work starts until the Brytemode Advisor is complete; that is the gate between Phase 4 and Phase 5. Each technology enters in the phase that first needs it.
+The API layer is built first and alone. No frontend work starts until the Brytemode Advisor is deployed with remote MCP that Devin can use (tracked as the gate track in `simplehooman/brytemode-advisor`); Phase 5 is not released until that gate closes. Each technology enters in the phase that first needs it.
 
 | Phase | Ships | Tech introduced |
 | --- | --- | --- |
@@ -9,7 +9,7 @@ The API layer is built first and alone. No frontend work starts until the Brytem
 | 2. GraphQL and tiles | BFF schema over the core API; Martin serving data layers; PMTiles basemap on R2 | Apollo Server, Martin, PMTiles |
 | 3. Social API | Discord/Twitch sign-in, profiles, friends, DIY shows, place submissions and claims, saved items | OAuth2, fuzzed locations, LaunchDarkly flags |
 | 4. Realtime | Notifications over WebSocket: friend requests, upcoming shows. Then the whole API stack moves onto a local Kubernetes cluster | RabbitMQ, Redis, Go WebSocket service, kind/k3d, Helm or Kustomize, Tilt |
-| **Gate** | **Brytemode Advisor complete** | |
+| **Gate** | **Brytemode Advisor deployed with remote MCP that Devin can use** (gate track in `simplehooman/brytemode-advisor`; Phase 5 is not released until this gate closes) | |
 | 5. Frontend (separate repo) | App shell, map, events, discover and social UI, built against the finished API | Next.js, Apollo Client, MapLibre, Brytemode |
 | 6. Credits | Verified credits graph | Discord connections data |
 | 7. Gear | Marketplace listings, price-drop alerts | Search indexing (TBD) |
@@ -19,16 +19,14 @@ The API layer is built first and alone. No frontend work starts until the Brytem
 
 **Testing without a UI:** Apollo Sandbox for GraphQL, Postman collections for REST and auth flows, Maputnik to inspect Martin's tiles, and integration tests against the Compose stack.
 
-## Open risks
+## Open risks and decisions
 
-**Show-data API access (recorded 2026-12-09):** Ticketmaster and SeatGeek developer access were both requested in December 2026 and are pending manual review, so neither key is guaranteed. Until a key is approved, seeded shows come from fixtures only.
+**Show-data pivot (decided 2026-12-13, Phase 5 checkpoint):** Ticketmaster and SeatGeek developer access (requested in December 2026) are still pending manual review. Rather than blocking on external API keys, show data now comes from two sources:
 
-**Checkpoint at the start of Phase 5:** if neither Ticketmaster nor SeatGeek has been approved, the owner decides on a pivot for show data. Options:
+- **Venues from OSM and Overture:** seeded by the ingestion worker with no API key required, merged across sources the same way places are.
+- **Shows posted by users, including verified managers of claimed venues:** people who run a venue claim it and post its calendar, alongside existing user-created shows (P3-6/P3-7).
 
-- Shows posted by users at known venues (built in Phase 3, P3-6/P3-7).
-- Venue claims, so venues post their own calendars.
-- Venues sourced from OSM and Overture, which require no API key.
-- Other event sources.
+The Ticketmaster ingestion code stays in place and switches on automatically if a key arrives.
 
 ## Building with Devin
 
