@@ -8,7 +8,7 @@ metadata:
     {{- include "network-policies.labels" . | nindent 4 }}
 spec:
   podSelector: {}
-  policyTypes: [Ingress]
+  policyType: [Ingress]
 {{- range .Values.edge }}
 ---
 # The ingress controller may reach {{ . }}.
