@@ -235,6 +235,38 @@ class TilesTest : IntegrationTest() {
     }
 
     @Test
+    fun `OSM and Overture venues without shows appear only with has_shows=false`() {
+        val tomorrow = OffsetDateTime.now(ZoneOffset.UTC).plusDays(1)
+        show(venue("Ticketmaster With Show"), tomorrow)
+        jdbc
+            .sql(
+                """
+                INSERT INTO venues (name, location, metro_id, source, source_id)
+                SELECT 'OSM Quiet', ST_Project(ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography, 100, radians(90)), id, 'osm', 'node/1'
+                FROM metros WHERE slug = 'chicago'
+                """,
+            ).param("lng", lng)
+            .param("lat", lat)
+            .update()
+        jdbc
+            .sql(
+                """
+                INSERT INTO venues (name, location, metro_id, source, source_id)
+                SELECT 'Overture Quiet', ST_Project(ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography, 200, radians(90)), id, 'overture', 'ov-1'
+                FROM metros WHERE slug = 'chicago'
+                """,
+            ).param("lng", lng)
+            .param("lat", lat)
+            .update()
+
+        assertEquals(setOf("Ticketmaster With Show"), venues().keys)
+        val all = venues("""{"has_shows": "false"}""")
+        assertEquals(setOf("Ticketmaster With Show", "OSM Quiet", "Overture Quiet"), all.keys)
+        assertEquals(0, (all.getValue("OSM Quiet")["upcoming_show_count"] as Number).toInt())
+        assertEquals(0, (all.getValue("Overture Quiet")["upcoming_show_count"] as Number).toInt())
+    }
+
+    @Test
     fun `venue counts ignore user-created shows`() {
         val tomorrow =
             LocalDate
@@ -316,7 +348,9 @@ class TilesTest : IntegrationTest() {
                     }
                 }
             }
-            for (table in listOf("venues", "shows", "places", "place_sources", "neighborhoods", "metros", "ingestion_runs")) {
+            val tables =
+                listOf("venues", "venue_sources", "shows", "places", "place_sources", "neighborhoods", "metros", "ingestion_runs")
+            for (table in tables) {
                 val denied = assertThrows<SQLException> { conn.createStatement().use { it.executeQuery("SELECT * FROM public.$table") } }
                 assertEquals("42501", denied.sqlState, table)
             }

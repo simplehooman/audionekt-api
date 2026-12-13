@@ -40,7 +40,7 @@ class EventsApiTest : IntegrationTest() {
 
     @AfterEach
     fun cleanUp() {
-        jdbc.sql("TRUNCATE shows, venues, neighborhoods").update()
+        jdbc.sql("TRUNCATE shows, venue_sources, venues, neighborhoods CASCADE").update()
     }
 
     private fun JsonNode.list(): List<JsonNode> = (0 until size()).map { get(it) }
@@ -430,5 +430,46 @@ class EventsApiTest : IntegrationTest() {
         val ids = List(201) { UUID.randomUUID() }.joinToString(",")
         assertEquals("venue_ids", problem("/shows?venue_ids=$ids", 400)["parameter"].asString())
         assertEquals("venue_ids", problem("/shows?venue_ids=x", 400)["parameter"].asString())
+    }
+
+    @Test
+    fun `venue detail and list include sources with license and attribution`() {
+        val multi = venue("Empty Bottle")
+        val plain = venue("No Sources Yet", 100.0)
+        val osmSynced = at("2026-12-10T10:00:00Z")
+        val overtureSynced = at("2026-12-11T12:00:00Z")
+        jdbc
+            .sql(
+                """
+                INSERT INTO venue_sources (venue_id, source, source_id, license, attribution, raw, last_synced_at)
+                VALUES (:v, 'overture', 'ov-1', 'CDLA-Permissive-2.0', '© Overture Maps Foundation (meta)', '{}'::jsonb, :ovSynced),
+                       (:v, 'osm', 'node/123', 'ODbL-1.0', '© OpenStreetMap contributors', '{}'::jsonb, :osmSynced)
+                """,
+            ).param("v", multi)
+            .param("ovSynced", overtureSynced)
+            .param("osmSynced", osmSynced)
+            .update()
+
+        val detail = getJson("/venues/$multi")
+        val sources = detail["sources"].list()
+        assertEquals(2, sources.size)
+        assertEquals("osm", sources[0]["source"].asString())
+        assertEquals("node/123", sources[0]["source_id"].asString())
+        assertEquals("ODbL-1.0", sources[0]["license"].asString())
+        assertEquals("© OpenStreetMap contributors", sources[0]["attribution"].asString())
+        assertEquals(osmSynced.toInstant(), OffsetDateTime.parse(sources[0]["last_synced_at"].asString()).toInstant())
+        assertEquals("overture", sources[1]["source"].asString())
+        assertEquals("ov-1", sources[1]["source_id"].asString())
+        assertEquals("CDLA-Permissive-2.0", sources[1]["license"].asString())
+        assertEquals("© Overture Maps Foundation (meta)", sources[1]["attribution"].asString())
+        assertEquals(overtureSynced.toInstant(), OffsetDateTime.parse(sources[1]["last_synced_at"].asString()).toInstant())
+
+        val batch = getJson("/venues?ids=$multi,$plain")["items"].list()
+        assertEquals(listOf("osm", "overture"), batch[0]["sources"].list().map { it["source"].asString() })
+        assertEquals(emptyList<JsonNode>(), batch[1]["sources"].list())
+
+        val listed = getJson("/venues")["items"].list().associateBy { it["name"].asString() }
+        assertEquals(2, listed.getValue("Empty Bottle")["sources"].size())
+        assertEquals(0, listed.getValue("No Sources Yet")["sources"].size())
     }
 }

@@ -44,7 +44,7 @@ function placeDetail(id: string, extra: Partial<Schemas["PlaceDetail"]> = {}): S
   return { ...place(id), metro: "chicago", description: "Vinyl", claimed_at: "2030-01-02T00:00:00Z", ...extra };
 }
 
-const venue: Schemas["Venue"] = { id: VENUE, name: "Empty Bottle", location: POINT, address: { city: "Chicago" } };
+const venue: Schemas["Venue"] = { id: VENUE, name: "Empty Bottle", location: POINT, address: { city: "Chicago" }, sources: [] };
 
 const show: Schemas["Show"] = {
   id: SHOW,

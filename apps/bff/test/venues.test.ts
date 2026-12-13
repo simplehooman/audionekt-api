@@ -19,6 +19,7 @@ function venue(id: string, name: string, extra: Partial<Schemas["Venue"]> = {}):
     address: { line1: "1 Test St", city: "Chicago", postal_code: "60601" },
     url: `https://tickets.example/${id}`,
     image_url: null,
+    sources: [],
     ...extra,
   };
 }

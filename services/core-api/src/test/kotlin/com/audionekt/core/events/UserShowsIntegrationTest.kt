@@ -54,7 +54,7 @@ class UserShowsIntegrationTest : IntegrationTest() {
         flag(true)
         jdbc.sql("DELETE FROM spring_session").update()
         jdbc.sql("DELETE FROM users").update()
-        jdbc.sql("TRUNCATE shows, venues").update()
+        jdbc.sql("TRUNCATE shows, venues CASCADE").update()
     }
 
     @AfterEach
