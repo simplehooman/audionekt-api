@@ -14,6 +14,7 @@ Docker (or OrbStack), Task, plus:
 | [Helm](https://helm.sh) 3.x | `brew install helm` | the charts |
 | [kubectl](https://kubernetes.io/docs/tasks/tools/) | `brew install kubectl` | everything else |
 | [yq](https://github.com/mikefarah/yq) 4.x | `brew install yq` | `task k8s:lint` only |
+| [kubeconform](https://github.com/yannh/kubeconform) 0.8+ | `brew install kubeconform` | `task k8s:lint` only |
 | [Tilt](https://tilt.dev) 0.38+ | `brew install tilt` | `task k8s:dev` only |
 
 Port 80 must be free for the ingress, and 5111 for the registry.
@@ -28,7 +29,7 @@ task k8s:deploy   # build and push the images, install the charts, wait for them
 task k8s:dev      # instead of k8s:deploy: Tilt builds, deploys and redeploys on save (UI at http://localhost:10350)
 task k8s:test     # ingress smoke checks, including WebSocket delivery across both realtime replicas
 task k8s:policy-test  # NetworkPolicy checks: an app=intruder pod can't reach core-api, the BFF can
-task k8s:lint     # helm lint and render checks, no cluster needed
+task k8s:lint     # helm lint, render checks and kubeconform; no cluster needed
 task k8s:down     # delete the cluster; Compose keeps running
 ```
 
@@ -61,6 +62,14 @@ kubectl -n audionekt delete job test-osm
 ### Realtime
 
 Two replicas behind the `realtime` Service. They share the `realtime.notifications` queue and fan out through Redis, so a notification reaches a socket on either replica. Traefik proxies the WebSocket upgrade on `/ws`. `task k8s:deploy` gives Traefik's web entrypoint a 1 h idle timeout (`k3d/traefik.yaml`), and realtime pings every 25 s, so a socket stays open until the client or replica closes it.
+
+
+## CI
+
+`.github/workflows/deploy.yml` runs when a PR or a push to `main` touches `deploy/`, the `Tiltfile` or the workflow. It also runs nightly on `main`, because a service change can break the cluster without touching any of those. When skipped, the jobs still report under their names.
+
+- **`deploy / lint`** runs `task k8s:lint`'s two scripts. `charts.sh` runs `helm lint --strict` and the chart rules. `kubeconform.sh` validates every rendered chart and `k3d/traefik.yaml` against the Kubernetes version of the k3s image pinned in `k3d/cluster.yaml`. A broken chart fails here.
+- **`deploy / k3d smoke`** creates the cluster, starts Compose, and deploys every chart with fixture data. It runs `task infra:up`, `k8s:up`, `k8s:secrets` and `k8s:deploy`, with `AUTH_DEV_LOGIN=true`. Then it runs `task k8s:test` (the GraphQL query, the `/ws` handshake and delivery, and core-api unreachable through the ingress) and `task k8s:policy-test`. Before `k8s:deploy`, it restores the core-api image build's Gradle cache from `core-api.yml`, so Maven Central's rate limit doesn't fail the build. Most of its time goes into building the images, so it runs only on changes to those paths and nightly.
 
 ## Tilt
 
@@ -103,14 +112,14 @@ Tilt applies the rendered manifests itself, not as Helm releases. Use one way at
 | Path | What |
 | --- | --- |
 | `k3d/traefik.yaml` | Traefik settings (`HelmChartConfig`): the web entrypoint's 1 h idle timeout |
-| `k3d/cluster.yaml` | Cluster config: one server, port 80 → Traefik, registry `audionekt-registry` (host `localhost:5111`), network `k3d-audionekt` |
+| `k3d/cluster.yaml` | Cluster config: the pinned k3s image (the Kubernetes version `task k8s:lint` validates against), one server, port 80 → Traefik, registry `audionekt-registry` (host `localhost:5111`), network `k3d-audionekt` |
 | `helm/network-policies` | The namespace's NetworkPolicies |
 | `tilt/bff.Dockerfile` | The BFF's dev image for Tilt's live update |
 | `helm/audionekt-lib` | Library chart: labels, ServiceAccount, ConfigMap, Service, Deployment, Ingress, and the pod spec for Jobs |
 | `helm/core-api`, `helm/bff`, `helm/martin`, `helm/realtime`, `helm/ingestion` | One chart per service; their `values.yaml` are the local settings |
 | `scripts/` | What the `k8s:*` and `infra:up` tasks run |
 | `compose.k3d-linux.yml` | Linux only: also publishes the stateful services on the k3d network's gateway |
-| `tests/` | `charts.sh` (`task k8s:lint`), `k8s-smoke.sh` (`task k8s:test`) and `policy-test.sh` (`task k8s:policy-test`) |
+| `tests/` | `charts.sh` and `kubeconform.sh` (`task k8s:lint`), `k8s-smoke.sh` (`task k8s:test`) and `policy-test.sh` (`task k8s:policy-test`) |
 
 Every chart gets:
 - **Its own ServiceAccount**, with no API token mounted. Istio identities attach to these in Phase 10.
