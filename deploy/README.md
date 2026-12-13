@@ -69,7 +69,7 @@ Two replicas behind the `realtime` Service. They share the `realtime.notificatio
 `.github/workflows/deploy.yml` runs when a PR or a push to `main` touches `deploy/`, the `Tiltfile` or the workflow. It also runs nightly on `main`, because a service change can break the cluster without touching any of those. When skipped, the jobs still report under their names.
 
 - **`deploy / lint`** runs `task k8s:lint`'s two scripts. `charts.sh` runs `helm lint --strict` and the chart rules. `kubeconform.sh` validates every rendered chart and `k3d/traefik.yaml` against the Kubernetes version of the k3s image pinned in `k3d/cluster.yaml`. A broken chart fails here.
-- **`deploy / k3d smoke`** creates the cluster, starts Compose, and deploys every chart with fixture data. It runs `task infra:up`, `k8s:up`, `k8s:secrets` and `k8s:deploy`, with `AUTH_DEV_LOGIN=true`. Then it runs `task k8s:test` (the GraphQL query, the `/ws` handshake and delivery, and core-api unreachable through the ingress) and `task k8s:policy-test`. Most of its time goes into building the images, so it runs only on changes to those paths and nightly.
+- **`deploy / k3d smoke`** creates the cluster, starts Compose, and deploys every chart with fixture data. It runs `task infra:up`, `k8s:up`, `k8s:secrets` and `k8s:deploy`, with `AUTH_DEV_LOGIN=true`. Then it runs `task k8s:test` (the GraphQL query, the `/ws` handshake and delivery, and core-api unreachable through the ingress) and `task k8s:policy-test`. Before `k8s:deploy`, it restores the core-api image build's Gradle cache from `core-api.yml`, so Maven Central's rate limit doesn't fail the build. Most of its time goes into building the images, so it runs only on changes to those paths and nightly.
 
 ## Tilt
 

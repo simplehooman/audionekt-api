@@ -104,6 +104,19 @@ jobs:
       - run: task infra:up
       - run: task k8s:up
       - run: task k8s:secrets
+      # deploy.sh builds the images with the default builder. Seed its Gradle cache mount from
+      # core-api's image-build cache (core-api.yml) so the build doesn't download every
+      # dependency from Maven Central, which rate-limits shared runners (HTTP 429, #150).
+      - uses: actions/cache/restore@v6
+        with:
+          path: gradle-cache
+          key: core-api-image-gradle-amd64-${{ hashFiles('services/core-api/*.gradle.kts', 'services/core-api/gradle.properties', 'services/core-api/gradle/**') }}
+          restore-keys: core-api-image-gradle-amd64-
+      - uses: reproducible-containers/buildkit-cache-dance@v3.4.0
+        with:
+          cache-map: |
+            {"gradle-cache": "/root/.gradle"}
+          skip-extraction: true
       - run: task k8s:deploy
       - run: task k8s:test
       - run: task k8s:policy-test

@@ -2,6 +2,8 @@
 # Builds the core API, BFF, realtime and ingestion images, pushes them to the k3d registry and
 # installs every chart (`task k8s:deploy`). Run `task k8s:secrets` first.
 set -euo pipefail
+# So a failed image build inside $(build ...) stops the deploy.
+shopt -s inherit_errexit
 cd "$(dirname "$0")/../.."
 namespace=${K8S_NAMESPACE:-audionekt}
 registry=${K8S_REGISTRY:-localhost:5111}
