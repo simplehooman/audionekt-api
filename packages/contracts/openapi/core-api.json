@@ -1229,11 +1229,17 @@
           "name" : {
             "type" : "string"
           },
+          "sources" : {
+            "items" : {
+              "$ref" : "#/components/schemas/VenueSource"
+            },
+            "type" : "array"
+          },
           "url" : {
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "address", "id", "location", "name" ],
+        "required" : [ "address", "id", "location", "name", "sources" ],
         "type" : "object"
       },
       "VenueAddress" : {
@@ -1257,6 +1263,28 @@
             "type" : [ "string", "null" ]
           }
         },
+        "type" : "object"
+      },
+      "VenueSource" : {
+        "properties" : {
+          "attribution" : {
+            "type" : "string"
+          },
+          "last_synced_at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "license" : {
+            "type" : "string"
+          },
+          "source" : {
+            "type" : "string"
+          },
+          "source_id" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "attribution", "last_synced_at", "license", "source", "source_id" ],
         "type" : "object"
       },
       "VenueSummary" : {
@@ -3297,7 +3325,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "A venue",
+        "summary" : "A venue with its sources, licenses and attribution",
         "tags" : [ "events" ]
       }
     },

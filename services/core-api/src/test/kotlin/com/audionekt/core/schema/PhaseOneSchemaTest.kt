@@ -89,6 +89,15 @@ class PhaseOneSchemaTest : IntegrationTest() {
     }
 
     @Test
+    fun `venue sources reject a duplicate source id and unknown source`() {
+        val venue = insertVenue("tm-v1", -87.6584, 41.9497, name = "Metro")
+        insertVenueSource(venue, "osm", "node/1")
+        assertThrows<DuplicateKeyException> { insertVenueSource(venue, "osm", "node/1") }
+        insertVenueSource(venue, "overture", "node/1")
+        assertThrows<DataIntegrityViolationException> { insertVenueSource(venue, "eventbrite", "e-1") }
+    }
+
+    @Test
     fun `enum-like columns reject unknown values`() {
         val venue = insertVenue("tm-v", -87.6298, 41.8781)
         assertThrows<DataIntegrityViolationException> { insertShow(venue, "tm-s", status = "onsale") }
@@ -233,6 +242,21 @@ class PhaseOneSchemaTest : IntegrationTest() {
             VALUES (:place, :source, :sourceId, 'ODbL-1.0', '© OpenStreetMap contributors', '{}'::jsonb, now())
             """,
         ).param("place", place)
+        .param("source", source)
+        .param("sourceId", sourceId)
+        .update()
+
+    private fun insertVenueSource(
+        venue: UUID,
+        source: String,
+        sourceId: String,
+    ) = jdbc
+        .sql(
+            """
+            INSERT INTO venue_sources (venue_id, source, source_id, license, attribution, raw, last_synced_at)
+            VALUES (:venue, :source, :sourceId, 'ODbL-1.0', '© OpenStreetMap contributors', '{}'::jsonb, now())
+            """,
+        ).param("venue", venue)
         .param("source", source)
         .param("sourceId", sourceId)
         .update()

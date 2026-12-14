@@ -37,6 +37,20 @@ data class VenueAddress(
     val country: String?,
 )
 
+/** Provenance and attribution metadata for an upstream data source backing a venue. */
+data class VenueSource(
+    /** Upstream source key (for example, `ticketmaster`, `osm`, or `overture`). */
+    val source: String,
+    /** Stable identifier assigned by the upstream source. */
+    val sourceId: String,
+    /** Data license identifier (for example, `ODbL-1.0`). */
+    val license: String,
+    /** Required attribution text for the source. */
+    val attribution: String,
+    /** Timestamp when this source record was last synced. */
+    val lastSyncedAt: OffsetDateTime,
+)
+
 /** Full venue record returned by `/venues` endpoints. */
 data class Venue(
     /** Unique venue identifier. */
@@ -53,6 +67,8 @@ data class Venue(
     val imageUrl: String?,
     /** Metres from `near`; only when `near` is given. */
     @get:JsonInclude(JsonInclude.Include.NON_NULL) val distanceM: Double?,
+    /** Upstream data sources backing this venue, with license and attribution. */
+    val sources: List<VenueSource> = emptyList(),
 )
 
 /** Compact venue summary embedded inside a [Show]. */
@@ -176,6 +192,7 @@ class EventsRepository(
                     ).params(params)
                     .query { rs, _ -> venue(rs, rs.getDouble("distance_m")) }
                     .list()
+                    .withSources()
             return Cursor.page(rows, limit) { Cursor("distance", it.distanceM.toString(), it.id) }
         }
         Cursor.decode(cursor, "name")?.let {
@@ -189,6 +206,7 @@ class EventsRepository(
                 .params(params)
                 .query { rs, _ -> venue(rs, null) }
                 .list()
+                .withSources()
         return Cursor.page(rows, limit) { Cursor("name", it.name, it.id) }
     }
 
@@ -199,16 +217,48 @@ class EventsRepository(
                 .sql("SELECT $venueColumns FROM venues v WHERE v.id IN (:ids)")
                 .param("ids", ids)
                 .query { rs, _ -> venue(rs, null) }
-                .list(),
+                .list()
+                .withSources(),
         ) { it.id }
 
-    fun venue(id: UUID): Venue? =
-        jdbc
-            .sql("SELECT $venueColumns FROM venues v WHERE v.id = :id")
-            .param("id", id)
-            .query { rs, _ -> venue(rs, null) }
-            .optional()
-            .orElse(null)
+    fun venue(id: UUID): Venue? {
+        val found =
+            jdbc
+                .sql("SELECT $venueColumns FROM venues v WHERE v.id = :id")
+                .param("id", id)
+                .query { rs, _ -> venue(rs, null) }
+                .optional()
+                .orElse(null) ?: return null
+        return found.copy(sources = venueSources(listOf(id))[id].orEmpty())
+    }
+
+    /** Sources of each venue in [ids], sorted by source and source id; one query. */
+    private fun venueSources(ids: Collection<UUID>): Map<UUID, List<VenueSource>> {
+        if (ids.isEmpty()) return emptyMap()
+        return jdbc
+            .sql(
+                """
+                SELECT venue_id, source, source_id, license, attribution, last_synced_at
+                FROM venue_sources WHERE venue_id IN (:ids) ORDER BY venue_id, source, source_id
+                """,
+            ).param("ids", ids)
+            .query { rs, _ ->
+                rs.getObject("venue_id", UUID::class.java) to
+                    VenueSource(
+                        rs.getString("source"),
+                        rs.getString("source_id"),
+                        rs.getString("license"),
+                        rs.getString("attribution"),
+                        rs.getObject("last_synced_at", OffsetDateTime::class.java),
+                    )
+            }.list()
+            .groupBy({ it.first }, { it.second })
+    }
+
+    private fun List<Venue>.withSources(): List<Venue> {
+        val byVenue = venueSources(map { it.id })
+        return map { it.copy(sources = byVenue[it.id].orEmpty()) }
+    }
 
     /**
      * Shows [viewer] may see. Area filters and distance use the point they may see, never a

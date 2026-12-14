@@ -776,7 +776,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** A venue */
+        /** A venue with its sources, licenses and attribution */
         get: operations["venue"];
         put?: never;
         post?: never;
@@ -1231,6 +1231,7 @@ export interface components {
             image_url?: string | null;
             location: components["schemas"]["LatLng"];
             name: string;
+            sources: components["schemas"]["VenueSource"][];
             url?: string | null;
         };
         VenueAddress: {
@@ -1240,6 +1241,14 @@ export interface components {
             line2?: string | null;
             postal_code?: string | null;
             state?: string | null;
+        };
+        VenueSource: {
+            attribution: string;
+            /** Format: date-time */
+            last_synced_at: string;
+            license: string;
+            source: string;
+            source_id: string;
         };
         VenueSummary: {
             /** Format: uuid */

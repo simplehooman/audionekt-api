@@ -78,7 +78,7 @@ class EventsController(
     }
 
     @GetMapping("/venues/{id}")
-    @Operation(summary = "A venue")
+    @Operation(summary = "A venue with its sources, licenses and attribution")
     fun venue(
         @PathVariable id: UUID,
     ): Venue = repository.venue(id) ?: throw NotFoundException("no venue $id")
