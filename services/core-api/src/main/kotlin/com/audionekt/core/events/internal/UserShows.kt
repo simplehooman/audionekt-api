@@ -144,6 +144,7 @@ data class Waiver(
 @Service
 class UserShowsService(
     private val repository: UserShowsRepository,
+    private val venueClaims: VenueClaimsRepository,
     private val users: UsersApi,
     private val places: PlacesApi,
     private val flags: FeatureFlags,
@@ -159,16 +160,35 @@ class UserShowsService(
     fun mine(
         cursor: String?,
         limit: Int,
-    ): Page<HostedShow> = repository.hostedBy(requireFlag(users.requireCurrentUser()).id, cursor, limit)
+    ): Page<HostedShow> {
+        val host = users.requireCurrentUser()
+        val diy = hasFlag(Flag.DIY_SHOWS, host)
+        val venue = hasFlag(Flag.VENUE_SHOWS, host)
+        if (!diy && !venue) throw NotFoundException("not found")
+        return repository.hostedBy(host.id, cursor, limit, includeDiy = diy, includeVerifiedVenue = venue)
+    }
 
     @Transactional
     fun create(request: CreateShowRequest): HostedShow {
-        val host = requireFlag(users.requireCurrentUser())
+        val host = users.requireCurrentUser()
+        val diy = hasFlag(Flag.DIY_SHOWS, host)
+        val venue = hasFlag(Flag.VENUE_SHOWS, host)
+        if (!diy && !venue) throw NotFoundException("not found")
+        val private = request.location != null
+        val verified = !private && request.venueId != null && venueClaims.isManager(request.venueId, host.id)
+        if (verified) {
+            if (!venue) throw NotFoundException("not found")
+        } else {
+            if (!diy) throw NotFoundException("not found")
+        }
         val name = required(request.name, "name")
         val startsAt = required(request.startsAt, "starts_at")
-        val private = request.location != null
         if (private == (request.venueId != null)) throw invalidField("location", "give exactly one of venue_id and location")
         if (private) requireWaiver(request.waiverVersion)
+        val visibility = request.visibility ?: "public"
+        if (verified && visibility != "public") {
+            throw invalidField("visibility", "verified venue shows must be public")
+        }
         val values =
             values(
                 name = name,
@@ -177,12 +197,13 @@ class UserShowsService(
                 endsAt = request.endsAt,
                 venueId = request.venueId,
                 location = request.location,
-                visibility = request.visibility ?: "public",
+                visibility = visibility,
                 revealExactTo = request.revealExactTo ?: "nobody",
                 waiverVersion = request.waiverVersion.takeIf { private },
                 genre = request.genre,
                 performers = request.performers.orEmpty(),
                 ticketUrl = request.ticketUrl,
+                isVerifiedVenueShow = verified,
             )
         val id = repository.insert(host.id, values, jitter())
         return repository.find(id)!!
@@ -193,7 +214,8 @@ class UserShowsService(
         id: UUID,
         request: UpdateShowRequest,
     ): HostedShow {
-        val current = hosted(id)
+        val host = users.requireCurrentUser()
+        val current = hosted(id, host)
         if (current.status == "cancelled") throw conflict("this show is cancelled")
         if (request.venueId != null && request.location != null) {
             throw invalidField("location", "give at most one of venue_id and location")
@@ -205,6 +227,16 @@ class UserShowsService(
                 request.location != null -> null to request.location
                 else -> current.venue?.id to current.locationExact
             }
+        val verified = location == null && venueId != null && venueClaims.isManager(venueId, host.id)
+        if (verified) {
+            if (!hasFlag(Flag.VENUE_SHOWS, host)) throw NotFoundException("not found")
+        } else {
+            if (!hasFlag(Flag.DIY_SHOWS, host)) throw NotFoundException("not found")
+        }
+        val visibility = request.visibility ?: current.visibility
+        if (verified && visibility != "public") {
+            throw invalidField("visibility", "verified venue shows must be public")
+        }
         val newlyPrivate = request.location != null && current.locationExact == null
         if (newlyPrivate) requireWaiver(request.waiverVersion)
         val values =
@@ -215,13 +247,14 @@ class UserShowsService(
                 endsAt = request.endsAt.patch(current.endsAt),
                 venueId = venueId,
                 location = location,
-                visibility = request.visibility ?: current.visibility,
+                visibility = visibility,
                 revealExactTo = request.revealExactTo ?: current.revealExactTo,
                 waiverVersion = request.waiverVersion.takeIf { newlyPrivate },
                 genre = request.genre.patch(current.genre),
                 performers = request.performers ?: current.performers,
                 ticketUrl = request.ticketUrl.patch(current.ticketUrl),
                 startMustBeFuture = request.startsAt != null,
+                isVerifiedVenueShow = verified,
             )
         repository.update(id, values, jitter(), properties.jitterMinM, properties.jitterMaxM, properties.regenerateAfterM)
         return repository.find(id)!!
@@ -229,19 +262,32 @@ class UserShowsService(
 
     @Transactional
     fun cancel(id: UUID): HostedShow {
-        hosted(id)
+        hosted(id, users.requireCurrentUser())
         repository.cancel(id)
         return repository.find(id)!!
     }
 
     /** The caller's own user-created show; 404 for anything else, so other shows aren't revealed. */
-    private fun hosted(id: UUID): HostedShow {
-        val host = requireFlag(users.requireCurrentUser())
-        return repository.find(id)?.takeIf { it.hostUserId == host.id } ?: throw NotFoundException("no show $id")
+    private fun hosted(
+        id: UUID,
+        host: CurrentUser,
+    ): HostedShow {
+        val diy = hasFlag(Flag.DIY_SHOWS, host)
+        val venue = hasFlag(Flag.VENUE_SHOWS, host)
+        if (!diy && !venue) throw NotFoundException("not found")
+        val show = repository.find(id)?.takeIf { it.hostUserId == host.id } ?: throw NotFoundException("no show $id")
+        val allowed = if (show.isVerifiedVenueShow) venue else diy
+        if (!allowed) throw NotFoundException("no show $id")
+        return show
     }
 
+    private fun hasFlag(
+        flag: Flag,
+        user: CurrentUser,
+    ): Boolean = flags.isEnabled(flag, FlagUser(user.id, user.isAdmin))
+
     private fun requireFlag(user: CurrentUser?): CurrentUser {
-        if (user == null || !flags.isEnabled(Flag.DIY_SHOWS, FlagUser(user.id, user.isAdmin))) throw NotFoundException("not found")
+        if (user == null || !hasFlag(Flag.DIY_SHOWS, user)) throw NotFoundException("not found")
         return user
     }
 
@@ -265,6 +311,7 @@ class UserShowsService(
         performers: List<String>,
         ticketUrl: String?,
         startMustBeFuture: Boolean = true,
+        isVerifiedVenueShow: Boolean = false,
     ): UserShowValues {
         val title = name.trim()
         if (title.isEmpty() || title.length > NAME_MAX) throw invalidField("name", "name must be 1–$NAME_MAX characters")
@@ -322,6 +369,7 @@ class UserShowsService(
             visibility = visibility,
             revealExactTo = revealExactTo,
             waiverVersion = waiverVersion,
+            isVerifiedVenueShow = isVerifiedVenueShow,
         )
     }
 

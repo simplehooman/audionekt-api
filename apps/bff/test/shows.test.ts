@@ -67,6 +67,7 @@ function hosted(id: string, extra: Partial<Schemas["HostedShow"]> = {}): Schemas
     waiver_accepted_at: isPrivate ? "2030-01-01T00:00:00Z" : null,
     created_at: "2030-01-01T00:00:00Z",
     updated_at: "2030-01-01T00:00:00Z",
+    is_verified_venue_show: false,
     ...extra,
   };
 }
@@ -94,6 +95,7 @@ function publicShow(id: string, viewer: string | undefined, status = "scheduled"
     venue: show.venue,
     location: id === PRIVATE_SHOW ? (exact ? EXACT : PUBLIC_POINT) : VENUE_POINT,
     location_precision: exact ? "exact" : "approximate",
+    is_verified_venue_show: show.is_verified_venue_show,
   };
 }
 

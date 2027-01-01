@@ -44,7 +44,14 @@ function placeDetail(id: string, extra: Partial<Schemas["PlaceDetail"]> = {}): S
   return { ...place(id), metro: "chicago", description: "Vinyl", claimed_at: "2030-01-02T00:00:00Z", ...extra };
 }
 
-const venue: Schemas["Venue"] = { id: VENUE, name: "Empty Bottle", location: POINT, address: { city: "Chicago" }, sources: [] };
+const venue: Schemas["Venue"] = {
+  id: VENUE,
+  name: "Empty Bottle",
+  location: POINT,
+  address: { city: "Chicago" },
+  sources: [],
+  is_managed_by_viewer: false,
+};
 
 const show: Schemas["Show"] = {
   id: SHOW,
@@ -58,6 +65,7 @@ const show: Schemas["Show"] = {
   venue: { id: VENUE, name: "Empty Bottle", location: POINT },
   location: POINT,
   location_precision: "exact",
+  is_verified_venue_show: false,
 };
 
 function submission(extra: Partial<Schemas["PlaceSubmission"]> = {}): Schemas["PlaceSubmission"] {

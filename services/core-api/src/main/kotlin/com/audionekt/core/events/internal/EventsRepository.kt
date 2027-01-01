@@ -16,8 +16,9 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeParseException
 import java.util.UUID
 
-/** Venue reads (`has_upcoming_shows`) count only listed shows, like the venue tiles. */
-private const val PUBLIC_SOURCE = "s.source <> 'user'"
+/** Venue reads (`has_upcoming_shows`) count listed shows, plus verified venue shows when `venue-shows` is on. */
+private fun publicSource(includeVerifiedVenueShows: Boolean): String =
+    if (includeVerifiedVenueShows) "(s.source <> 'user' OR s.is_verified_venue_show)" else "s.source <> 'user'"
 
 val STATUSES = setOf("scheduled", "postponed", "rescheduled", "cancelled")
 
@@ -69,6 +70,12 @@ data class Venue(
     @get:JsonInclude(JsonInclude.Include.NON_NULL) val distanceM: Double?,
     /** Upstream data sources backing this venue, with license and attribution. */
     val sources: List<VenueSource> = emptyList(),
+    /** Set by the venue's managers. */
+    val description: String? = null,
+    /** When a claim on it was first approved; null while nobody manages it. */
+    val claimedAt: OffsetDateTime? = null,
+    /** Whether the current signed-in viewer is a manager of this venue. */
+    val isManagedByViewer: Boolean = false,
 )
 
 /** Compact venue summary embedded inside a [Show]. */
@@ -124,6 +131,8 @@ data class Show(
     val endsAt: OffsetDateTime?,
     /** Metres from `near` to [location]; only when `near` is given. */
     @get:JsonInclude(JsonInclude.Include.NON_NULL) val distanceM: Double?,
+    /** True when posted by a verified manager of [venue] under the `venue-shows` flag. */
+    val isVerifiedVenueShow: Boolean = false,
 )
 
 /** Filters for show lists. */
@@ -147,13 +156,14 @@ class EventsRepository(
     private val venueColumns =
         """
         v.id, v.name, ST_Y(v.location::geometry) AS lat, ST_X(v.location::geometry) AS lng,
-        v.address_line1, v.address_line2, v.city, v.state, v.postal_code, v.country, v.url, v.image_url
+        v.address_line1, v.address_line2, v.city, v.state, v.postal_code, v.country, v.url, v.image_url,
+        v.description, v.claimed_at
         """
 
     private fun showColumns(viewer: ViewerSql) =
         """
         s.id, s.name, s.starts_at, s.local_date, s.timezone, s.time_tba, s.status, s.genre, s.sub_genre,
-        s.performers, s.ticket_url, s.image_url, s.host_user_id, s.description, s.ends_at,
+        s.performers, s.ticket_url, s.image_url, s.host_user_id, s.description, s.ends_at, s.is_verified_venue_show,
         v.id AS venue_id, v.name AS venue_name, ST_Y(v.location::geometry) AS venue_lat, ST_X(v.location::geometry) AS venue_lng,
         ST_Y(${viewer.point}::geometry) AS lat, ST_X(${viewer.point}::geometry) AS lng, ${viewer.exact} AS exact
         """
@@ -166,6 +176,8 @@ class EventsRepository(
         cursor: String?,
         limit: Int,
         now: OffsetDateTime = OffsetDateTime.now(ZoneOffset.UTC),
+        viewerId: UUID? = null,
+        includeVerifiedVenueShows: Boolean = false,
     ): Page<Venue> {
         val params = mutableMapOf<String, Any>("limit" to limit + 1)
         val where = mutableListOf("TRUE")
@@ -174,7 +186,7 @@ class EventsRepository(
             params["upcoming_now"] = now
             val upcoming =
                 "EXISTS (SELECT 1 FROM shows s WHERE s.venue_id = v.id AND ${TimeWindow.notBefore("s", "upcoming_now")} " +
-                    "AND s.status <> 'cancelled' AND $PUBLIC_SOURCE)"
+                    "AND s.status <> 'cancelled' AND ${publicSource(includeVerifiedVenueShows)})"
             where += if (it) upcoming else "NOT $upcoming"
         }
         if (area is Area.Near) {
@@ -192,7 +204,7 @@ class EventsRepository(
                     ).params(params)
                     .query { rs, _ -> venue(rs, rs.getDouble("distance_m")) }
                     .list()
-                    .withSources()
+                    .enrich(viewerId)
             return Cursor.page(rows, limit) { Cursor("distance", it.distanceM.toString(), it.id) }
         }
         Cursor.decode(cursor, "name")?.let {
@@ -206,11 +218,14 @@ class EventsRepository(
                 .params(params)
                 .query { rs, _ -> venue(rs, null) }
                 .list()
-                .withSources()
+                .enrich(viewerId)
         return Cursor.page(rows, limit) { Cursor("name", it.name, it.id) }
     }
 
-    fun venuesByIds(ids: List<UUID>): List<Venue> =
+    fun venuesByIds(
+        ids: List<UUID>,
+        viewerId: UUID? = null,
+    ): List<Venue> =
         Ids.ordered(
             ids,
             jdbc
@@ -218,10 +233,13 @@ class EventsRepository(
                 .param("ids", ids)
                 .query { rs, _ -> venue(rs, null) }
                 .list()
-                .withSources(),
+                .enrich(viewerId),
         ) { it.id }
 
-    fun venue(id: UUID): Venue? {
+    fun venue(
+        id: UUID,
+        viewerId: UUID? = null,
+    ): Venue? {
         val found =
             jdbc
                 .sql("SELECT $venueColumns FROM venues v WHERE v.id = :id")
@@ -229,7 +247,8 @@ class EventsRepository(
                 .query { rs, _ -> venue(rs, null) }
                 .optional()
                 .orElse(null) ?: return null
-        return found.copy(sources = venueSources(listOf(id))[id].orEmpty())
+        val managed = viewerId?.let { managedVenueIds(it, listOf(id)) }.orEmpty()
+        return found.copy(sources = venueSources(listOf(id))[id].orEmpty(), isManagedByViewer = id in managed)
     }
 
     /** Sources of each venue in [ids], sorted by source and source id; one query. */
@@ -255,9 +274,26 @@ class EventsRepository(
             .groupBy({ it.first }, { it.second })
     }
 
-    private fun List<Venue>.withSources(): List<Venue> {
-        val byVenue = venueSources(map { it.id })
-        return map { it.copy(sources = byVenue[it.id].orEmpty()) }
+    /** Subset of [ids] managed by [userId]; one batched query. */
+    private fun managedVenueIds(
+        userId: UUID,
+        ids: Collection<UUID>,
+    ): Set<UUID> {
+        if (ids.isEmpty()) return emptySet()
+        return jdbc
+            .sql("SELECT venue_id FROM venue_managers WHERE user_id = :user_id AND venue_id IN (:ids)")
+            .param("user_id", userId)
+            .param("ids", ids)
+            .query { rs, _ -> rs.getObject("venue_id", UUID::class.java) }
+            .set()
+    }
+
+    private fun List<Venue>.enrich(viewerId: UUID?): List<Venue> {
+        if (isEmpty()) return this
+        val ids = map { it.id }
+        val byVenue = venueSources(ids)
+        val managed = viewerId?.let { managedVenueIds(it, ids) }.orEmpty()
+        return map { it.copy(sources = byVenue[it.id].orEmpty(), isManagedByViewer = it.id in managed) }
     }
 
     /**
@@ -391,6 +427,8 @@ class EventsRepository(
         rs.getString("url"),
         rs.getString("image_url"),
         distance,
+        description = rs.getString("description"),
+        claimedAt = rs.getObject("claimed_at", OffsetDateTime::class.java),
     )
 
     private fun show(
@@ -421,6 +459,7 @@ class EventsRepository(
             rs.getString("description"),
             rs.getObject("ends_at", OffsetDateTime::class.java),
             distance,
+            rs.getBoolean("is_verified_venue_show"),
         )
     }
 

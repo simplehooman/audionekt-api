@@ -20,6 +20,7 @@ function venue(id: string, name: string, extra: Partial<Schemas["Venue"]> = {}):
     url: `https://tickets.example/${id}`,
     image_url: null,
     sources: [],
+    is_managed_by_viewer: false,
     ...extra,
   };
 }
@@ -41,6 +42,7 @@ function show(id: string, venueId: string, extra: Partial<Schemas["Show"]> = {})
     venue: { id: venueId, name: `Venue ${venueId.slice(-1)}`, location: { lat: 41.9, lng: -87.7 } },
     location: { lat: 41.9, lng: -87.7 },
     location_precision: "exact",
+    is_verified_venue_show: false,
     ...extra,
   };
 }

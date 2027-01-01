@@ -61,19 +61,22 @@ class EventsController(
         )
         @RequestParam(required = false) ids: List<String>?,
     ): Page<Venue> {
+        val viewer = viewers.current()
         Ids.parse(ids, "ids")?.let {
             Ids.alone(
                 "ids",
                 areaParams(near, radiusM, bbox, neighborhood, metro) +
                     mapOf("has_upcoming_shows" to hasUpcomingShows, "limit" to limit, "cursor" to cursor),
             )
-            return Page(repository.venuesByIds(it), null)
+            return Page(repository.venuesByIds(it, viewer.userId), null)
         }
         return repository.venues(
             places.resolveArea(AreaParams(near, radiusM, bbox, neighborhood, metro)),
             hasUpcomingShows,
             cursor,
             Limit.of(limit),
+            viewerId = viewer.userId,
+            includeVerifiedVenueShows = viewer.venueShows,
         )
     }
 
@@ -81,7 +84,7 @@ class EventsController(
     @Operation(summary = "A venue with its sources, licenses and attribution")
     fun venue(
         @PathVariable id: UUID,
-    ): Venue = repository.venue(id) ?: throw NotFoundException("no venue $id")
+    ): Venue = repository.venue(id, viewers.current().userId) ?: throw NotFoundException("no venue $id")
 
     @GetMapping("/venues/{id}/shows")
     @Operation(

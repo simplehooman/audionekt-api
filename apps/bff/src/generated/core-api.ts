@@ -217,7 +217,7 @@ export interface paths {
         options?: never;
         head?: never;
         /** Edit the signed-in user's profile */
-        patch: operations["update_1"];
+        patch: operations["update_2"];
         trace?: never;
     };
     "/me/claims": {
@@ -228,7 +228,7 @@ export interface paths {
             cookie?: never;
         };
         /** My place claims, newest first */
-        get: operations["myClaims"];
+        get: operations["myClaims_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -377,6 +377,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/venue-claims": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My venue claims, newest first */
+        get: operations["myClaims"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/metros": {
         parameters: {
             query?: never;
@@ -470,7 +487,7 @@ export interface paths {
             cookie?: never;
         };
         /** Admin: pending claims, oldest first */
-        get: operations["pendingClaims"];
+        get: operations["pendingClaims_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -489,7 +506,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Admin: approve a claim, making the claimant a manager */
-        post: operations["approveClaim"];
+        post: operations["approveClaim_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -506,7 +523,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Admin: reject a claim with a note */
-        post: operations["rejectClaim"];
+        post: operations["rejectClaim_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -599,7 +616,7 @@ export interface paths {
         options?: never;
         head?: never;
         /** Edit a place: managers change description, website, phone and address lines; admins also name, category and location */
-        patch: operations["update"];
+        patch: operations["update_1"];
         trace?: never;
     };
     "/places/{id}/claims": {
@@ -612,7 +629,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Claim a place you run; one pending claim per place (409) */
-        post: operations["claim"];
+        post: operations["claim_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -769,6 +786,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/venues/claims/pending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin: pending venue claims, oldest first */
+        get: operations["pendingClaims"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/venues/claims/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admin: approve a venue claim, making the claimant a manager */
+        post: operations["approveClaim"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/venues/claims/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admin: reject a venue claim with a note */
+        post: operations["rejectClaim"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/venues/{id}": {
         parameters: {
             query?: never;
@@ -780,6 +848,24 @@ export interface paths {
         get: operations["venue"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit a venue: managers change description, website and address lines; admins also name and location */
+        patch: operations["update"];
+        trace?: never;
+    };
+    "/venues/{id}/claims": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Claim a venue you run; one pending claim per venue (409) */
+        post: operations["claim"];
         delete?: never;
         options?: never;
         head?: never;
@@ -881,6 +967,7 @@ export interface components {
             host_user_id: string;
             /** Format: uuid */
             id: string;
+            is_verified_venue_show: boolean;
             /** Format: date */
             local_date: string;
             location_exact?: components["schemas"]["LatLng"] | null;
@@ -1014,6 +1101,10 @@ export interface components {
         };
         PageVenue: {
             items: components["schemas"]["Venue"][];
+            next_cursor?: string | null;
+        };
+        PageVenueClaim: {
+            items: components["schemas"]["VenueClaim"][];
             next_cursor?: string | null;
         };
         PlaceClaim: {
@@ -1159,6 +1250,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             image_url?: string | null;
+            is_verified_venue_show: boolean;
             /** Format: date */
             local_date: string;
             location: components["schemas"]["LatLng"];
@@ -1224,11 +1316,15 @@ export interface components {
         };
         Venue: {
             address: components["schemas"]["VenueAddress"];
+            /** Format: date-time */
+            claimed_at?: string | null;
+            description?: string | null;
             /** Format: double */
             distance_m?: number | null;
             /** Format: uuid */
             id: string;
             image_url?: string | null;
+            is_managed_by_viewer: boolean;
             location: components["schemas"]["LatLng"];
             name: string;
             sources: components["schemas"]["VenueSource"][];
@@ -1241,6 +1337,31 @@ export interface components {
             line2?: string | null;
             postal_code?: string | null;
             state?: string | null;
+        };
+        VenueClaim: {
+            /** Format: uuid */
+            claimant_id: string;
+            /** Format: date-time */
+            created_at: string;
+            evidence: string;
+            /** Format: uuid */
+            id: string;
+            review_note?: string | null;
+            /** Format: date-time */
+            reviewed_at?: string | null;
+            /** Format: uuid */
+            reviewer_id?: string | null;
+            status: string;
+            /** Format: date-time */
+            updated_at: string;
+            /** Format: uuid */
+            venue_id: string;
+        };
+        VenueClaimRequest: {
+            evidence?: string | null;
+        };
+        VenueReviewRequest: {
+            note?: string | null;
         };
         VenueSource: {
             attribution: string;
@@ -1255,6 +1376,14 @@ export interface components {
             id: string;
             location: components["schemas"]["LatLng"];
             name: string;
+        };
+        VenueUpdateRequest: {
+            address_line1?: string | null;
+            address_line2?: string | null;
+            description?: string | null;
+            location?: components["schemas"]["LatLng"] | null;
+            name?: string | null;
+            website?: string | null;
         };
         Waiver: {
             url: string;
@@ -1605,7 +1734,7 @@ export interface operations {
             };
         };
     };
-    update_1: {
+    update_2: {
         parameters: {
             query?: never;
             header: {
@@ -1632,7 +1761,7 @@ export interface operations {
             };
         };
     };
-    myClaims: {
+    myClaims_1: {
         parameters: {
             query?: {
                 /** @description 1 to 200, default 50 */
@@ -1872,6 +2001,31 @@ export interface operations {
             };
         };
     };
+    myClaims: {
+        parameters: {
+            query?: {
+                /** @description 1 to 200, default 50 */
+                limit?: number;
+                /** @description next_cursor of the previous page */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageVenueClaim"];
+                };
+            };
+        };
+    };
     metros: {
         parameters: {
             query: {
@@ -2003,7 +2157,7 @@ export interface operations {
             };
         };
     };
-    pendingClaims: {
+    pendingClaims_1: {
         parameters: {
             query?: {
                 /** @description 1 to 200, default 50 */
@@ -2028,7 +2182,7 @@ export interface operations {
             };
         };
     };
-    approveClaim: {
+    approveClaim_1: {
         parameters: {
             query?: never;
             header: {
@@ -2057,7 +2211,7 @@ export interface operations {
             };
         };
     };
-    rejectClaim: {
+    rejectClaim_1: {
         parameters: {
             query?: never;
             header: {
@@ -2218,7 +2372,7 @@ export interface operations {
             };
         };
     };
-    update: {
+    update_1: {
         parameters: {
             query?: never;
             header: {
@@ -2247,7 +2401,7 @@ export interface operations {
             };
         };
     };
-    claim: {
+    claim_1: {
         parameters: {
             query?: never;
             header: {
@@ -2552,6 +2706,89 @@ export interface operations {
             };
         };
     };
+    pendingClaims: {
+        parameters: {
+            query?: {
+                /** @description 1 to 200, default 50 */
+                limit?: number;
+                /** @description next_cursor of the previous page */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageVenueClaim"];
+                };
+            };
+        };
+    };
+    approveClaim: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["VenueReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VenueClaim"];
+                };
+            };
+        };
+    };
+    rejectClaim: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VenueReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VenueClaim"];
+                };
+            };
+        };
+    };
     venue: {
         parameters: {
             query?: never;
@@ -2570,6 +2807,64 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Venue"];
+                };
+            };
+        };
+    };
+    update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VenueUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Venue"];
+                };
+            };
+        };
+    };
+    claim: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be 'bff' for state-changing requests (ADR-0006) */
+                "X-Audionekt-Client": "bff";
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VenueClaimRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VenueClaim"];
                 };
             };
         };

@@ -60,6 +60,8 @@ data class HostedShow(
     val createdAt: OffsetDateTime,
     /** When the show last changed. */
     val updatedAt: OffsetDateTime,
+    /** True when posted by a verified manager of [venue] under the `venue-shows` flag. */
+    val isVerifiedVenueShow: Boolean = false,
 )
 
 /** Everything a create or update writes, already validated. */
@@ -79,6 +81,8 @@ data class UserShowValues(
     val revealExactTo: String,
     /** Set when the host accepts the waiver in this request; otherwise the stored one is kept. */
     val waiverVersion: String?,
+    /** True when posted by a verified manager of [venueId]. */
+    val isVerifiedVenueShow: Boolean = false,
 )
 
 /** A fresh jitter: [distanceM] metres from the exact point on bearing [azimuth] (radians). */
@@ -95,7 +99,7 @@ class UserShowsRepository(
         """
         s.id, s.host_user_id, s.name, s.description, s.starts_at, s.ends_at, s.local_date, s.timezone, s.status, s.genre,
         s.performers, s.ticket_url, s.visibility, s.reveal_exact_to, s.waiver_version, s.waiver_accepted_at,
-        s.created_at, s.updated_at,
+        s.is_verified_venue_show, s.created_at, s.updated_at,
         v.id AS venue_id, v.name AS venue_name, ST_Y(v.location::geometry) AS venue_lat, ST_X(v.location::geometry) AS venue_lng,
         ST_Y(s.location_exact::geometry) AS exact_lat, ST_X(s.location_exact::geometry) AS exact_lng,
         ST_Y(s.location_public::geometry) AS public_lat, ST_X(s.location_public::geometry) AS public_lng
@@ -115,8 +119,17 @@ class UserShowsRepository(
         hostUserId: UUID,
         cursor: String?,
         limit: Int,
+        includeDiy: Boolean = true,
+        includeVerifiedVenue: Boolean = false,
     ): Page<HostedShow> {
         val params = mutableMapOf<String, Any>("host" to hostUserId, "limit" to limit + 1)
+        val kind =
+            when {
+                includeDiy && includeVerifiedVenue -> "TRUE"
+                includeVerifiedVenue -> "s.is_verified_venue_show"
+                includeDiy -> "NOT s.is_verified_venue_show"
+                else -> "FALSE"
+            }
         var after = ""
         Cursor.decode(cursor, "starts_at")?.let {
             after = "AND (s.starts_at, s.id) < (:cursor_starts_at, :cursor_id)"
@@ -132,7 +145,8 @@ class UserShowsRepository(
             jdbc
                 .sql(
                     "SELECT $columns FROM shows s LEFT JOIN venues v ON v.id = s.venue_id " +
-                        "WHERE s.source = 'user' AND s.host_user_id = :host $after ORDER BY s.starts_at DESC, s.id DESC LIMIT :limit",
+                        "WHERE s.source = 'user' AND s.host_user_id = :host AND $kind $after " +
+                        "ORDER BY s.starts_at DESC, s.id DESC LIMIT :limit",
                 ).params(params)
                 .query { rs, _ -> hosted(rs) }
                 .list()
@@ -158,13 +172,14 @@ class UserShowsRepository(
                 INSERT INTO shows (
                     source, host_user_id, venue_id, name, description, starts_at, ends_at, local_date, timezone, genre,
                     performers, ticket_url, visibility, reveal_exact_to, location_exact, location_public,
-                    waiver_version, waiver_accepted_at
+                    waiver_version, waiver_accepted_at, is_verified_venue_show
                 )
                 VALUES (
                     'user', :host, :venue_id, :name, :description, :starts_at, :ends_at, :local_date, :timezone, :genre,
                     :performers, :ticket_url, :visibility, :reveal_exact_to, $EXACT,
                     ST_Project($EXACT, :jitter_m, :azimuth),
-                    :waiver_version, CASE WHEN CAST(:waiver_version AS text) IS NOT NULL THEN now() END
+                    :waiver_version, CASE WHEN CAST(:waiver_version AS text) IS NOT NULL THEN now() END,
+                    :is_verified_venue_show
                 )
                 RETURNING id
                 """,
@@ -207,6 +222,7 @@ class UserShowsRepository(
                     location_exact = $EXACT,
                     waiver_version = coalesce(CAST(:waiver_version AS text), waiver_version),
                     waiver_accepted_at = CASE WHEN CAST(:waiver_version AS text) IS NOT NULL THEN now() ELSE waiver_accepted_at END,
+                    is_verified_venue_show = :is_verified_venue_show,
                     updated_at = now()
                 WHERE id = :id
                 """,
@@ -249,6 +265,7 @@ class UserShowsRepository(
             .param("jitter_m", jitter.distanceM)
             .param("azimuth", jitter.azimuth)
             .param("waiver_version", values.waiverVersion, Types.VARCHAR)
+            .param("is_verified_venue_show", values.isVerifiedVenueShow)
 
     private fun hosted(rs: ResultSet): HostedShow {
         @Suppress("UNCHECKED_CAST")
@@ -279,6 +296,7 @@ class UserShowsRepository(
             waiverAcceptedAt = rs.getObject("waiver_accepted_at", OffsetDateTime::class.java),
             createdAt = rs.getObject("created_at", OffsetDateTime::class.java),
             updatedAt = rs.getObject("updated_at", OffsetDateTime::class.java),
+            isVerifiedVenueShow = rs.getBoolean("is_verified_venue_show"),
         )
     }
 

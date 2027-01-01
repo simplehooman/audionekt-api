@@ -27,6 +27,9 @@ enum class Flag(
 ) {
     /** User-created (DIY) shows: create, edit, view (ADR-0008). */
     DIY_SHOWS("diy-shows"),
+
+    /** Verified venue shows posted by managers of claimed venues. */
+    VENUE_SHOWS("venue-shows"),
 }
 
 /** Who a flag is evaluated for: a signed-in user, or anonymous when null. */

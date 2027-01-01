@@ -47,6 +47,7 @@ function show(id: string): Schemas["Show"] {
     venue: null,
     location: POINT,
     location_precision: "exact",
+    is_verified_venue_show: false,
   };
 }
 
