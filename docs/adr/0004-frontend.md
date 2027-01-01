@@ -4,7 +4,7 @@
 
 ## Decision
 
-Next.js + React + TypeScript, Apollo Client over GraphQL, MapLibre for every map. The frontend lives in its own repo and is not built until the API phases and the Brytemode Advisor gate are done (see [roadmap](../roadmap.md)).
+Next.js + React + TypeScript, Apollo Client over GraphQL, MapLibre for every map. The frontend lives in `simplehooman/audionekt-fe` and is not built until API phases 0–4 are complete and demoed (see [roadmap](../roadmap.md)).
 
 | Concern | Choice | Note |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ Next.js + React + TypeScript, Apollo Client over GraphQL, MapLibre for every map
 | Data | Apollo Client → GraphQL on the BFF | One schema the UI talks to; services stay REST/events behind it |
 | Maps | MapLibre GL, custom component | Built in-house; the hardest and most motivating component |
 | Tiles | Basemap: Protomaps PMTiles on Cloudflare R2. Data layers: Martin | Martin serves vector tiles straight from PostGIS views; tiles carry only public data and fuzzed points, never exact private locations |
-| UI kit | Brytemode design system | |
+| UI kit | Brytemode design system (`@simplehooman/brytemode`) | Only UI kit; missing components are added to Brytemode before Phase 5 screens need them |
 | Rich text | Tiptap | Chosen over Lexical |
 | Complex inputs | Nested and multi-select dropdowns, charts, tables | Showcase components |
 
