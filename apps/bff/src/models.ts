@@ -39,6 +39,8 @@ export type TaggedItem =
   | (PlaceModel & { __typename: "Place" });
 export type PlaceSubmissionModel = Schemas["PlaceSubmission"];
 export type PlaceClaimModel = Schemas["PlaceClaim"];
+/** Core API venue claim payload backing the GraphQL `VenueClaim` type. */
+export type VenueClaimModel = Schemas["VenueClaim"];
 /** `moderationQueue` has nothing of its own; its fields call the core API, which checks the viewer is an admin. */
 export type ModerationQueueModel = Record<string, never>;
 /** A notification as the core API stores it (`GET /me/notifications`). */

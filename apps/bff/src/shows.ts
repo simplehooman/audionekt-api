@@ -12,14 +12,16 @@ import { UUID } from "./loaders.ts";
 import type { HostedShowModel, ShowModel } from "./models.ts";
 import { invalidInput, notFound, resolveResult, unexpected, type Typed } from "./userErrors.ts";
 
-const FLAG = "diy-shows";
+const DIY_FLAG = "diy-shows";
+const VENUE_FLAG = "venue-shows";
 
-/** FeatureDisabled when the core API has user-created shows off for the viewer; signed out is a top-level error. */
+/** FeatureDisabled when the core API has both show-creation flags off for the viewer; signed out is a top-level error. */
 async function featureDisabled({ loaders }: Context): Promise<Typed<FeatureDisabled> | null> {
   const me = await loaders.me();
   if (!me) throw new GraphQLError("Sign in first", { extensions: { code: "UNAUTHENTICATED" } });
-  if (me.features[FLAG]) return null;
-  return { __typename: "FeatureDisabled", message: "User-created shows aren't available to you yet", feature: FLAG };
+  const flags = me.features as Record<string, boolean>;
+  if (flags[DIY_FLAG] || flags[VENUE_FLAG]) return null;
+  return { __typename: "FeatureDisabled", message: "User-created shows aren't available to you yet", feature: DIY_FLAG };
 }
 
 /**
@@ -86,6 +88,12 @@ export const showMutations: MutationResolvers = {
     });
     if (result.data) return asShow(result.data, context);
     if (result.response.status === 400) return invalidInput(result);
+    if (result.response.status === 404) {
+      const me = await context.loaders.me();
+      const flags = (me?.features ?? {}) as Record<string, boolean>;
+      const flag = flags[DIY_FLAG] ? VENUE_FLAG : DIY_FLAG;
+      return { __typename: "FeatureDisabled", message: "This show feature isn't available to you yet", feature: flag };
+    }
     return unexpected(result, context);
   },
 

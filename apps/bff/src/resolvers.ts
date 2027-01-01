@@ -26,6 +26,7 @@ import {
   type SavedItemModel,
   type ShowModel,
   type UserModel,
+  type VenueClaimModel,
   type VenueModel,
 } from "./models.ts";
 import { DateScalar, DateTimeScalar, GeoJSONScalar } from "./scalars.ts";
@@ -33,6 +34,7 @@ import { notificationMutations, notificationResolvers, notificationResultTypes, 
 import { placeMutations, placeResultTypes, savedItem } from "./places.ts";
 import { asShow, showMutations, showResultTypes } from "./shows.ts";
 import { socialMutations, socialResultTypes } from "./social.ts";
+import { venueMutations, venueResultTypes } from "./venues.ts";
 import { selectedFields, selects } from "./selection.ts";
 
 /** Fields of the venue summary embedded in every show; selecting only these needs no venue lookup. */
@@ -131,10 +133,11 @@ export const resolvers: Resolvers = {
     moderationQueue: () => ({}),
     clientConfig: (_parent, _args, { config }) => ({ realtimeUrl: config.realtimePublicUrl }),
   },
-  Mutation: { ...socialMutations, ...showMutations, ...placeMutations, ...notificationMutations },
+  Mutation: { ...socialMutations, ...showMutations, ...placeMutations, ...venueMutations, ...notificationMutations },
   ...socialResultTypes,
   ...showResultTypes,
   ...placeResultTypes,
+  ...venueResultTypes,
   ...notificationResultTypes,
   ...notificationResolvers,
   // The core API answers 403 to non-admins; that becomes a top-level FORBIDDEN.
@@ -148,6 +151,11 @@ export const resolvers: Resolvers = {
       if (first === 0) return emptyConnection<PlaceClaimModel>();
       const query = page(first, after, 50);
       return connection(unwrap(await coreApi.GET("/places/claims/pending", { params: { query } }), log));
+    },
+    venueClaims: async (_queue, { first, after }, { coreApi, log }) => {
+      if (first === 0) return emptyConnection<VenueClaimModel>();
+      const query = page(first, after, 50);
+      return connection(unwrap(await coreApi.GET("/venues/claims/pending", { params: { query } }), log));
     },
   },
   SavedItem: {
@@ -174,6 +182,14 @@ export const resolvers: Resolvers = {
     reviewedAt: ({ reviewed_at }) => reviewed_at ?? null,
     createdAt: ({ created_at }) => created_at,
   },
+  VenueClaim: {
+    status: moderationStatus,
+    venue: ({ venue_id }, _args, { loaders }) => loaders.venue.load(venue_id),
+    claimant: ({ claimant_id }, _args, { loaders }) => loaders.user.load(claimant_id),
+    reviewNote: ({ review_note }) => review_note ?? null,
+    reviewedAt: ({ reviewed_at }) => reviewed_at ?? null,
+    createdAt: ({ created_at }) => created_at,
+  },
   User: {
     ...profileFields,
     // Friends, requests and blocks embed a summary; the rest of the profile is one batched lookup.
@@ -195,7 +211,10 @@ export const resolvers: Resolvers = {
     homeMetro: ({ home_metro_id }, _args, { loaders }) => (home_metro_id ? loaders.metro.load(home_metro_id) : null),
     isAdmin: ({ is_admin }) => is_admin,
     createdAt: ({ created_at }) => created_at,
-    features: ({ features }) => ({ diyShows: features["diy-shows"] }),
+    features: ({ features }) => {
+      const flags = features as Record<string, boolean>;
+      return { diyShows: Boolean(flags["diy-shows"]), venueShows: Boolean(flags["venue-shows"]) };
+    },
     user: (me) => me,
     friends: async (_viewer, { first, after }, { coreApi, log }) => {
       if (first === 0) return emptyConnection<FriendModel>();
@@ -245,6 +264,10 @@ export const resolvers: Resolvers = {
       if (first === 0) return emptyConnection<PlaceClaimModel>();
       return connection(unwrap(await coreApi.GET("/me/claims", { params: { query: page(first, after, 50) } }), log));
     },
+    venueClaims: async (_viewer, { first, after }, { coreApi, log }) => {
+      if (first === 0) return emptyConnection<VenueClaimModel>();
+      return connection(unwrap(await coreApi.GET("/me/venue-claims", { params: { query: page(first, after, 50) } }), log));
+    },
     ...viewerNotificationFields,
   },
   Friend: {
@@ -285,6 +308,10 @@ export const resolvers: Resolvers = {
     address: (venue) => ("address" in venue ? venue.address : null),
     url: (venue) => ("url" in venue ? (venue.url ?? null) : null),
     imageUrl: (venue) => ("image_url" in venue ? (venue.image_url ?? null) : null),
+    description: (venue) => ("description" in venue ? (venue.description ?? null) : null),
+    sources: (venue) => ("sources" in venue ? (venue.sources ?? []) : []),
+    claimedAt: (venue) => ("claimed_at" in venue ? (venue.claimed_at ?? null) : null),
+    isManagedByViewer: (venue) => ("is_managed_by_viewer" in venue ? venue.is_managed_by_viewer : false),
     distanceM: distance,
     isSaved: ({ id }, _args, { loaders }) => loaders.isSaved.load({ type: "VENUE", id }),
     // The default window is batched across every venue being resolved (one core API call);
@@ -324,6 +351,7 @@ export const resolvers: Resolvers = {
     locationPrecision: ({ location_precision }) => location_precision.toUpperCase() as LocationPrecision,
     host: ({ host_user_id }, _args, { loaders }) => (host_user_id ? loaders.user.load(host_user_id) : null),
     isUserCreated: ({ host_user_id }) => host_user_id != null,
+    isVerifiedVenueShow: ({ is_verified_venue_show }) => is_verified_venue_show,
     description: ({ description }) => description ?? null,
     endsAt: ({ ends_at }) => ends_at ?? null,
     visibility: ({ host_user_id, visibility }) =>
