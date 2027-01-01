@@ -1,6 +1,6 @@
 # Roadmap
 
-The API layer is built first and alone. No frontend work starts until the Brytemode Advisor is deployed with remote MCP that Devin can use (tracked as the gate track in `simplehooman/brytemode-advisor`); Phase 5 is not released until that gate closes. Each technology enters in the phase that first needs it.
+The API layer is built first and alone. No frontend work starts until API phases 0–4 are complete and demoed; Audionekt is the owner's only side-project focus. Each technology enters in the phase that first needs it.
 
 | Phase | Ships | Tech introduced |
 | --- | --- | --- |
@@ -9,8 +9,8 @@ The API layer is built first and alone. No frontend work starts until the Brytem
 | 2. GraphQL and tiles | BFF schema over the core API; Martin serving data layers; PMTiles basemap on R2 | Apollo Server, Martin, PMTiles |
 | 3. Social API | Discord/Twitch sign-in, profiles, friends, DIY shows, place submissions and claims, saved items | OAuth2, fuzzed locations, LaunchDarkly flags |
 | 4. Realtime | Notifications over WebSocket: friend requests, upcoming shows. Then the whole API stack moves onto a local Kubernetes cluster | RabbitMQ, Redis, Go WebSocket service, kind/k3d, Helm or Kustomize, Tilt |
-| **Gate** | **Brytemode Advisor deployed with remote MCP that Devin can use** (gate track in `simplehooman/brytemode-advisor`; Phase 5 is not released until this gate closes) | |
-| 5. Frontend (separate repo) | App shell, map, events, discover and social UI, built against the finished API | Next.js, Apollo Client, MapLibre, Brytemode |
+| **Gate** | **API phases 0–4 complete and demoed** | |
+| 5. Frontend (`simplehooman/audionekt-fe`) | App shell, map, events, discover and social UI, built against the finished API using `@simplehooman/brytemode` as its only UI kit (missing components are added to Brytemode before Phase 5 screens need them) | Next.js, Apollo Client, MapLibre, Brytemode |
 | 6. Credits | Verified credits graph | Discord connections data |
 | 7. Gear | Marketplace listings, price-drop alerts | Search indexing (TBD) |
 | 8. Chat | Friend-to-friend messaging | Realtime service extended |
