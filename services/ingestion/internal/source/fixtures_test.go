@@ -56,7 +56,7 @@ func TestFixtureTicketmasterShiftsDatesAndPages(t *testing.T) {
 // TestFixtureModeSeed runs every source as `serve` seeds them, from the committed
 // fixtures, and checks the slice the stack smoke test expects.
 func TestFixtureModeSeed(t *testing.T) {
-	db.Truncate(t, "shows", "venues", "place_sources", "places", "neighborhoods")
+	db.Truncate(t, "shows", "venue_sources", "venues", "place_sources", "places", "neighborhoods")
 	t.Setenv("INGEST_MODE", "fixtures")
 	t.Setenv("INGEST_FIXTURES_DIR", "../../fixtures")
 	t.Setenv("TICKETMASTER_API_KEY", "")
@@ -81,15 +81,19 @@ func TestFixtureModeSeed(t *testing.T) {
 		t.Errorf("first run = %+v", first)
 	}
 	for q, check := range map[string]func(int) bool{
-		`SELECT count(DISTINCT venue_id) FROM shows WHERE starts_at >= now()`:                                      func(n int) bool { return n >= 20 },
-		`SELECT count(*) FROM places`:                                                                              func(n int) bool { return n >= 30 },
-		`SELECT count(DISTINCT category) FROM places`:                                                              func(n int) bool { return n == 4 },
-		`SELECT count(*) FROM (SELECT place_id FROM place_sources GROUP BY 1 HAVING count(DISTINCT source) = 2) x`: func(n int) bool { return n >= 10 },
-		`SELECT count(*) FROM neighborhoods`:                                                                       func(n int) bool { return n == 77 },
-		`SELECT count(*) FROM shows WHERE status = 'cancelled'`:                                                    func(n int) bool { return n == 1 },
-		`SELECT count(*) FROM shows WHERE time_tba`:                                                                func(n int) bool { return n >= 1 },
-		`SELECT count(*) FROM shows WHERE starts_at < now()`:                                                       func(n int) bool { return n == 0 },
-		`SELECT count(*) FROM shows WHERE ticket_url IS NULL`:                                                      func(n int) bool { return n == 0 },
+		`SELECT count(DISTINCT venue_id) FROM shows WHERE starts_at >= now()`:                                       func(n int) bool { return n >= 20 },
+		`SELECT count(*) FROM venues`:                                                                               func(n int) bool { return n >= 30 },
+		`SELECT count(*) FROM venues WHERE source = 'osm'`:                                                          func(n int) bool { return n >= 5 },
+		`SELECT count(*) FROM venues WHERE source = 'overture'`:                                                     func(n int) bool { return n >= 5 },
+		`SELECT count(*) FROM (SELECT venue_id FROM venue_sources GROUP BY 1 HAVING count(DISTINCT source) >= 2) x`: func(n int) bool { return n >= 10 },
+		`SELECT count(*) FROM places`:                                                                               func(n int) bool { return n >= 30 },
+		`SELECT count(DISTINCT category) FROM places`:                                                               func(n int) bool { return n == 4 },
+		`SELECT count(*) FROM (SELECT place_id FROM place_sources GROUP BY 1 HAVING count(DISTINCT source) = 2) x`:  func(n int) bool { return n >= 10 },
+		`SELECT count(*) FROM neighborhoods`:                                                                        func(n int) bool { return n == 77 },
+		`SELECT count(*) FROM shows WHERE status = 'cancelled'`:                                                     func(n int) bool { return n == 1 },
+		`SELECT count(*) FROM shows WHERE time_tba`:                                                                 func(n int) bool { return n >= 1 },
+		`SELECT count(*) FROM shows WHERE starts_at < now()`:                                                        func(n int) bool { return n == 0 },
+		`SELECT count(*) FROM shows WHERE ticket_url IS NULL`:                                                       func(n int) bool { return n == 0 },
 	} {
 		if n := count(t, q); !check(n) {
 			t.Errorf("%s = %d", q, n)

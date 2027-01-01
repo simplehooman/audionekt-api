@@ -602,7 +602,19 @@ func upsertTMVenue(ctx context.Context, tx pgx.Tx, v venueRow, metroID string, s
 		v.Name, v.Line1, v.Line2, v.City, v.State, v.PostalCode, v.Country, v.Lon, v.Lat,
 		metroID, v.URL, v.Image, v.SourceID, syncedAt,
 	).Scan(&id, &inserted, &changed)
-	return id, result(inserted, changed), err
+	if err != nil {
+		return "", resultUnchanged, err
+	}
+	if _, err := tx.Exec(ctx, `
+		INSERT INTO venue_sources (venue_id, source, source_id, license, attribution, raw, last_synced_at)
+		VALUES ($1, 'ticketmaster', $2, 'Ticketmaster Terms of Use', 'Ticketmaster', '{}'::jsonb, $3)
+		ON CONFLICT (source, source_id) DO UPDATE SET
+		    last_synced_at = EXCLUDED.last_synced_at`,
+		id, v.SourceID, syncedAt,
+	); err != nil {
+		return "", resultUnchanged, fmt.Errorf("upsert venue_sources: %w", err)
+	}
+	return id, result(inserted, changed), nil
 }
 
 // upsertTMShow upserts one show and, in the same transaction, writes its show.* event to the

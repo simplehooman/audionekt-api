@@ -142,6 +142,9 @@ func TestOvertureQueryFiltersByBBoxAndCategory(t *testing.T) {
 		"bbox.xmin <= -87.500000 AND bbox.xmax >= -88.710000 AND bbox.ymin <= 42.500000 AND bbox.ymax >= 41.190000",
 		"'vinyl_record_store'",
 		"'recording_and_rehearsal_studio'",
+		"'music_venue'",
+		"'concert_hall'",
+		"'jazz_and_blues'",
 	} {
 		if !strings.Contains(q, want) {
 			t.Errorf("query missing %q:\n%s", want, q)

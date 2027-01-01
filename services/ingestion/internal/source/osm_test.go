@@ -179,6 +179,11 @@ func TestOverpassQueryCoversEveryMappedTag(t *testing.T) {
 		`nwr["amenity"="studio"]["studio"~"^(audio|music|recording)$"];`,
 		`nwr["amenity"="studio"]["studio"~"^(musical_instrument_practice|rehearsal)$"];`,
 		`nwr["amenity"="rehearsal_studio"];`,
+		`nwr["amenity"="music_venue"];`,
+		`nwr["amenity"="concert_hall"];`,
+		`nwr["amenity"="nightclub"]["live_music"="yes"];`,
+		`nwr["amenity"="bar"]["live_music"="yes"];`,
+		`nwr["amenity"="pub"]["live_music"="yes"];`,
 		"out center tags;",
 	} {
 		if !strings.Contains(q, want) {
