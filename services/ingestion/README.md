@@ -66,8 +66,8 @@ A fresh `task up` seeds the database from them before ingestion reports healthy.
 | Fixture | Contents |
 | --- | --- |
 | `ticketmaster/events.json` | 78 illustrative Discovery API events at 26 real Chicago venues, with invented artists. Dates are relative to `_fixture.anchorDate` and are moved forward to today when served, so shows never go stale. Includes cancelled, postponed, rescheduled and time-TBA shows. |
-| `osm/overpass.json` | 23 real Overpass elements (© OpenStreetMap contributors, ODbL) |
-| `overture/places.parquet` | 25 real rows from Overture release 2026-11-18.0 (CDLA-Permissive-2.0 / Apache-2.0 per row) |
+| `osm/overpass.json` | 41 Overpass elements: 23 music places and 18 Chicago music venues (© OpenStreetMap contributors, ODbL) |
+| `overture/places.parquet` | 43 rows from Overture release 2026-11-18.0: 25 music places and 18 Chicago music venues (CDLA-Permissive-2.0 / Apache-2.0 per row) |
 | `neighborhoods/community_areas.geojson` | All 77 City of Chicago community areas, unmodified |
 
 The seed makes 32 places across all four categories; 14 of them come from both OSM and Overture.
@@ -114,6 +114,7 @@ One Overpass query per run, bounded by `metros.bounds`, with `out center tags` s
 | `shop=musical_instrument` | `instrument_store` |
 | `amenity=studio` + `studio=audio` / `music` / `recording` | `recording_studio` |
 | `amenity=rehearsal_studio`, or `amenity=studio` + `studio=musical_instrument_practice` / `rehearsal` | `rehearsal_space` |
+| `amenity=music_venue`, `amenity=concert_hall`, or `amenity=nightclub`/`bar`/`pub` + `live_music=yes` / `music=live` | venue (`venues` + `venue_sources`) |
 
 Elements without a name are skipped. Records carry `license = 'ODbL-1.0'` and `attribution = '© OpenStreetMap contributors'`. The client sends a descriptive User-Agent and backs off on 429/5xx (including 504), with at most 4 attempts.
 
@@ -129,6 +130,7 @@ Reads the places theme of the pinned release (`2026-11-18.0`, the latest when P1
 | `vinyl_record_store`, `music_and_dvd_store` | `record_store` |
 | `musical_instrument_and_pro_audio_store`, `musical_instrument_store`, `guitar_store`, `piano_store`, `dj_equipment_store` | `instrument_store` |
 | `recording_and_rehearsal_studio`, `music_production`, `music_production_service` | `recording_studio`, or `rehearsal_space` when the name says "rehearsal" |
+| `music_venue`, `concert_hall`, `jazz_and_blues`, `live_music_venue`, `amphitheater`, `opera_house` | venue (`venues` + `venue_sources`) |
 
 - **Skips:** places with `confidence` below `INGEST_OVERTURE_MIN_CONFIDENCE` and `operating_status = 'permanently_closed'` are skipped.
 - **Location:** the bbox center, which for a point is the point to well under a meter. This avoids DuckDB's spatial extension.

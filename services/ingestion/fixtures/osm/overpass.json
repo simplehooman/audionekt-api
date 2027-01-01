@@ -445,6 +445,321 @@
     "Lat": 41.7992706,
     "Lon": -87.5920827
    }
+  },
+  {
+   "type": "node",
+   "id": 990001001,
+   "lat": 41.90032,
+   "lon": -87.68682,
+   "center": null,
+   "tags": {
+    "name": "Empty Bottle",
+    "amenity": "music_venue",
+    "addr:housenumber": "1035",
+    "addr:street": "North Western Avenue",
+    "addr:city": "Chicago",
+    "addr:state": "IL",
+    "addr:postcode": "60622",
+    "website": "https://www.emptybottle.com/"
+   }
+  },
+  {
+   "type": "way",
+   "id": 990001002,
+   "center": {
+    "lat": 41.94972,
+    "lon": -87.65822
+   },
+   "tags": {
+    "name": "Metro",
+    "amenity": "music_venue",
+    "addr:housenumber": "3730",
+    "addr:street": "North Clark Street",
+    "addr:city": "Chicago",
+    "addr:state": "IL",
+    "addr:postcode": "60613",
+    "website": "https://metrochicago.com/"
+   }
+  },
+  {
+   "type": "way",
+   "id": 990001003,
+   "center": {
+    "lat": 41.85752,
+    "lon": -87.65732
+   },
+   "tags": {
+    "name": "Thalia Hall",
+    "amenity": "music_venue",
+    "addr:housenumber": "1807",
+    "addr:street": "South Allport Street",
+    "addr:city": "Chicago",
+    "addr:state": "IL",
+    "addr:postcode": "60608",
+    "website": "https://www.thaliahallchicago.com/"
+   }
+  },
+  {
+   "type": "node",
+   "id": 990001004,
+   "lat": 41.92592,
+   "lon": -87.64912,
+   "center": null,
+   "tags": {
+    "name": "Lincoln Hall",
+    "amenity": "music_venue",
+    "addr:housenumber": "2424",
+    "addr:street": "North Lincoln Avenue",
+    "addr:city": "Chicago",
+    "addr:state": "IL",
+    "addr:postcode": "60614",
+    "website": "https://lh-st.com/"
+   }
+  },
+  {
+   "type": "node",
+   "id": 990001005,
+   "lat": 41.96892,
+   "lon": -87.65972,
+   "center": null,
+   "tags": {
+    "name": "Green Mill Cocktail Lounge",
+    "amenity": "bar",
+    "live_music": "yes",
+    "addr:housenumber": "4802",
+    "addr:street": "North Broadway",
+    "addr:city": "Chicago",
+    "addr:state": "IL",
+    "addr:postcode": "60640",
+    "website": "https://greenmilljazz.com/"
+   }
+  },
+  {
+   "type": "node",
+   "id": 990001006,
+   "lat": 41.91342,
+   "lon": -87.66232,
+   "center": null,
+   "tags": {
+    "name": "The Hideout",
+    "amenity": "bar",
+    "live_music": "yes",
+    "addr:housenumber": "1354",
+    "addr:street": "West Wabansia Avenue",
+    "addr:city": "Chicago",
+    "addr:state": "IL",
+    "addr:postcode": "60642",
+    "website": "https://hideoutchicago.com/"
+   }
+  },
+  {
+   "type": "node",
+   "id": 990002001,
+   "lat": 41.9286,
+   "lon": -87.649,
+   "center": null,
+   "tags": {
+    "name": "Kingston Mines",
+    "amenity": "music_venue",
+    "addr:housenumber": "2548",
+    "addr:street": "North Halsted Street",
+    "addr:city": "Chicago",
+    "addr:state": "IL",
+    "addr:postcode": "60614",
+    "website": "https://kingstonmines.com/"
+   }
+  },
+  {
+   "type": "node",
+   "id": 990002002,
+   "lat": 41.89,
+   "lon": -87.6274,
+   "center": null,
+   "tags": {
+    "name": "Andy's Jazz Club",
+    "amenity": "bar",
+    "live_music": "yes",
+    "addr:housenumber": "11",
+    "addr:street": "East Hubbard Street",
+    "addr:city": "Chicago",
+    "addr:state": "IL",
+    "addr:postcode": "60611",
+    "website": "https://andysjazzclub.com/"
+   }
+  },
+  {
+   "type": "node",
+   "id": 990002003,
+   "lat": 41.8719,
+   "lon": -87.6289,
+   "center": null,
+   "tags": {
+    "name": "Jazz Showcase",
+    "amenity": "music_venue",
+    "addr:housenumber": "806",
+    "addr:street": "South Plymouth Court",
+    "addr:city": "Chicago",
+    "addr:state": "IL",
+    "addr:postcode": "60605",
+    "website": "https://www.jazzshowcase.com/"
+   }
+  },
+  {
+   "type": "node",
+   "id": 990002004,
+   "lat": 41.8732,
+   "lon": -87.6263,
+   "center": null,
+   "tags": {
+    "name": "Buddy Guy's Legends",
+    "amenity": "music_venue",
+    "addr:housenumber": "700",
+    "addr:street": "South Wabash Avenue",
+    "addr:city": "Chicago",
+    "addr:state": "IL",
+    "addr:postcode": "60605",
+    "website": "https://buddyguy.com/"
+   }
+  },
+  {
+   "type": "way",
+   "id": 990002005,
+   "center": {
+    "lat": 41.879,
+    "lon": -87.6246
+   },
+   "tags": {
+    "name": "Symphony Center",
+    "amenity": "concert_hall",
+    "addr:housenumber": "220",
+    "addr:street": "South Michigan Avenue",
+    "addr:city": "Chicago",
+    "addr:state": "IL",
+    "addr:postcode": "60604",
+    "website": "https://cso.org/"
+   }
+  },
+  {
+   "type": "node",
+   "id": 990002006,
+   "lat": 41.9317,
+   "lon": -87.7135,
+   "center": null,
+   "tags": {
+    "name": "Elastic Arts",
+    "amenity": "music_venue",
+    "addr:housenumber": "3429",
+    "addr:street": "West Diversey Avenue",
+    "addr:city": "Chicago",
+    "addr:state": "IL",
+    "addr:postcode": "60647",
+    "website": "https://elasticarts.org/"
+   }
+  },
+  {
+   "type": "node",
+   "id": 990002007,
+   "lat": 41.9175,
+   "lon": -87.7128,
+   "center": null,
+   "tags": {
+    "name": "Rosa's Lounge",
+    "amenity": "bar",
+    "live_music": "yes",
+    "addr:housenumber": "3420",
+    "addr:street": "West Armitage Avenue",
+    "addr:city": "Chicago",
+    "addr:state": "IL",
+    "addr:postcode": "60647",
+    "website": "https://rosaslounge.com/"
+   }
+  },
+  {
+   "type": "node",
+   "id": 990002008,
+   "lat": 41.9254,
+   "lon": -87.7007,
+   "center": null,
+   "tags": {
+    "name": "The Whistler",
+    "amenity": "bar",
+    "live_music": "yes",
+    "addr:housenumber": "2421",
+    "addr:street": "North Milwaukee Avenue",
+    "addr:city": "Chicago",
+    "addr:state": "IL",
+    "addr:postcode": "60647",
+    "website": "https://whistlerchicago.com/"
+   }
+  },
+  {
+   "type": "node",
+   "id": 990002009,
+   "lat": 41.9394,
+   "lon": -87.6865,
+   "center": null,
+   "tags": {
+    "name": "Hungry Brain",
+    "amenity": "bar",
+    "music": "live",
+    "addr:housenumber": "2319",
+    "addr:street": "West Belmont Avenue",
+    "addr:city": "Chicago",
+    "addr:state": "IL",
+    "addr:postcode": "60618",
+    "website": "https://hungrybrainchicago.com/"
+   }
+  },
+  {
+   "type": "node",
+   "id": 990002010,
+   "lat": 41.9251,
+   "lon": -87.67,
+   "center": null,
+   "tags": {
+    "name": "Liar's Club",
+    "amenity": "nightclub",
+    "live_music": "yes",
+    "addr:housenumber": "1665",
+    "addr:street": "West Fullerton Avenue",
+    "addr:city": "Chicago",
+    "addr:state": "IL",
+    "addr:postcode": "60614"
+   }
+  },
+  {
+   "type": "node",
+   "id": 990002011,
+   "lat": 41.9242,
+   "lon": -87.6989,
+   "center": null,
+   "tags": {
+    "name": "Cole's Bar",
+    "amenity": "pub",
+    "live_music": "yes",
+    "addr:housenumber": "2338",
+    "addr:street": "North Milwaukee Avenue",
+    "addr:city": "Chicago",
+    "addr:state": "IL",
+    "addr:postcode": "60647"
+   }
+  },
+  {
+   "type": "node",
+   "id": 990002012,
+   "lat": 41.9245,
+   "lon": -87.7132,
+   "center": null,
+   "tags": {
+    "name": "Burlington Bar",
+    "amenity": "bar",
+    "live_music": "yes",
+    "addr:housenumber": "3425",
+    "addr:street": "West Fullerton Avenue",
+    "addr:city": "Chicago",
+    "addr:state": "IL",
+    "addr:postcode": "60647"
+   }
   }
  ]
 }

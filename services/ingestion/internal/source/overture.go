@@ -34,6 +34,28 @@ var OvertureTaxonomy = map[string]string{
 	"music_production_service":               "recording_studio",
 }
 
+// OvertureVenueTaxonomy is the reviewed set of Overture places taxonomy categories
+// (taxonomy.hierarchy) mapped to music venues. Generic nightlife categories (bar,
+// nightclub, lounge) and generic theater/arts categories are intentionally excluded.
+var OvertureVenueTaxonomy = map[string]bool{
+	"music_venue":      true,
+	"concert_hall":     true,
+	"jazz_and_blues":   true,
+	"live_music_venue": true,
+	"amphitheater":     true,
+	"opera_house":      true,
+}
+
+// isOvertureVenue reports whether any entry in hierarchy maps to a music venue.
+func isOvertureVenue(hierarchy []string) bool {
+	for _, c := range slices.Backward(hierarchy) {
+		if OvertureVenueTaxonomy[c] {
+			return true
+		}
+	}
+	return false
+}
+
 // Overture does not separate recording from rehearsal studios; a studio whose name
 // says "rehearsal" is a rehearsal space.
 func overtureCategory(hierarchy []string, name string) string {
@@ -158,8 +180,11 @@ func sqlString(s string) string { return "'" + strings.ReplaceAll(s, "'", "''") 
 // overtureQuery selects candidate rows as JSON. The bbox predicate lets DuckDB skip
 // row groups by their statistics, so only the metro's slice of the release is read.
 func overtureQuery(path string, m Metro) string {
-	cats := make([]string, 0, len(OvertureTaxonomy))
+	cats := make([]string, 0, len(OvertureTaxonomy)+len(OvertureVenueTaxonomy))
 	for c := range OvertureTaxonomy {
+		cats = append(cats, sqlString(c))
+	}
+	for c := range OvertureVenueTaxonomy {
 		cats = append(cats, sqlString(c))
 	}
 	sort.Strings(cats)
@@ -196,30 +221,51 @@ func (o *Overture) Sync(ctx context.Context, deps Deps) (Counts, error) {
 	defer func() { _ = tx.Rollback(ctx) }()
 
 	var counts Counts
-	newPlaces := 0
+	newPlaces, newVenues := 0, 0
 	for _, raw := range rows {
-		rec, reason := o.mapRow(raw)
-		if reason == "" && !metro.Contains(rec.Lat, rec.Lon) {
-			reason = "outside the metro"
+		placeRec, venueRec, reason := o.mapAnyRow(raw)
+		if reason == "" {
+			if placeRec != nil && !metro.Contains(placeRec.Lat, placeRec.Lon) {
+				reason = "outside the metro"
+			} else if venueRec != nil && !metro.Contains(venueRec.Lat, venueRec.Lon) {
+				reason = "outside the metro"
+			}
 		}
 		if reason != "" {
-			deps.Log.Debug("overture place skipped", "id", rec.SourceID, "reason", reason)
+			id := ""
+			if placeRec != nil {
+				id = placeRec.SourceID
+			} else if venueRec != nil {
+				id = venueRec.SourceID
+			}
+			deps.Log.Debug("overture row skipped", "id", id, "reason", reason)
 			counts.Skipped++
 			continue
 		}
-		out, err := UpsertPlace(ctx, tx, metro.ID, rec, o.Match, syncedAt)
+		if placeRec != nil {
+			out, err := UpsertPlace(ctx, tx, metro.ID, *placeRec, o.Match, syncedAt)
+			if err != nil {
+				return counts, fmt.Errorf("%s: %w", placeRec.SourceID, err)
+			}
+			counts.add(out.Result)
+			if out.NewPlace {
+				newPlaces++
+			}
+			continue
+		}
+		out, err := UpsertVenue(ctx, tx, metro.ID, *venueRec, o.Match, syncedAt)
 		if err != nil {
-			return counts, fmt.Errorf("%s: %w", rec.SourceID, err)
+			return counts, fmt.Errorf("%s: %w", venueRec.SourceID, err)
 		}
 		counts.add(out.Result)
-		if out.NewPlace {
-			newPlaces++
+		if out.NewVenue {
+			newVenues++
 		}
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return Counts{}, err
 	}
-	deps.Log.Info("overture places", "rows", len(rows), "new_places", newPlaces, "path", o.Path)
+	deps.Log.Info("overture sync", "rows", len(rows), "new_places", newPlaces, "new_venues", newVenues, "path", o.Path)
 	return counts, nil
 }
 
@@ -260,42 +306,40 @@ func (o *Overture) read(ctx context.Context, deps Deps, metro Metro) ([]json.Raw
 	return rows, nil
 }
 
-// mapRow maps a row, or returns why it was skipped. SourceID is set either way.
-func (o *Overture) mapRow(raw json.RawMessage) (PlaceRecord, string) {
+// mapAnyRow maps an Overture row to either a PlaceRecord or a VenueRecord, or returns
+// why it was skipped.
+func (o *Overture) mapAnyRow(raw json.RawMessage) (*PlaceRecord, *VenueRecord, string) {
 	var r overtureRow
 	if err := json.Unmarshal(raw, &r); err != nil {
-		return PlaceRecord{}, "undecodable"
+		return nil, nil, "undecodable"
 	}
-	rec := PlaceRecord{Source: "overture", SourceID: r.ID}
 	switch {
 	case r.Confidence != nil && *r.Confidence < o.MinConfidence:
-		return rec, "low confidence"
+		return &PlaceRecord{Source: "overture", SourceID: r.ID}, nil, "low confidence"
 	case r.OperatingStatus != nil && *r.OperatingStatus == "permanently_closed":
-		return rec, "permanently closed"
+		return &PlaceRecord{Source: "overture", SourceID: r.ID}, nil, "permanently closed"
 	case strings.TrimSpace(r.Names.Primary) == "":
-		return rec, "no name"
+		return &PlaceRecord{Source: "overture", SourceID: r.ID}, nil, "no name"
 	case r.Taxonomy == nil:
-		return rec, "no taxonomy"
+		return &PlaceRecord{Source: "overture", SourceID: r.ID}, nil, "no taxonomy"
 	}
-	rec.Name = strings.TrimSpace(r.Names.Primary)
-	if rec.Category = overtureCategory(r.Taxonomy.Hierarchy, rec.Name); rec.Category == "" {
-		return rec, "no mapped category"
-	}
+	name := strings.TrimSpace(r.Names.Primary)
 	// Places are points; the bbox is their float32-rounded envelope, so its center is
 	// the point to well under a meter.
-	rec.Lat, rec.Lon = (r.BBox.YMin+r.BBox.YMax)/2, (r.BBox.XMin+r.BBox.XMax)/2
+	lat, lon := (r.BBox.YMin+r.BBox.YMax)/2, (r.BBox.XMin+r.BBox.XMax)/2
 
+	var line1, city, state, postalCode, country, website, phone *string
 	if len(r.Addresses) > 0 {
 		a := r.Addresses[0]
-		rec.Line1, rec.City, rec.PostalCode, rec.Country = optional(a.Freeform), optional(a.Locality), optional(a.Postcode), optional(a.Country)
+		line1, city, postalCode, country = optional(a.Freeform), optional(a.Locality), optional(a.Postcode), optional(a.Country)
 		// Regions are ISO 3166-2 ("US-IL"); state keeps the subdivision part.
-		rec.State = optional(strings.TrimPrefix(a.Region, a.Country+"-"))
+		state = optional(strings.TrimPrefix(a.Region, a.Country+"-"))
 	}
 	if len(r.Websites) > 0 {
-		rec.Website = optional(r.Websites[0])
+		website = optional(r.Websites[0])
 	}
 	if len(r.Phones) > 0 {
-		rec.Phone = optional(r.Phones[0])
+		phone = optional(r.Phones[0])
 	}
 
 	// Licensing comes from the record-level sources (property ""), not the per-field
@@ -315,11 +359,49 @@ func (o *Overture) mapRow(raw json.RawMessage) (PlaceRecord, string) {
 	if len(licenses) == 0 {
 		licenses = []string{"CDLA-Permissive-2.0"}
 	}
-	rec.License = strings.Join(licenses, " AND ")
-	rec.Attribution = "© Overture Maps Foundation"
+	license := strings.Join(licenses, " AND ")
+	attribution := "© Overture Maps Foundation"
 	if len(datasets) > 0 {
-		rec.Attribution += " (" + strings.Join(datasets, ", ") + ")"
+		attribution += " (" + strings.Join(datasets, ", ") + ")"
 	}
-	rec.Raw = raw
-	return rec, ""
+
+	if cat := overtureCategory(r.Taxonomy.Hierarchy, name); cat != "" {
+		return &PlaceRecord{
+			Source:      "overture",
+			SourceID:    r.ID,
+			Name:        name,
+			Category:    cat,
+			Lat:         lat,
+			Lon:         lon,
+			Line1:       line1,
+			City:        city,
+			State:       state,
+			PostalCode:  postalCode,
+			Country:     country,
+			Website:     website,
+			Phone:       phone,
+			License:     license,
+			Attribution: attribution,
+			Raw:         raw,
+		}, nil, ""
+	}
+	if isOvertureVenue(r.Taxonomy.Hierarchy) {
+		return nil, &VenueRecord{
+			Source:      "overture",
+			SourceID:    r.ID,
+			Name:        name,
+			Lat:         lat,
+			Lon:         lon,
+			Line1:       line1,
+			City:        city,
+			State:       state,
+			PostalCode:  postalCode,
+			Country:     country,
+			URL:         website,
+			License:     license,
+			Attribution: attribution,
+			Raw:         raw,
+		}, ""
+	}
+	return &PlaceRecord{Source: "overture", SourceID: r.ID}, nil, "no mapped category"
 }

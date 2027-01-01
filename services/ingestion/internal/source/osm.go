@@ -40,6 +40,29 @@ type OSMTag struct {
 	Category string
 }
 
+// OSMVenueTag maps Key=Value (and, if RequireLiveMusic is set, live_music=yes or
+// music=live) to a music venue.
+type OSMVenueTag struct {
+	// Key and Value are the required OpenStreetMap tag key and value.
+	Key, Value string
+	// RequireLiveMusic restricts the match to elements tagged live_music=yes or music=live.
+	RequireLiveMusic bool
+}
+
+// OSMVenueTags is the reviewed mapping from OpenStreetMap tags to music venues.
+// Checked against the OSM wiki:
+//   - amenity=music_venue: dedicated live music venue (approved OSM tag).
+//   - amenity=concert_hall: concert hall for live musical performances.
+//   - amenity=nightclub, amenity=bar, amenity=pub: mapped only when explicitly tagged
+//     live_music=yes or music=live so ordinary bars and clubs are excluded.
+var OSMVenueTags = []OSMVenueTag{
+	{Key: "amenity", Value: "music_venue"},
+	{Key: "amenity", Value: "concert_hall"},
+	{Key: "amenity", Value: "nightclub", RequireLiveMusic: true},
+	{Key: "amenity", Value: "bar", RequireLiveMusic: true},
+	{Key: "amenity", Value: "pub", RequireLiveMusic: true},
+}
+
 const (
 	osmLicense     = "ODbL-1.0"
 	osmAttribution = "© OpenStreetMap contributors"
@@ -118,6 +141,14 @@ func OverpassQuery(m Metro) string {
 			fmt.Fprintf(&b, "  nwr[%q=%q];\n", t.Key, t.Value)
 		}
 	}
+	for _, t := range OSMVenueTags {
+		if t.RequireLiveMusic {
+			fmt.Fprintf(&b, "  nwr[%q=%q][\"live_music\"=\"yes\"];\n", t.Key, t.Value)
+			fmt.Fprintf(&b, "  nwr[%q=%q][\"music\"=\"live\"];\n", t.Key, t.Value)
+		} else {
+			fmt.Fprintf(&b, "  nwr[%q=%q];\n", t.Key, t.Value)
+		}
+	}
 	b.WriteString(");\nout center tags;\n")
 	return b.String()
 }
@@ -161,34 +192,59 @@ func (o *OSM) Sync(ctx context.Context, deps Deps) (Counts, error) {
 	defer func() { _ = tx.Rollback(ctx) }()
 
 	var counts Counts
-	newPlaces := 0
+	newPlaces, newVenues := 0, 0
 	for _, raw := range resp.Elements {
 		var el osmElement
 		if err := json.Unmarshal(raw, &el); err != nil {
 			return counts, fmt.Errorf("overpass: decode element: %w", err)
 		}
-		rec, reason := mapOSMElement(el, raw)
-		if reason == "" && !metro.Contains(rec.Lat, rec.Lon) {
-			reason = "outside the metro"
-		}
-		if reason != "" {
-			deps.Log.Debug("osm element skipped", "element", el.Type+"/"+fmt.Sprint(el.ID), "reason", reason)
-			counts.Skipped++
+		if osmCategory(el.Tags) != "" {
+			rec, reason := mapOSMElement(el, raw)
+			if reason == "" && !metro.Contains(rec.Lat, rec.Lon) {
+				reason = "outside the metro"
+			}
+			if reason != "" {
+				deps.Log.Debug("osm element skipped", "element", el.Type+"/"+fmt.Sprint(el.ID), "reason", reason)
+				counts.Skipped++
+				continue
+			}
+			out, err := UpsertPlace(ctx, tx, metro.ID, rec, o.Match, syncedAt)
+			if err != nil {
+				return counts, fmt.Errorf("%s: %w", rec.SourceID, err)
+			}
+			counts.add(out.Result)
+			if out.NewPlace {
+				newPlaces++
+			}
 			continue
 		}
-		out, err := UpsertPlace(ctx, tx, metro.ID, rec, o.Match, syncedAt)
-		if err != nil {
-			return counts, fmt.Errorf("%s: %w", rec.SourceID, err)
+		if isOSMVenue(el.Tags) {
+			rec, reason := mapOSMVenue(el, raw)
+			if reason == "" && !metro.Contains(rec.Lat, rec.Lon) {
+				reason = "outside the metro"
+			}
+			if reason != "" {
+				deps.Log.Debug("osm element skipped", "element", el.Type+"/"+fmt.Sprint(el.ID), "reason", reason)
+				counts.Skipped++
+				continue
+			}
+			out, err := UpsertVenue(ctx, tx, metro.ID, rec, o.Match, syncedAt)
+			if err != nil {
+				return counts, fmt.Errorf("%s: %w", rec.SourceID, err)
+			}
+			counts.add(out.Result)
+			if out.NewVenue {
+				newVenues++
+			}
+			continue
 		}
-		counts.add(out.Result)
-		if out.NewPlace {
-			newPlaces++
-		}
+		deps.Log.Debug("osm element skipped", "element", el.Type+"/"+fmt.Sprint(el.ID), "reason", "no mapped tag")
+		counts.Skipped++
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return Counts{}, err
 	}
-	deps.Log.Info("osm places", "elements", len(resp.Elements), "new_places", newPlaces)
+	deps.Log.Info("osm sync", "elements", len(resp.Elements), "new_places", newPlaces, "new_venues", newVenues)
 	return counts, nil
 }
 
@@ -235,6 +291,69 @@ func osmCategory(tags map[string]string) string {
 		}
 	}
 	return ""
+}
+
+// isOSMVenue reports whether an element's tags match a mapped music venue tag.
+func isOSMVenue(tags map[string]string) bool {
+	hasLiveMusic := tags["live_music"] == "yes" || tags["music"] == "live"
+	for _, t := range OSMVenueTags {
+		if tags[t.Key] != t.Value {
+			continue
+		}
+		if !t.RequireLiveMusic || hasLiveMusic {
+			return true
+		}
+	}
+	return false
+}
+
+// mapOSMVenue maps a node, or a way/relation by its center, to a VenueRecord.
+func mapOSMVenue(el osmElement, raw json.RawMessage) (VenueRecord, string) {
+	if !isOSMVenue(el.Tags) {
+		return VenueRecord{}, "no mapped tag"
+	}
+	name := strings.TrimSpace(el.Tags["name"])
+	if name == "" {
+		return VenueRecord{}, "no name"
+	}
+	var lat, lon float64
+	switch {
+	case el.Lat != nil && el.Lon != nil:
+		lat, lon = *el.Lat, *el.Lon
+	case el.Center != nil:
+		lat, lon = el.Center.Lat, el.Center.Lon
+	default:
+		return VenueRecord{}, "no coordinates"
+	}
+	tag := func(keys ...string) *string {
+		for _, k := range keys {
+			if v := optional(el.Tags[k]); v != nil {
+				return v
+			}
+		}
+		return nil
+	}
+	var line1 *string
+	if street := el.Tags["addr:street"]; street != "" {
+		line1 = optional(strings.TrimSpace(el.Tags["addr:housenumber"] + " " + street))
+	}
+	return VenueRecord{
+		Source:      "osm",
+		SourceID:    fmt.Sprintf("%s/%d", el.Type, el.ID),
+		Name:        name,
+		Lat:         lat,
+		Lon:         lon,
+		Line1:       line1,
+		Line2:       tag("addr:unit"),
+		City:        tag("addr:city"),
+		State:       tag("addr:state"),
+		PostalCode:  tag("addr:postcode"),
+		Country:     tag("addr:country"),
+		URL:         tag("website", "contact:website", "url"),
+		License:     osmLicense,
+		Attribution: osmAttribution,
+		Raw:         raw,
+	}, ""
 }
 
 // mapOSMElement maps a node, or a way/relation by its center, to a record.
