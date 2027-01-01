@@ -29,6 +29,7 @@ generates:
         SavedItem: ../models.ts#SavedItemModel
         PlaceSubmission: ../models.ts#PlaceSubmissionModel
         PlaceClaim: ../models.ts#PlaceClaimModel
+        VenueClaim: ../models.ts#VenueClaimModel
         ModerationQueue: ../models.ts#ModerationQueueModel
         Notification: ../models.ts#NotificationModel
         NotificationSubject: ../models.ts#NotificationSubjectModel

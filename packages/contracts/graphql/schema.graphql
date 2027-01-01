@@ -208,6 +208,18 @@ type PlaceSource {
 }
 
 """
+An upstream data source that backs a venue, with its licence and required attribution.
+"""
+type VenueSource {
+  "Source name, e.g. `ticketmaster`, `osm` or `overture`."
+  source: String!
+  "Licence of the source data, e.g. `ODbL-1.0`."
+  license: String!
+  "Attribution text to display."
+  attribution: String!
+}
+
+"""
 A live music venue.
 """
 type Venue {
@@ -219,10 +231,18 @@ type Venue {
   address: Address
   "Where the venue is."
   location: LatLng!
-  "The venue's page on the ticketing source."
+  "The venue's website or ticketing source page."
   url: String
   "Image URL."
   imageUrl: String
+  "Description set by the venue's managers."
+  description: String
+  "Upstream data sources backing this venue, with licence and attribution."
+  sources: [VenueSource!]!
+  "When a claim on this venue was first approved; null while nobody manages it."
+  claimedAt: DateTime
+  "Whether the signed-in viewer is an approved manager of this venue; false when signed out."
+  isManagedByViewer: Boolean!
   "Metres from the `near` point of the query. Null unless the list was searched with `near`."
   distanceM: Float
   "Whether the viewer saved the venue; false when signed out."
@@ -295,6 +315,8 @@ type Show {
   host: User
   "Whether a user posted this show, rather than a listing source."
   isUserCreated: Boolean!
+  "Whether this show was posted by an approved manager of its venue under the `venue-shows` flag."
+  isVerifiedVenueShow: Boolean!
   "The host's description; user-created shows only."
   description: String
   "When the show ends, if the host said; user-created shows only."
@@ -673,6 +695,38 @@ type PlaceClaimConnection {
 }
 
 """
+A user's request to manage a venue.
+"""
+type VenueClaim {
+  "Stable identifier."
+  id: ID!
+  "Where it is in moderation."
+  status: ModerationStatus!
+  "The claimed venue; null if it no longer exists."
+  venue: Venue
+  "Who claimed it; null when hidden from the viewer."
+  claimant: User
+  "Why the claimant manages the venue, for the admin."
+  evidence: String!
+  "The admin's note, required on rejection."
+  reviewNote: String
+  "When an admin reviewed it."
+  reviewedAt: DateTime
+  "When it was claimed."
+  createdAt: DateTime!
+}
+
+"""
+A page of venue claims.
+"""
+type VenueClaimConnection {
+  "Claims on this page."
+  nodes: [VenueClaim!]!
+  "Paging state."
+  pageInfo: PageInfo!
+}
+
+"""
 Pending submissions and claims. Admins only: for anyone else every field fails with `FORBIDDEN` (`UNAUTHENTICATED` signed out); the core API enforces it.
 """
 type ModerationQueue {
@@ -690,6 +744,13 @@ type ModerationQueue {
     "`pageInfo.endCursor` of the previous page."
     after: String
   ): PlaceClaimConnection!
+  "Pending venue claims, oldest first."
+  venueClaims(
+    "Page size, 1 to 200."
+    first: Int = 50
+    "`pageInfo.endCursor` of the previous page."
+    after: String
+  ): VenueClaimConnection!
 }
 
 """
@@ -698,6 +759,8 @@ Features turned on for the signed-in user. Flags are evaluated by the core API.
 type ViewerFeatures {
   "Whether the user may create DIY shows at private locations."
   diyShows: Boolean!
+  "Whether verified venue shows posted by venue managers are enabled."
+  venueShows: Boolean!
 }
 
 """
@@ -788,6 +851,13 @@ type Viewer {
     "`pageInfo.endCursor` of the previous page."
     after: String
   ): PlaceClaimConnection!
+  "Venues the viewer claimed, newest first."
+  venueClaims(
+    "Page size, 1 to 200."
+    first: Int = 50
+    "`pageInfo.endCursor` of the previous page."
+    after: String
+  ): VenueClaimConnection!
   "The viewer's notifications, newest first."
   notifications(
     "Page size, 1 to 200."
@@ -1201,9 +1271,50 @@ The result of `approveSubmission` and `rejectSubmission`.
 union ReviewSubmissionResult = PlaceSubmission | InvalidInputError | NotFoundError | DuplicatePlaceError | ReviewConflictError
 
 """
+The viewer does not have permission to perform this action (for example, editing a venue they do not manage or changing admin-only fields).
+"""
+type ForbiddenError implements UserError {
+  "What went wrong, readable by a person."
+  message: String!
+}
+
+"""
 The result of `approveClaim` and `rejectClaim`.
 """
 union ReviewClaimResult = PlaceClaim | InvalidInputError | NotFoundError | ReviewConflictError
+
+"""
+The result of `claimVenue`.
+"""
+union ClaimVenueResult = VenueClaim | InvalidInputError | NotFoundError | ClaimConflictError
+
+"""
+The result of `updateVenue`.
+"""
+union UpdateVenueResult = Venue | InvalidInputError | NotFoundError | ForbiddenError
+
+"""
+The result of `approveVenueClaim` and `rejectVenueClaim`.
+"""
+union ReviewVenueClaimResult = VenueClaim | InvalidInputError | NotFoundError | ReviewConflictError
+
+"""
+Venue changes. Omitted fields stay as they are; null clears `description`, `website` and the address lines. Only admins may change `name` and `location`.
+"""
+input UpdateVenueInput {
+  "New description; null clears it."
+  description: String
+  "New `https` website URL; null clears it."
+  website: String
+  "New street address line 1; null clears it."
+  addressLine1: String
+  "New street address line 2; null clears it."
+  addressLine2: String
+  "Admins only: new display name."
+  name: String
+  "Admins only: new coordinates, inside a known metro."
+  location: LatLngInput
+}
 
 """
 A postal address.
@@ -1419,6 +1530,34 @@ type Mutation {
     "Why, for the claimant."
     note: String!
   ): ReviewClaimResult!
+  "Ask to manage a venue. An admin reviews it."
+  claimVenue(
+    "The venue."
+    venueId: ID!
+    "Why the viewer manages the venue, e.g. their role there."
+    evidence: String!
+  ): ClaimVenueResult!
+  "Edit a venue the viewer manages (or any venue, for admins). Others get `ForbiddenError`."
+  updateVenue(
+    "The venue."
+    id: ID!
+    "The changes."
+    input: UpdateVenueInput!
+  ): UpdateVenueResult!
+  "Admins only (`FORBIDDEN` otherwise): approve a venue claim, which makes the claimant a manager of the venue."
+  approveVenueClaim(
+    "`VenueClaim.id` from `moderationQueue.venueClaims`."
+    id: ID!
+    "Optional note for the claimant."
+    note: String
+  ): ReviewVenueClaimResult!
+  "Admins only (`FORBIDDEN` otherwise): reject a venue claim."
+  rejectVenueClaim(
+    "`VenueClaim.id` from `moderationQueue.venueClaims`."
+    id: ID!
+    "Why, for the claimant."
+    note: String!
+  ): ReviewVenueClaimResult!
   "Mark one of the viewer's notifications read. Marking it again is a no-op."
   markNotificationRead(
     "`Notification.id` from `viewer.notifications`."
