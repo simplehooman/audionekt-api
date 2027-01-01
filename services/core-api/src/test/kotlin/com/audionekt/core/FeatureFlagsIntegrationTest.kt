@@ -95,7 +95,7 @@ class FeatureFlagsIntegrationTest : IntegrationTest() {
     fun `an unknown or untargeted flag is off`() {
         val (cookie, _) = login("maya")
         assertFalse(diyShowsOnMe(cookie))
-        assertEquals(mapOf("diy-shows" to false), featureFlags.all(null))
+        assertEquals(mapOf("diy-shows" to false, "venue-shows" to false), featureFlags.all(null))
     }
 
     @Test

@@ -186,6 +186,9 @@
             "format" : "uuid",
             "type" : "string"
           },
+          "is_verified_venue_show" : {
+            "type" : "boolean"
+          },
           "local_date" : {
             "format" : "date",
             "type" : "string"
@@ -251,7 +254,7 @@
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "created_at", "host_user_id", "id", "local_date", "name", "performers", "reveal_exact_to", "starts_at", "status", "timezone", "updated_at", "visibility" ],
+        "required" : [ "created_at", "host_user_id", "id", "is_verified_venue_show", "local_date", "name", "performers", "reveal_exact_to", "starts_at", "status", "timezone", "updated_at", "visibility" ],
         "type" : "object"
       },
       "LatLng" : {
@@ -610,6 +613,21 @@
           "items" : {
             "items" : {
               "$ref" : "#/components/schemas/Venue"
+            },
+            "type" : "array"
+          },
+          "next_cursor" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "items" ],
+        "type" : "object"
+      },
+      "PageVenueClaim" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/VenueClaim"
             },
             "type" : "array"
           },
@@ -1016,6 +1034,9 @@
           "image_url" : {
             "type" : [ "string", "null" ]
           },
+          "is_verified_venue_show" : {
+            "type" : "boolean"
+          },
           "local_date" : {
             "format" : "date",
             "type" : "string"
@@ -1062,7 +1083,7 @@
             } ]
           }
         },
-        "required" : [ "id", "local_date", "location", "location_precision", "name", "performers", "starts_at", "status", "time_tba", "timezone" ],
+        "required" : [ "id", "is_verified_venue_show", "local_date", "location", "location_precision", "name", "performers", "starts_at", "status", "time_tba", "timezone" ],
         "type" : "object"
       },
       "TargetUser" : {
@@ -1212,6 +1233,13 @@
           "address" : {
             "$ref" : "#/components/schemas/VenueAddress"
           },
+          "claimed_at" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "description" : {
+            "type" : [ "string", "null" ]
+          },
           "distance_m" : {
             "format" : "double",
             "type" : [ "number", "null" ]
@@ -1222,6 +1250,9 @@
           },
           "image_url" : {
             "type" : [ "string", "null" ]
+          },
+          "is_managed_by_viewer" : {
+            "type" : "boolean"
           },
           "location" : {
             "$ref" : "#/components/schemas/LatLng"
@@ -1239,7 +1270,7 @@
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "address", "id", "location", "name", "sources" ],
+        "required" : [ "address", "id", "is_managed_by_viewer", "location", "name", "sources" ],
         "type" : "object"
       },
       "VenueAddress" : {
@@ -1260,6 +1291,65 @@
             "type" : [ "string", "null" ]
           },
           "state" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
+      "VenueClaim" : {
+        "properties" : {
+          "claimant_id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "created_at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "evidence" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "review_note" : {
+            "type" : [ "string", "null" ]
+          },
+          "reviewed_at" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "reviewer_id" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "updated_at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "venue_id" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "claimant_id", "created_at", "evidence", "id", "status", "updated_at", "venue_id" ],
+        "type" : "object"
+      },
+      "VenueClaimRequest" : {
+        "properties" : {
+          "evidence" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
+      "VenueReviewRequest" : {
+        "properties" : {
+          "note" : {
             "type" : [ "string", "null" ]
           }
         },
@@ -1301,6 +1391,33 @@
           }
         },
         "required" : [ "id", "location", "name" ],
+        "type" : "object"
+      },
+      "VenueUpdateRequest" : {
+        "properties" : {
+          "address_line1" : {
+            "type" : [ "string", "null" ]
+          },
+          "address_line2" : {
+            "type" : [ "string", "null" ]
+          },
+          "description" : {
+            "type" : [ "string", "null" ]
+          },
+          "location" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/LatLng"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "name" : {
+            "type" : [ "string", "null" ]
+          },
+          "website" : {
+            "type" : [ "string", "null" ]
+          }
+        },
         "type" : "object"
       },
       "Waiver" : {
@@ -1774,7 +1891,7 @@
         "tags" : [ "auth" ]
       },
       "patch" : {
-        "operationId" : "update_1",
+        "operationId" : "update_2",
         "parameters" : [ {
           "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
           "in" : "header",
@@ -1813,7 +1930,7 @@
     },
     "/me/claims" : {
       "get" : {
-        "operationId" : "myClaims",
+        "operationId" : "myClaims_1",
         "parameters" : [ {
           "description" : "1 to 200, default 50",
           "in" : "query",
@@ -2161,6 +2278,43 @@
         "tags" : [ "places" ]
       }
     },
+    "/me/venue-claims" : {
+      "get" : {
+        "operationId" : "myClaims",
+        "parameters" : [ {
+          "description" : "1 to 200, default 50",
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "next_cursor of the previous page",
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageVenueClaim"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "My venue claims, newest first",
+        "tags" : [ "events" ]
+      }
+    },
     "/metros" : {
       "get" : {
         "operationId" : "metros",
@@ -2392,7 +2546,7 @@
     },
     "/places/claims/pending" : {
       "get" : {
-        "operationId" : "pendingClaims",
+        "operationId" : "pendingClaims_1",
         "parameters" : [ {
           "description" : "1 to 200, default 50",
           "in" : "query",
@@ -2429,7 +2583,7 @@
     },
     "/places/claims/{id}/approve" : {
       "post" : {
-        "operationId" : "approveClaim",
+        "operationId" : "approveClaim_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2475,7 +2629,7 @@
     },
     "/places/claims/{id}/reject" : {
       "post" : {
-        "operationId" : "rejectClaim",
+        "operationId" : "rejectClaim_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2718,7 +2872,7 @@
         "tags" : [ "places" ]
       },
       "patch" : {
-        "operationId" : "update",
+        "operationId" : "update_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2765,7 +2919,7 @@
     },
     "/places/{id}/claims" : {
       "post" : {
-        "operationId" : "claim",
+        "operationId" : "claim_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -3301,6 +3455,136 @@
         "tags" : [ "events" ]
       }
     },
+    "/venues/claims/pending" : {
+      "get" : {
+        "operationId" : "pendingClaims",
+        "parameters" : [ {
+          "description" : "1 to 200, default 50",
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "next_cursor of the previous page",
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageVenueClaim"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Admin: pending venue claims, oldest first",
+        "tags" : [ "events" ]
+      }
+    },
+    "/venues/claims/{id}/approve" : {
+      "post" : {
+        "operationId" : "approveClaim",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VenueReviewRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VenueClaim"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Admin: approve a venue claim, making the claimant a manager",
+        "tags" : [ "events" ]
+      }
+    },
+    "/venues/claims/{id}/reject" : {
+      "post" : {
+        "operationId" : "rejectClaim",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VenueReviewRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VenueClaim"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Admin: reject a venue claim with a note",
+        "tags" : [ "events" ]
+      }
+    },
     "/venues/{id}" : {
       "get" : {
         "operationId" : "venue",
@@ -3326,6 +3610,98 @@
           }
         },
         "summary" : "A venue with its sources, licenses and attribution",
+        "tags" : [ "events" ]
+      },
+      "patch" : {
+        "operationId" : "update",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VenueUpdateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Venue"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Edit a venue: managers change description, website and address lines; admins also name and location",
+        "tags" : [ "events" ]
+      }
+    },
+    "/venues/{id}/claims" : {
+      "post" : {
+        "operationId" : "claim",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Must be 'bff' for state-changing requests (ADR-0006)",
+          "in" : "header",
+          "name" : "X-Audionekt-Client",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "bff" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VenueClaimRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VenueClaim"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Claim a venue you run; one pending claim per venue (409)",
         "tags" : [ "events" ]
       }
     },

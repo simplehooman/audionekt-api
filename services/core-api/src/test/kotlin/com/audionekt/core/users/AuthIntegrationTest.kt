@@ -34,8 +34,9 @@ class AuthDefaultIntegrationTest : IntegrationTest() {
 
     @Test
     fun `without an SDK key LaunchDarkly is offline and every flag is off`() {
-        assertEquals(mapOf("diy-shows" to false), featureFlags.all(null))
+        assertEquals(mapOf("diy-shows" to false, "venue-shows" to false), featureFlags.all(null))
         assertFalse(featureFlags.isEnabled(Flag.DIY_SHOWS, FlagUser(UUID.randomUUID(), isAdmin = true)))
+        assertFalse(featureFlags.isEnabled(Flag.VENUE_SHOWS, FlagUser(UUID.randomUUID(), isAdmin = true)))
     }
 
     @Test

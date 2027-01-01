@@ -18,19 +18,24 @@ import java.util.UUID
 data class Viewer(
     /** Signed-in user, or null when anonymous. */
     val userId: UUID?,
-    /** Whether `diy-shows` is on for them; when off they see no user-created shows. */
+    /** Whether `diy-shows` is on for them; when off they see no unverified user-created shows. */
     val diyShows: Boolean,
     /** Their friends. */
     val friends: Set<UUID> = emptySet(),
     /** Everyone they blocked or who blocked them. */
     val blocked: Set<UUID> = emptySet(),
+    /** Whether `venue-shows` is on for them; when off they see no verified venue shows. */
+    val venueShows: Boolean = false,
 ) {
     /**
      * SQL for this viewer over `shows s LEFT JOIN venues v`, with named parameters added to
      * [params] with a `viewer_` prefix.
      */
     fun sql(params: MutableMap<String, Any>): ViewerSql {
-        if (!diyShows) return ViewerSql(visible = "s.source <> 'user'", point = "v.location", exact = "true")
+        if (!diyShows) {
+            val visible = if (venueShows) "(s.source <> 'user' OR s.is_verified_venue_show)" else "s.source <> 'user'"
+            return ViewerSql(visible = visible, point = "v.location", exact = "true")
+        }
         var host = "false"
         var friend = "false"
         var notBlocked = "true"
@@ -48,8 +53,15 @@ data class Viewer(
         }
         val reveal = "($host OR s.reveal_exact_to = 'everyone' OR (s.reveal_exact_to = 'friends' AND $friend))"
         val exact = "(s.location_exact IS NULL OR $reveal)"
+        val diyVisible = "(NOT s.is_verified_venue_show AND ($host OR ($notBlocked AND (s.visibility = 'public' OR $friend))))"
+        val visible =
+            if (venueShows) {
+                "(s.source <> 'user' OR s.is_verified_venue_show OR $diyVisible)"
+            } else {
+                "(s.source <> 'user' OR $diyVisible)"
+            }
         return ViewerSql(
-            visible = "(s.source <> 'user' OR $host OR ($notBlocked AND (s.visibility = 'public' OR $friend)))",
+            visible = visible,
             point = "(CASE WHEN s.location_exact IS NULL THEN v.location WHEN $reveal THEN s.location_exact ELSE s.location_public END)",
             exact = exact,
         )
@@ -72,11 +84,19 @@ class Viewers(
     private val flags: FeatureFlags,
     private val social: SocialApi,
 ) {
-    fun current(): Viewer = users.currentUser()?.let(::of) ?: Viewer(null, flags.isEnabled(Flag.DIY_SHOWS, null))
+    fun current(): Viewer =
+        users.currentUser()?.let(::of) ?: Viewer(
+            userId = null,
+            diyShows = flags.isEnabled(Flag.DIY_SHOWS, null),
+            venueShows = flags.isEnabled(Flag.VENUE_SHOWS, null),
+        )
 
     fun of(user: CurrentUser): Viewer {
-        if (!flags.isEnabled(Flag.DIY_SHOWS, FlagUser(user.id, user.isAdmin))) return Viewer(user.id, false)
-        return Viewer(user.id, true, social.friendIds(user.id), social.blockedEitherWay(user.id))
+        val flagUser = FlagUser(user.id, user.isAdmin)
+        val diy = flags.isEnabled(Flag.DIY_SHOWS, flagUser)
+        val venue = flags.isEnabled(Flag.VENUE_SHOWS, flagUser)
+        if (!diy) return Viewer(userId = user.id, diyShows = false, venueShows = venue)
+        return Viewer(user.id, true, social.friendIds(user.id), social.blockedEitherWay(user.id), venueShows = venue)
     }
 }
 
